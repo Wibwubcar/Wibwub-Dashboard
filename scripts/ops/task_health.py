@@ -260,7 +260,7 @@ def check_code(now):
             sp = (cfg_all.get('self_paced_tasks') or {}).get(tid)
             if sp:
                 # ฟังก์ชันนี้ไม่รู้จัก cron ของงาน — spec ต้องมีคีย์ `cron` ของรอบที่รออยู่เอง
-                row = self_paced_row(sp, None, now)
+                row = self_paced_row(sp, None, now, age / 24.0)
                 out.append({'lv': 'ℹ️', 'task': label,
                             'msg': ('%s · %s · ผลงานล่าสุด %s (%s ชม.)'
                                     % (row['status'], sp.get('note', '')[:70],
@@ -801,7 +801,10 @@ def build_status(now):
             sp = (cfg_all.get('self_paced_tasks') or {}).get(task_id)
             sw = None if sp else sheet_wait_row(task_id, cfg_all, now)
             if sp:
-                r.update(**self_paced_row(sp, cron, now))
+                # ไม่มีผลงานในเครื่องให้วัดอายุ -> วัดจาก "รอบล่าสุดที่ไม่มีขั้น ERROR"
+                sd = (stale_days_no_artifact(sess_list, now, allow)
+                      if sp.get('max_stale_days') else None)
+                r.update(**self_paced_row(sp, cron, now, sd))
             elif sw and sw[1]:
                 r.update(level='⚠️', status='ชีตค้างเกินกำหนด', note=sw[0])
             elif sw and sw[2]:
@@ -821,7 +824,7 @@ def build_status(now):
             sp = (cfg_all.get('self_paced_tasks') or {}).get(task_id)
             sw = None if sp else sheet_wait_row(task_id, cfg_all, now)
             if sp:
-                r.update(**self_paced_row(sp, cron, now))
+                r.update(**self_paced_row(sp, cron, now, age / 24.0))
             elif sw and sw[1]:
                 r.update(level='⚠️', status='ชีตค้างเกินกำหนด', note=sw[0])
             elif sw and sw[2]:
@@ -857,10 +860,17 @@ def build_status(now):
         else:
             r.update(level='✅', status='ปกติ',
                      note='รอบล่าสุดเริ่มตามเวลา' + (' และผลงานออกแล้ว' if acfg else ''))
-        # ล้ม/ค้าง 2 รอบติดขึ้นไป → ยกขึ้นบนสุด · ดูเฉพาะรอบใน 3 วันล่าสุด
-        # (กันไปนับรอบเก่าตอนงานยังปิดอยู่ แบบที่เจอกับ sales-update ฝั่ง code)
-        recent = [x for x in sess_list[-6:]
-                  if (_ms(x.get('createdAt')) or now) > now - timedelta(days=3)]
+        # ล้ม/ค้าง 2 รอบติดขึ้นไป → ยกขึ้นบนสุด
+        # หน้าต่างเดิมคงที่ 3 วัน (กันไปนับรอบเก่าตอนงานยังปิดอยู่ แบบที่เจอกับ
+        # sales-update ฝั่ง code) แต่งานคาบยาวมองไม่เห็นรอบก่อนหน้าเลย:
+        # "ชีตคอนเทนต์ ทุก 5 วัน" มีรอบเดียวในหน้าต่าง 3 วัน -> len(recent) < 2 ทุกครั้ง
+        # ตัวนับจึงไม่เคยทำงานแม้ exit 3 ติดกัน 3 รอบ (30 พ.ย. 69)
+        # → ขยายเป็น 2.5 คาบของงานนั้นเอง งานวันละ 2 รอบยังได้ 3 วันเท่าเดิม
+        nf2 = next_fire(cron, now, now + timedelta(days=14)) if cron else []
+        period_h = ((nf2[1] - nf2[0]).total_seconds() / 3600) if len(nf2) >= 2 else None
+        win_d = max(3.0, period_h * 2.5 / 24) if period_h else 3.0
+        recent = [x for x in sess_list[-12:]
+                  if (_ms(x.get('createdAt')) or now) > now - timedelta(days=win_d)]
         if len(recent) >= 2:
             # นับเฉพาะรอบที่ "ผลงานไม่ออก" — รอบที่สะดุดแล้วลองใหม่จนมีผลงานไม่ใช่รอบที่ล้ม
             # (ก่อน 6 พ.ย. 69 นับทุกรอบที่มีขั้น ERROR จึงขึ้น "ล้มติดกัน" ทั้งที่ข้อมูลครบทุกวัน)
@@ -873,7 +883,13 @@ def build_status(now):
                 st2 = _ms(s2.get('createdAt'))
                 # ขอบท้ายของรอบนั้น = เวลาที่รอบถัดไปเริ่ม (รอบล่าสุดใช้ now)
                 end2 = _ms(recent[len(recent) - i].get('createdAt')) if i else now
-                if round_had_artifact(st2, end2 or now, art_at, art_times) is not False:
+                had = round_had_artifact(st2, end2 or now, art_at, art_times)
+                # None = "บอกไม่ได้" ปกติถือว่าไม่ล้ม (เตือนน้อยไว้ดีกว่าเตือนผิด)
+                # ยกเว้นงานที่ตั้ง no_artifact_counts_bad: งานที่ไม่มีผลงานในเครื่อง
+                # ให้ไล่ย้อนเลย (round_had_artifact คืน None ตลอด) แต่ status ERROR
+                # ของมันแปลตรงตัวว่า "ไม่ได้เขียนปลายทาง" เช่น content_sheet_update.py
+                # exit 3 ที่ด่าน --max-age-min → ให้ ERROR นับเป็นรอบที่ล้มได้
+                if had is not False and not (had is None and (acfg or {}).get('no_artifact_counts_bad')):
                     break
                 bad += 1
             if bad >= 2:
@@ -1156,7 +1172,7 @@ def sheet_wait_row(task_id, cfg_all, now):
     return (head + ' · '.join(parts) + note, late, not (late or waiting))
 
 
-def self_paced_row(spec, cron, now):
+def self_paced_row(spec, cron, now, stale_days=None):
     """งานที่ Claude เก็บข้อมูลเองตามรอบของตัวเอง — ไม่ได้รอทีมกรอกชีต
 
     เกิดจริง 3 พ.ย. 69: "ชีตคอนเทนต์ ทุก 5 วัน 10:50" ขึ้น 📝 "รอทีมกรอกชีต"
@@ -1168,10 +1184,44 @@ def self_paced_row(spec, cron, now):
     # ถ้าใช้ cron ของตัวเองจะบอกว่า "รอรอบถัดไปพรุ่งนี้ 09:25" ซึ่งไม่ใช่สิ่งที่รออยู่จริง
     use = spec.get('cron') or cron
     nxt = next_fire(use, now, now + timedelta(days=12)) if use else []
+    # ⏳ ต้องมีวันหมดอายุ (30 พ.ย. 69): ก่อนหน้านี้กิ่งนี้ชนะทุกกรณีแบบไม่มีเงื่อนไข
+    # "ชีตคอนเทนต์ ทุก 5 วัน" จึงขึ้น ⏳ "รอรอบถัดไป" ต่อเนื่อง ทั้งที่ exit 3 ติดกัน
+    # 3 รอบ (21/24/26 พ.ย.) และชีตไม่ถูกเติมมา 14 วัน — ผู้ใช้อ่านแล้วเข้าใจว่าปกติ
+    # stale_days = อายุผลงาน (งานที่มีผลงานปลายทาง) หรือจำนวนวันตั้งแต่รอบล่าสุดที่
+    # ไม่มีขั้น ERROR (งาน kind none ที่เขียนลงชีตอย่างเดียว) · None = วัดไม่ได้ ปล่อย ⏳
+    mx = spec.get('max_stale_days')
+    if mx and stale_days is not None and stale_days > mx:
+        return {'level': '⚠️', 'status': 'ข้ามรอบของตัวเอง %.0f วัน' % stale_days,
+                'note': ('งานนี้เก็บข้อมูลเองทุก ~%s วัน แต่ไม่มีผลงานใหม่มา %.0f วัน '
+                         '(เกณฑ์ %s) — ให้เปิดดูรายงานรอบล่าสุดว่าติดอะไร'
+                         % (mx, stale_days, mx))}
     return {'level': '⏳',
             'status': '%s %s' % (spec.get('label') or 'รอรอบถัดไป',
                                  nxt[0].strftime('%d/%m') if nxt else '—'),
             'note': spec.get('note') or 'งานนี้เก็บข้อมูลเอง ไม่ได้รอทีมกรอกชีต'}
+
+
+
+def stale_days_no_artifact(sess_list, now, allow, look=10):
+    """จำนวนวันตั้งแต่ "รอบล่าสุดที่ทำงานจบโดยไม่มีขั้น ERROR" — สำหรับงาน kind none
+
+    งานที่เขียนลงชีตอย่างเดียวไม่มีผลงานในเครื่องให้วัดอายุ จึงใช้ผลของรอบแทน:
+    ถ้ารอบล่าสุดหลายรอบคืน status ERROR (เช่น content_sheet_update.py exit 3 ที่
+    ด่าน --max-age-min) ตัวเลขนี้จะโตขึ้นเรื่อย ๆ ตามจำนวนวันที่ไม่มีรอบไหนสำเร็จ
+    คืน None เมื่อไม่มีเซสชันให้ดูเลย (วัดไม่ได้ ห้ามเดาว่าค้าง)
+    """
+    oldest = None
+    for s in reversed(sess_list[-look:]):
+        ts = _ms(s.get('createdAt'))
+        if ts and (oldest is None or ts < oldest):
+            oldest = ts
+        f = session_facts(s, now, allow)
+        if f.get('has_error') or f.get('ended_with_text') is False:
+            continue
+        if ts:
+            return (now - ts).total_seconds() / 86400
+    # ไม่มีรอบไหนสำเร็จในช่วงที่ดู -> ค้างมาอย่างน้อยเท่าอายุของรอบที่เก่าสุดที่ดู
+    return (now - oldest).total_seconds() / 86400 if oldest else None
 
 
 def check_sleep_gaps(now, crons, starts, hours_back=26):
