@@ -109,9 +109,58 @@ browser_batch([
 1. คลิกปุ่ม "ดาวน์โหลดข้อมูล" (มุมขวาบน มีไอคอน ↓)
 2. Dialog จะเปิด → คลิก radio button "CSV"
 3. คลิก "ดาวน์โหลด"
-4. Wait 3 วินาที → ไฟล์จะอยู่ใน Downloads เป็น `Followers_wibwubcar (N).zip`
+4. Wait 3 วินาที → ไฟล์ลงที่ `~/Downloads` ชื่อ `Followers_wibwubcar*.zip`
+   **แล้วตัวย้ายไฟล์อัตโนมัติจะย้ายออกไป `data content/` ภายในไม่กี่วินาที**
+   (`com.wibwub.download-mover` ใช้ `WatchPaths: ~/Downloads` ไม่ใช่ cron จึงยิงทันที
+   ที่ไฟล์ลง แล้ว `scripts/wibwub_auto_move.sh` ย้ายให้ พร้อมเติมท้ายชื่อเป็น
+   `__YYYYMMDD_HHMMSS` เพราะชื่อเดิมมีอยู่แล้วในปลายทาง)
+   ⛔ **ห้ามสรุปว่าโหลดไม่สำเร็จเพราะ `~/Downloads` ว่าง** — มันว่างเป็นเรื่องปกติ
+   ใช้ Step 3B ตัดสินเท่านั้น และ**ห้าม cp/mv ไฟล์เองจาก Downloads** (จะแพ้ mover เสมอ)
 
-## Step 4 — รัน update_followers.py
+## Step 3B — ด่านตัดสินว่าโหลดสำเร็จไหม (ห้ามตัดสินด้วยตาจาก Downloads)
+
+หา zip ใหม่สุดจาก **ทั้งสองโฟลเดอร์** แล้วดูอายุไฟล์ ถ้าไม่เกิน 15 นาที = รอบนี้โหลดได้จริง
+
+```bash
+python3 - <<'EOF'
+import glob, os, sys, time
+BASE = '/Users/thanasablilutanon/Library/CloudStorage/GoogleDrive-thanasab.li@gmail.com/.shortcut-targets-by-id/1-TeohYqk3oWyyTHTbnLIjXW8mAqYowRe/Digital Marketing/claude/All'
+zs = glob.glob('/Users/thanasablilutanon/Downloads/Followers_wibwubcar*.zip')
+zs += glob.glob(os.path.join(BASE, 'data content', 'Followers_wibwubcar*.zip'))
+if not zs:
+    print('⛔ ไม่พบไฟล์ Followers zip เลยทั้งสองโฟลเดอร์'); sys.exit(1)
+z = max(zs, key=os.path.getmtime)
+age = (time.time() - os.path.getmtime(z)) / 60
+where = 'Downloads' if z.startswith('/Users/thanasablilutanon/Downloads') else 'data content'
+print('ไฟล์ใหม่สุด: %s (%s) อายุ %.1f นาที' % (os.path.basename(z), where, age))
+if age <= 15:
+    print('✅ โหลดสำเร็จ — ไป Step 4'); sys.exit(0)
+print('⚠️ ไม่มีไฟล์ใหม่ในรอบนี้ (เกิน 15 นาที) — ยังต้องรัน Step 4 ต่อ'); sys.exit(2)
+EOF
+```
+
+| รหัส | ความหมาย | ต้องทำอะไร |
+|---|---|---|
+| `0` | มีไฟล์ใหม่ไม่เกิน 15 นาที — โหลดสำเร็จ | ไป Step 4 |
+| `2` | ไฟล์ใหม่สุดเก่ากว่า 15 นาที (ปุ่มดาวน์โหลดอาจไม่ทำงานรอบนี้) | **ยังต้องไป Step 4** แล้วตัดสินจากผลของสคริปต์ · รายงานว่าไฟล์ใหม่สุดลงวันที่อะไร |
+| `1` | ไม่มี zip เลยทั้งสองที่ (ผิดปกติมาก) | หยุด รายงาน |
+
+**ทำไมต้องมีด่านนี้ (30 พ.ย. 69):** รอบ 26 พ.ย. เช้า และ 30 พ.ย. รายงานว่า
+*"zip ไม่ลง Downloads"* แล้ว**ข้าม Step 4 ไปเลย** ทั้งที่ไฟล์มาครบทุกรอบ —
+ตรวจย้อนหลังเจอ `Followers_wibwubcar__20261130_095331.zip` และ `__095412.zip`
+ใน `data content/` ซึ่งมีข้อมูลถึง 28 พ.ย. (32,860) ที่ไม่ได้ถูกใช้
+ผลคือหน้าเว็บค้างที่ 27 พ.ย. ทั้งที่ข้อมูลพร้อมอยู่แล้ว
+เป็นแพทเทิร์นเดียวกับเคส TikTok Ads ที่เคยสรุปผิดว่า "โดนบล็อกการดาวน์โหลด"
+
+## Step 4 — รัน update_followers.py (⚠️ รันทุกรอบ ห้ามข้าม)
+
+**ต้องรันทุกครั้ง แม้ Step 3B จะคืนรหัส 2** แล้วตัดสินผลจาก **รหัสจบ + วันที่ที่สคริปต์พิมพ์**
+(`📊 Followers ล่าสุด: N — <วันที่>`) ไม่ใช่จากการเดาว่ามีไฟล์ใหม่หรือเปล่า
+
+`find_latest_zip()` ของสคริปต์หา zip ใหม่สุดจาก **ทั้ง `~/Downloads` และ `data content/`**
+อยู่แล้ว (เลือกตามเวลาแก้ไขไฟล์) จึงไม่ต้องย้ายหรือก๊อปไฟล์ให้มันเอง
+ถ้าได้รหัส 0 แต่วันที่เท่ากับรอบก่อน = ไม่มีข้อมูลใหม่จริง (TikTok export ช้ากว่าวันจริง
+~2 วัน) ให้รายงานตามนั้น ไม่ใช่รายงานว่าล้มเหลว
 
 ```bash
 python3 "/Users/thanasablilutanon/Library/CloudStorage/GoogleDrive-thanasab.li@gmail.com/.shortcut-targets-by-id/1-TeohYqk3oWyyTHTbnLIjXW8mAqYowRe/Digital Marketing/claude/All/update_followers.py"
