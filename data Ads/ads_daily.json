@@ -15679,6 +15679,17 @@
    "fb_real": {
     "gmv": 3833.0,
     "orders": 5
+   },
+   "lz_real": {
+    "gmv": 12941.99,
+    "orders": 25
+   },
+   "lz_ads": {
+    "spend": 705.29,
+    "revenue": 2387.23,
+    "orders": 4,
+    "imp": 2942,
+    "clicks": 82
    }
   },
   "2026-11-12": {
@@ -16352,6 +16363,17 @@
    "fb_real": {
     "gmv": 17741.0,
     "orders": 31
+   },
+   "lz_real": {
+    "gmv": 786.0,
+    "orders": 2
+   },
+   "lz_ads": {
+    "spend": 236.4,
+    "revenue": 786.0,
+    "orders": 2,
+    "imp": 3076,
+    "clicks": 89
    }
   },
   "2026-11-24": {
