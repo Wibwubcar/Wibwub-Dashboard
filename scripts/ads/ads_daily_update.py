@@ -3,6 +3,8 @@
 
 ใช้:
   python3 ads_daily_update.py state                       → บอกช่วงวันที่ที่ควรดึง (from/to)
+                                                            + lz_gaps = วันที่ขาดคีย์ Lazada
+                                                              ใน 14 วันล่าสุด (สูงสุด 3 วัน/รอบ)
   python3 ads_daily_update.py merge work/sh_real.json work/sh_ads.json work/tk_real.json work/tk_ads.json [--dry]
   python3 ads_daily_update.py camp work/tk_camp.json            → แคมเปญย่อย GMV Max รายเดือน → ads_tk_campaigns.json
   python3 ads_daily_update.py fbreal [path.xlsx] [--dry]  → ยอดขายจริง Facebook รายวันจากไฟล์ออเดอร์ Shipnity → คีย์ fb_real
@@ -13,13 +15,43 @@ import json, os, sys, subprocess, datetime, re, shutil
 HERE=os.path.dirname(os.path.abspath(__file__)); ALL=os.path.abspath(os.path.join(HERE,'..','..'))
 DAILY=os.path.join(ALL,'data Ads','ads_daily.json')
 REFETCH_DAYS=3   # ดึงซ้ำย้อนหลัง 3 วันเสมอ เพราะยอด "ยืนยันแล้ว" ของวันล่าสุดยังขยับได้
+# ── เติมย้อนหลังช่องทางที่เป็นออปชัน (30 พ.ย. 69) ────────────────────────────
+# ปัญหา: Lazada เป็นออปชัน (ดู opt ใน merge) รอบไหนที่ Lazada ล้ม — CAPTCHA, login หลุด,
+# หรือรอบนั้นเลือกข้ามไปเอง — วันนั้นจะถูกเขียนลงไฟล์โดย **ไม่มีคีย์ lz_real/lz_ads**
+# แล้วพอพ้นหน้าต่าง REFETCH_DAYS=3 ก็ไม่มีไฟล์ชุดไหนมีวันนั้นอีก = ขาดถาวรแบบไม่มี error
+# ผลปลายทาง: ด่าน LZ_REV ของ marketing_update.py ตก exit 2 ทุกรอบ หน้า "การตลาด vs
+# ยอดขาย" ค้างเงียบ ๆ (11 + 23 พ.ย. 69 ทำให้ค้างที่ asof 15 พ.ย. อยู่ 15 วัน)
+# merge รับวันเก่าอยู่แล้ว (กิ่ง "Lazada อย่างเดียว: คง Shopee/TikTok เดิมไว้") สิ่งที่ขาด
+# คือไม่มีใครบอกว่าต้องไปดึงวันไหน -> `state` จึงคืน `lz_gaps` ให้รอบไปดึงเพิ่ม
+OPT_KEYS=('lz_real','lz_ads')   # ช่องทางที่ merge ยอมให้ขาดได้ ถ้าเพิ่มช่องทางใหม่ ใส่ที่นี่
+BACKFILL_DAYS=14                # มองย้อนหลังแค่ 14 วัน (ไกลกว่านั้นให้ใช้ backfill.py fill-lz)
+BACKFILL_MAX=3                  # ต่อรอบดึงเพิ่มได้ไม่เกินกี่วัน — Lazada ขึ้น CAPTCHA ถ้ายิงถี่
+
+
+def opt_gaps(d, days_back=BACKFILL_DAYS):
+    """วันที่มีอยู่ในไฟล์แล้วแต่ขาดคีย์ออปชัน ภายใน days_back วันล่าสุด (ไม่รวมวันนี้)"""
+    y=bkk_today()-datetime.timedelta(days=1)
+    lo=iso(y-datetime.timedelta(days=days_back-1))
+    return sorted(dt for dt,v in d['days'].items()
+                  if lo <= dt <= iso(y) and not all(k in v for k in OPT_KEYS))
 def bkk_today(): return (datetime.datetime.utcnow()+datetime.timedelta(hours=7)).date()
 def load(): return json.load(open(DAILY,encoding='utf-8'))
 def iso(d): return d.isoformat()
 def state():
     d=load(); last=max(d['days']); y=bkk_today()-datetime.timedelta(days=1)
     frm=min(datetime.date.fromisoformat(last)+datetime.timedelta(days=1), y-datetime.timedelta(days=REFETCH_DAYS-1))
-    print(json.dumps({'last':last,'yesterday':iso(y),'from':iso(frm),'to':iso(y),'up_to_date': last>=iso(y)},ensure_ascii=False))
+    gaps=opt_gaps(d)
+    out={'last':last,'yesterday':iso(y),'from':iso(frm),'to':iso(y),'up_to_date': last>=iso(y)}
+    if gaps:
+        # เรียงจากใหม่ไปเก่า แล้วตัดที่ BACKFILL_MAX — วันใหม่กว่าสำคัญกว่า และยิง Lazada
+        # เยอะในรอบเดียวเสี่ยง CAPTCHA (บันทึกไว้ในพรอมป์ ads_daily: 5 พ.ย. 69 ยิง 70 คำขอ
+        # แล้วติดตั้งแต่วันที่ 2) ที่เหลือจะถูกหยิบต่อในรอบถัดไปเอง
+        out['lz_gaps']=sorted(gaps[::-1][:BACKFILL_MAX])
+        out['lz_gaps_total']=len(gaps)
+        out['lz_gaps_note']=('ขาดคีย์ Lazada %d วันใน %d วันล่าสุด — ดึง lz_real/lz_ads '
+                             'ของวันใน lz_gaps เพิ่ม (ไฟล์แยก) แล้ว merge อีกครั้ง'
+                             % (len(gaps), BACKFILL_DAYS))
+    print(json.dumps(out,ensure_ascii=False))
 def readpart(p):
     o=json.load(open(p,encoding='utf-8')); return o['kind'],o['data']
 def merge(paths, dry=False):
@@ -79,6 +111,14 @@ def merge(paths, dry=False):
         if a[4] is not None: row['lz_real']=a[4]; row['lz_spend']=a[5]
         row['prev']=None if not b else {'sh_real':b[0],'sh_spend':b[1],'tk_real':b[2],'tk_spend':round(b[3],2),'lz_real':b[4],'lz_spend':b[5]}
         rows.append(row)
+    # เตือนถ้ายังมีวันที่ขาดคีย์ออปชันอยู่ — ไม่ทำให้รอบล้ม แต่ต้องขึ้นในรายงานทุกครั้ง
+    # ไม่งั้นจะเงียบไปจนกว่า marketing_update.py จะตกด่าน LZ_REV ซึ่งอีกหลายวัน
+    left=opt_gaps(d)
+    if left:
+        warn.append('ยังขาดคีย์ Lazada %d วันใน %d วันล่าสุด: %s%s — ให้ดึง lz_real/lz_ads '
+                    'ของวันเหล่านี้เพิ่มแล้ว merge อีกครั้ง (หรือ backfill.py fill-lz)'
+                    % (len(left), BACKFILL_DAYS, ','.join(left[:BACKFILL_MAX]),
+                       ' ...' if len(left)>BACKFILL_MAX else ''))
     d['days']=dict(sorted(d['days'].items())); last=max(d['days'])
     cov=cov_of(d)              # รวม facebook_real ไว้ด้วย ไม่งั้น merge จะลบ coverage ของ FB ทิ้งทุกรอบ
     d['coverage']=cov

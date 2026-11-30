@@ -30,6 +30,11 @@ description: เรียกจาก 2 ที่ — งาน local wibwub-dow
 
 ### ขั้นตอน
 1. `python3 "/Users/thanasablilutanon/Library/CloudStorage/GoogleDrive-thanasab.li@gmail.com/.shortcut-targets-by-id/1-TeohYqk3oWyyTHTbnLIjXW8mAqYowRe/Digital Marketing/claude/All/scripts/ads/ads_daily_update.py" state` → ได้ `from` และ `to` (ดึงซ้ำย้อนหลัง 3 วันเสมอ ตั้งใจให้เป็นแบบนั้น)
+   · ถ้าผลลัพธ์มี **`lz_gaps`** = วันที่มีอยู่ในไฟล์แล้วแต่**ขาดคีย์ Lazada** ใน 14 วันล่าสุด
+     (สคริปต์ตัดให้ไม่เกิน 3 วันต่อรอบแล้ว เลือกวันใหม่สุดก่อน · ที่เหลือรอบถัดไปหยิบต่อเอง)
+     ให้ดึง `lz_real` + `lz_ads` ของวันเหล่านี้**เพิ่ม**ในขั้นที่ 4 แล้ว merge ไปพร้อมกัน
+     — ดูหัวข้อ "เติมย้อนหลัง Lazada" ด้านล่าง · **ห้ามดึงเกินจำนวนที่ `lz_gaps` บอก**
+     (Lazada ขึ้น CAPTCHA ถ้ายิงถี่) · ถ้า `lz_gaps_total` มากกว่าที่ดึงได้ ให้รายงานตัวเลขนั้น
 2. อ่านเนื้อหา `hook.js` และ `collect.js` ด้วย `cat` (ใช้วางใน javascript_tool แบบคัดลอกตรงตัว)
 3. Chrome: `list_connected_browsers` แล้ว `select_browser` ตัวที่เป็น macOS เท่านั้น (deviceId ปกติคือ b75a6bb0-5b78-4e44-92a8-75224f1ce4ee) → `tabs_context_mcp(createIfEmpty=true)` ใช้ `browser_batch` เสมอ ห้าม navigate เดี่ยว ห้าม wait เกิน 10 วิ
 4. แต่ละ kind: navigate → วาง hook.js ทันที → รอหน้าโหลด → เช็คว่า `window.__cap` มี request ที่ต้องใช้ (ดูชื่อจาก `window.__cap.map(c=>c.u.split('?')[0].split('/').pop())`) ถ้ายังไม่มี ให้กดตามวิธีสำรองด้านล่าง → วาง `window.__ADS={kind:'<kind>',from:'<from>',to:'<to>'};` ตามด้วยเนื้อหา collect.js → poll `window.__adsJob` จน `done:true` (ต้องไม่มี `err`) → อ่าน `window.__adsExport(0,900)`, `(900,1800)`, `(1800,2700)`… จนครบ `__adsJob.len` (ผลของ javascript_tool ถูกตัดที่ ~1000 ตัวอักษร ห้ามอ่านทีละมากกว่า 900) → ต่อกันแล้วบันทึกเป็นไฟล์ `scripts/ads/work/<kind>.json` ด้วย heredoc คัดลอกตรงตัว
@@ -48,8 +53,29 @@ description: เรียกจาก 2 ที่ — งาน local wibwub-dow
        **ให้ใช้ของเดิมเลย ข้ามการเปิด Chrome ไปหา Lazada** (เช็คด้วย `ls -l work/`)
        จะได้ไม่ต้องเสี่ยงว่า session หลุดไปแล้วในรอบนี้
      · **Lazada เป็นออปชัน** ถ้าดึงไม่ได้ (login หลุด / endpoint เปลี่ยน) ให้ข้ามไป merge เฉพาะ Shopee/TikTok แล้วรายงานว่า Lazada ล้มเพราะอะไร — ข้อมูล Lazada เดิมในไฟล์จะไม่ถูกลบ
+       ⚠️ **แต่วันที่ข้ามไปจะขาดคีย์ Lazada ถาวร** ถ้าไม่มีใครตามเก็บ: หน้าต่างดึงซ้ำกว้างแค่
+       3 วัน พ้นจากนั้นไม่มีไฟล์ชุดไหนมีวันนั้นอีก แล้วด่าน `LZ_REV` ของ `marketing_update.py`
+       จะตก exit 2 ทุกรอบแบบไม่มี error ให้เห็น (11 + 23 พ.ย. 69 ทำให้หน้า "การตลาด vs
+       ยอดขาย" ค้างที่ asof 15 พ.ย. อยู่ 15 วัน) → **รอบถัดไปต้องเก็บตกจาก `lz_gaps`**
+
+     · **เติมย้อนหลัง Lazada (จาก `lz_gaps` ของขั้นที่ 1)**
+       ยิง 2 endpoint เดิมทีละวันตามวันใน `lz_gaps` (same-origin fetch ไม่ต้องมี signature)
+       แล้วเขียนเป็น **ไฟล์แยก** `work/lz_real_fix.json` + `work/lz_ads_fix.json`
+       (รูปแบบเดียวกับ `work/lz_real.json` — `{kind, from, to, data:{<วันที่>:{...}}}`)
+       **ห้ามเขียนทับ `work/lz_real.json`/`lz_ads.json` ของรอบปกติ** แล้วเลือกทางใดทางหนึ่ง:
+       - รวมวันของรอบปกติกับวันที่เติมไว้ในไฟล์เดียว แล้ว merge ครั้งเดียว (merge รับวันเก่า
+         ที่มีอยู่แล้วได้ — กิ่ง "Lazada อย่างเดียว: คง Shopee/TikTok เดิมไว้") หรือ
+       - `python3 "<BASE>/scripts/ads/backfill.py" fill-lz work/lz_real_fix.json work/lz_ads_fix.json`
+         (เพิ่มเฉพาะคีย์ที่ขาด ไม่เขียนทับวันที่มีข้อมูลแล้ว · ลองด้วย `--dry-run` ก่อน)
+       **ด่านยืนยัน:** ถ้าหน้าเว็บเคยฟ้องว่าด่าน `LZ_REV` ต่างกี่บาท ผลรวม gmv ของวันที่เติม
+       ต้องเท่ากับตัวเลขนั้น (30 พ.ย. 69: 12,941.99 + 786.00 = 13,727.99 ตรงเป๊ะ)
      · **ห้ามกรอกรหัสผ่าน และห้ามกดปุ่มเข้าสู่ระบบ Lazada** แม้ช่องจะถูกกรอกไว้ให้แล้วก็ตาม
    - ถ้าหน้าใดขึ้นหน้า login: หยุดและรายงาน ห้ามกรอกรหัสผ่าน · ห้ามเดา/สร้าง signature หรือ token เอง ใช้เฉพาะ request ที่ hook จับได้
+**4.95 ถ้า merge เตือนว่ายังขาดคีย์ Lazada**
+`merge` จะใส่บรรทัดใน `warnings` ว่า "ยังขาดคีย์ Lazada N วันใน 14 วันล่าสุด: ..."
+ให้**ยกบรรทัดนั้นขึ้นรายงานท้ายรอบตรง ๆ** และบอกว่ารอบนี้ตามเก็บได้กี่วัน เหลือกี่วัน
+ห้ามเงียบ — ตัวเลขจะไปโผล่ตอนด่าน `LZ_REV` ตกซึ่งอีกหลายวันกว่าจะรู้
+
 **4.9 ด่านก่อน merge — พิมพ์ตารางความครอบคลุมเสมอ (เพิ่ม 27 ต.ค. 69)**
 
 ```bash
