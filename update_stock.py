@@ -24,6 +24,43 @@ SNAPSHOT = BASE / "Data Shipnity" / "Stock" / "stock_snapshot.json"
 DASHBOARD = BASE / "Procurement_Dashboard.html"
 SHIPNITY_DIR = BASE / "Data Shipnity"
 
+# ─── ตั้งชื่อ/หมวดของสินค้าใหม่จากชื่อในไฟล์ออเดอร์ ─────────────────────────────
+# snapshot ของ Shipnity ไม่มีชื่อสินค้า (มีแค่ code/available/reserved) สินค้าใหม่ที่
+# บล็อก "เพิ่มสินค้าใหม่อัตโนมัติ" ด้านล่างเพิ่มเข้า PRODUCTS จึงได้ name = รหัส SKU และ
+# cat = "สินค้า" ทำให้ค้นหาในหน้า Forecast ไม่เจอ และไม่ถูกจัดกลุ่มกับไซส์อื่นของสินค้า
+# เดียวกัน (เจอจริง 30 พ.ย. 2569 — SINT020001 / SSUG020038 / SSUG021038 / SAPC020036)
+# ไฟล์ออเดอร์ Data_DD-MM-YYYY.xlsx มีชื่อจริงอยู่ที่ row[1] → เก็บไว้ใน name_fallback แล้ว
+# รูปแบบชื่อที่เจอมี 2 แบบ:
+#   1) "Interior (Interior-100ml (X'mas limited))" — วงเล็บ: ข้างในคือชื่อ ข้างหน้าคือ family
+#   2) "Sugar wax - 100ml" / "APC Alkaline"        — ไม่มีวงเล็บ: ตัดไซส์ท้ายชื่อออกเป็น family
+# ทั้งสองแบบเติม "น้ำยา " หน้า family เฉพาะเมื่อ family เริ่มด้วยอักษรอังกฤษ (ตรงกับ
+# convention ของ cat เดิมในหน้า เช่น "น้ำยา Interior") ถ้าเริ่มด้วยอักษรไทย (เช่น
+# "ผ้าไมโครไฟเบอร์") ใช้ family ตรง ๆ ไม่เติม เพราะไม่ใช่น้ำยา
+_SIZE_TAIL_RE = re.compile(r'\s*-?\s*\d+(?:\.\d+)?\s*(?:ml|l|cc|g|kg|ลิตร|มล)\b.*$', re.IGNORECASE)
+
+
+def _cat_from_family(fam):
+    fam = fam.strip(" -")
+    if not fam:
+        return "สินค้า"
+    return ("น้ำยา " + fam) if (fam[0].isascii() and fam[0].isalpha()) else fam
+
+
+def derive_name_cat(code, order_name, ship_name=None):
+    """คืน (name, cat) ของสินค้าใหม่ — ถ้าหาชื่อจากไฟล์ออเดอร์ไม่ได้ fallback เป็นรหัสเหมือนเดิม"""
+    raw = (order_name or "").strip()
+    if not raw:
+        return (ship_name or code), "สินค้า"
+    i, j = raw.find("("), raw.rfind(")")
+    if i > 0 and j > i:
+        inner, prefix = raw[i + 1:j].strip(), raw[:i].strip()
+        if inner and prefix:
+            return inner, _cat_from_family(prefix)
+    name = re.sub(r'\s*-\s*', '-', raw)
+    fam = _SIZE_TAIL_RE.sub('', raw)
+    return name, _cat_from_family(fam or raw)
+
+
 # ─── อ่าน snapshot จาก Shipnity ─────────────────────────────────────────────
 if not SNAPSHOT.exists():
     print(f"❌ ไม่พบ {SNAPSHOT}")
@@ -240,7 +277,8 @@ added_new = 0
 for code in real_new_skus:
     ship = ship_map[code]
     avail = ship.get("available", 0) or 0
-    name = ship.get("name") or code  # ต้อง fix Step2/3 ของ wibwub-daily-stock ให้เก็บ "name" ลง snapshot ด้วย ไม่งั้นได้แค่ sku แทนชื่อจริง
+    # ชื่อ/หมวดจากไฟล์ออเดอร์ (row[1] → name_fallback) ไม่ใช่รหัส SKU — ดู derive_name_cat()
+    name, cat = derive_name_cat(code, name_fallback.get(code), ship.get("name"))
     if avail <= 0:
         days, stockout, status = 0, today.strftime("%Y-%m-%d"), "oos"
     else:
@@ -249,13 +287,17 @@ for code in real_new_skus:
         "sku": code, "name": name, "price": 0,
         "stock": (avail + (ship.get("reserved", 0) or 0)), "reserved": ship.get("reserved", 0) or 0,
         "avail": avail, "burn": 0.0, "days": days, "stockout": stockout, "status": status,
-        "cat": "สินค้า", "sold7d": 0, "sold14d": 0,
+        "cat": cat, "sold7d": 0, "sold14d": 0,
     })
     added_new += 1
 
 if added_new:
     print(f"🆕 เพิ่มสินค้าใหม่อัตโนมัติ {added_new} SKU ที่เพิ่งเจอใน Shipnity: {', '.join(real_new_skus)}")
-    print(f"   ⚠️  ชื่อ/ราคา/หมวดหมู่ อาจไม่ถูกต้อง 100% (snapshot ไม่มีชื่อสินค้า) — ควรตรวจสอบและแก้ไขด้วยมือภายหลัง")
+    for code in real_new_skus:
+        p_new = next(p for p in products if p["sku"] == code)
+        src = "ไฟล์ออเดอร์" if name_fallback.get(code) else "fallback (ไม่พบชื่อในไฟล์ออเดอร์)"
+        print(f"   • {code} → name {p_new['name']!r} · cat {p_new['cat']!r} [{src}]")
+    print(f"   ⚠️  ราคายังเป็น 0 เสมอ และชื่อ/หมวดมาจากชื่อในไฟล์ออเดอร์ — ตรวจทานด้วยตาอีกรอบได้")
 if skipped_placeholder_skus:
     print(f"ℹ️  ข้าม {len(skipped_placeholder_skus)} code ที่ไม่มีตัวเลข (คาดว่าเป็น parent/family rollup ไม่ใช่ SKU จริง): {', '.join(skipped_placeholder_skus[:20])}{' ...' if len(skipped_placeholder_skus) > 20 else ''}")
 
