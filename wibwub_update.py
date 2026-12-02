@@ -236,6 +236,10 @@ def process_sales(sheets):
                 # partial month that hasn't reached end yet: "01-17/05/26"
                 m = re.match(r'01-\d{2}/(\d{2})/(\d{2})$', d)
                 if not m: continue
+            # กรองแถวพิมพ์ผิด: ชีตมีแถวที่ regex จับได้เดือน 15 (เจอ 2 ธ.ค. 69)
+            # ถ้าไม่กรอง เดือนผีจะเข้าไปใน months_seen แล้วทำ ALL_MONTHS/labels เพี้ยน
+            if not 1 <= int(m.group(1)) <= 12:
+                continue
             key = f'{m.group(1)}/{m.group(2)}'
             # always overwrite → สุดท้ายที่พบ = ยอดสะสมล่าสุด
             def g(i): return parse_num(row[i]) if i < len(row) else 0
@@ -250,6 +254,7 @@ def process_sales(sheets):
         for key, row in raw.items():
             def g(i): return parse_num(row[i]) if i < len(row) else 0
             out[key] = {'rev': g(1), 'ads': g(2), 'fee': g(3),
+                        'new': g(6), 'old': g(7),
                         'cancel_pct': g(10), 'ord': g(8), 'cancel': g(9)}
         return out
 
@@ -264,6 +269,7 @@ def process_sales(sheets):
         for key, row in raw.items():
             def g(i): return parse_num(row[i]) if i < len(row) else 0
             out[key] = {'rev': g(5), 'ads': g(8), 'fee': g(10),
+                        'new': g(15), 'old': g(16),
                         'cancel_pct': g(19), 'ord': g(17), 'cancel': g(18)}
         return out
 
@@ -310,6 +316,17 @@ def process_sales(sheets):
         #   และ 742,365 -> 742,364 ทุกครั้งที่รัน) · จำนวนออเดอร์ยังเป็น int ตามเดิม
         'SH_REV':         [money(sh(m,'rev'))       for m in available],
         'SH_ORD':         [int(sh(m,'ord'))          for m in available],
+        # 6 อาเรย์นี้เคยเป็นเลขพิมพ์มือบนหน้าเว็บ ไม่มีใครอ่านชีตให้เลย (เจอ 2 ธ.ค. 69)
+        # ค่า ต.ค. ค้างเป็นสแนปช็อตต้นเดือน (SH_NEW 889 ทั้งที่ชีตเต็มเดือน 7,725)
+        # เทียบ ม.ค.–ก.ย. กับหน้าเว็บแล้วตรง 0.0% ทุกเดือน ยกเว้น ส.ค. ที่พิมพ์มือคลาด
+        # (SH_NEW 7,065 vs ชีต 7,323 · SH_OLD 2,357 vs 2,410 — ชีตคือของจริง)
+        # SH_ADS: ห้าม overwrite ด้วย spend จากรายงาน Shopee Ads portal (กว้างกว่ากันคนละนิยาม)
+        'SH_ADS':         [money(sh(m,'ads'))        for m in available],
+        'SH_FEE':         [money(sh(m,'fee'))        for m in available],
+        'SH_NEW':         [int(sh(m,'new'))          for m in available],
+        'SH_OLD':         [int(sh(m,'old'))          for m in available],
+        'TK_NEW':         [int(tk(m,'new'))          for m in available],
+        'TK_OLD':         [int(tk(m,'old'))          for m in available],
         'SH_CANCEL_PCT':  [round(sh(m,'cancel_pct'),2) for m in available],
         'TK_REV':         [round(tk(m,'rev'),2)      for m in available],
         'TK_ORD':         [int(tk(m,'ord'))           for m in available],
@@ -838,7 +855,9 @@ def update_html(sales, aff, posts, shipnity):
     log('[STEP 6] Update HTML files...')
     # TK_CANCEL_PCT ถูกตัดออก — คอลัมน์ 5 ของ TikTok sheet คือ Gross GMV ไม่ใช่ cancel rate
     SALES_ARRS = ['SH_REV','SH_ORD','SH_CANCEL_PCT','TK_REV','TK_ORD',
-                  'TK_ADSSPEND','TK_FEECOMM','LZ_REV','LZ_ORD','LZ_COST_PCT']
+                  'TK_ADSSPEND','TK_FEECOMM','LZ_REV','LZ_ORD','LZ_COST_PCT',
+                  # เพิ่ม 2 ธ.ค. 69 — ก่อนหน้านี้ 6 ตัวนี้ไม่มีใครเขียน เลยค้างที่ ต.ค.
+                  'SH_ADS','SH_FEE','SH_NEW','SH_OLD','TK_NEW','TK_OLD']
 
     # A. Dashboard + Mobile — อัปเดต Sales arrays พร้อมกัน
     if sales:
