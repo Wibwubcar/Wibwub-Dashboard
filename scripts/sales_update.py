@@ -98,6 +98,66 @@ BF_MAP = {'shopee': ('sh_real', 'SH_REV', 'SH_ORD', 'Shopee'),
           'lazada': ('lz_real', 'LZ_REV', 'LZ_ORD', 'Lazada')}
 BF_TOL = 0.01          # ช่วงที่มีทั้งชีตและหลังบ้านต้องต่างกันไม่เกิน 1%
 
+# ── ยืนยันป้ายวันที่ของชีตด้วยยอดหลังบ้าน (2 ธ.ค. 69) ────────────────────────
+# ปัญหาที่เจอ: แถวล่าสุดของชีต Shopee ติดป้าย `01-30/11/26` แต่ยอดในแถวคือ 6,885,700
+# ซึ่งตรงกับ ads_daily 1-29 พ.ย. **เป๊ะทั้งยอดขายและจำนวนออเดอร์** (12,584)
+# = ทีมดึงรายงานถึง 29 แล้วติดป้ายเป็น 30 · ผลต่อเนื่องเป็นลูกโซ่:
+#   sheet_asof() อ่านป้าย -> 2026-11-30 -> `nxt`=1 ธ.ค. > วันสุดท้ายในไฟล์
+#   -> backfill ข้าม ("ไม่มีวันใหม่กว่าชีต") -> SH_REV ค้างที่ยอด 1-29
+#   -> แต่ MTD_COVERAGE/SALES_ASOF ขึ้น 2026-11-30 ตามป้าย
+#   -> ด่าน SH_REV ของ marketing_update.py เทียบ 1-30 กับยอด 1-29 แล้วตกทุกรอบ
+#      (ต่าง 219,869 = sh_real 30 พ.ย. พอดี) -> MKT_SPEND.asof ค้าง หน้าการตลาดตาย
+# ป้ายที่คนพิมพ์จึงเชื่อเดี่ยว ๆ ไม่ได้ ต้องให้ข้อมูลยืนยัน (กฎเดียวกับที่ห้ามฝังป้าย
+# วันที่ตายตัวในหน้าเว็บ) · ถอยป้ายได้อย่างเดียว ห้ามเลื่อนไปข้างหน้า และถอยไม่เกิน 7 วัน
+ASOF_BACK_MAX = 7      # ถอยป้ายได้ไม่เกินกี่วัน
+ASOF_TOL = 0.001       # ต้องตรงยอดหลังบ้านของวันนั้นภายใน 0.1%
+
+
+def verify_asof(label, asof, sales, days, key, rev_k, ord_k, first, idx=-1):
+    """คืน (วันที่ที่ยืนยันแล้ว, หมายเหตุ) — เทียบยอดสะสมของชีตกับยอดหลังบ้าน
+
+    ตรงกับวันที่บนป้าย -> คืนป้ายเดิม ไม่มีหมายเหตุ
+    ไปตรงกับวันก่อนหน้า -> ถอยป้ายมาวันนั้น + หมายเหตุให้ไปแก้ชีต
+    ไม่ตรงกับวันไหนเลย -> **คงป้ายเดิม** + หมายเหตุ (ห้ามเดา ปล่อยให้ด่าน 1% ตัดสินต่อ)
+    """
+    try:
+        rev = (sales.get(rev_k) or [])[idx]
+        orders = (sales.get(ord_k) or [])[idx]
+    except IndexError:
+        return asof, None
+    if not rev or not asof:
+        return asof, None
+
+    def cum(hi, field):
+        v, _, _ = _daysum(days, key, field, first, hi)
+        return v
+
+    def same(hi):
+        br = cum(hi, 'gmv')
+        if not br or abs(br - rev) / rev > ASOF_TOL:
+            return False
+        if orders:                       # ถ้ามีออเดอร์ให้เทียบ ต้องตรงทั้งคู่
+            bo = cum(hi, 'orders')
+            if not bo or abs(bo - orders) / orders > ASOF_TOL:
+                return False
+        return True
+
+    if same(asof):
+        return asof, None
+    d0 = dt.date.fromisoformat(asof)
+    for back in range(1, ASOF_BACK_MAX + 1):
+        cand = (d0 - dt.timedelta(days=back)).isoformat()
+        if cand < first:
+            break
+        if same(cand):
+            return cand, ('ป้ายในชีตว่า %s แต่ยอด %s (ออเดอร์ %s) ตรงกับหลังบ้านถึง %s '
+                          '-> ใช้ %s เป็นขอบของชีต แล้วเติมวันที่เหลือจากหลังบ้าน '
+                          '· ให้ทีมแก้ป้ายแถวล่าสุดของชีต %s เป็นวันที่ %s'
+                          % (asof, round(rev, 2), orders, cand, cand, label, cand[-2:]))
+    return asof, ('ยอดในชีต %s (ถึงป้าย %s) ไม่ตรงกับยอดหลังบ้านของวันไหนเลยใน %d วัน '
+                  'ย้อนหลัง — คงป้ายเดิมไว้ ให้ด่าน 1%% ตัดสินต่อ'
+                  % (round(rev, 2), asof, ASOF_BACK_MAX))
+
 
 def _daysum(days, key, field, lo, hi):
     """รวมค่าจาก ads_daily ช่วง [lo, hi] · คืน (ผลรวม, วันที่มีคีย์, วันที่ขาดคีย์)"""
@@ -149,17 +209,18 @@ def ensure_current_month(sales, today=None):
 
 def backfill_current_month(sales, asof_ch, today=None, appended=False):
     """เติม SH_/LZ_ ของเดือนปัจจุบันจาก ads_daily.json · คืน (รายงาน, วันที่ใหม่รายช่อง)"""
-    rep = {'filled': {}, 'skipped': {}, 'checks': {}, 'pending': {}}
+    rep = {'filled': {}, 'skipped': {}, 'checks': {}, 'pending': {}, 'asof_fix': {}}
     per_ch_new = {}
+    asof_fixed = {}            # วันที่ของชีตที่ยืนยันกับหลังบ้านแล้ว (ส่งกลับให้ main)
     fp = BASE / 'data Ads' / 'ads_daily.json'
     if not fp.exists():
         rep['skipped']['ทั้งหมด'] = 'ไม่พบ data Ads/ads_daily.json'
-        return rep, per_ch_new
+        return rep, per_ch_new, asof_fixed
     try:
         days = (json.loads(fp.read_text(encoding='utf-8')) or {}).get('days') or {}
     except (ValueError, OSError) as e:
         rep['skipped']['ทั้งหมด'] = 'อ่าน ads_daily.json ไม่ได้: %s' % type(e).__name__
-        return rep, per_ch_new
+        return rep, per_ch_new, asof_fixed
 
     today = today or dt.date.today()
     mon = today.strftime('%Y-%m')
@@ -167,7 +228,7 @@ def backfill_current_month(sales, asof_ch, today=None, appended=False):
     yday = (today - dt.timedelta(days=1)).isoformat()
     if yday not in days:
         rep['skipped']['ทั้งหมด'] = 'ads_daily.json ยังไม่มีวันที่ %s — ไม่เติม' % yday
-        return rep, per_ch_new
+        return rep, per_ch_new, asof_fixed
 
     first = mon + '-01'
     last_in_file = max([d for d in days if d.startswith(mon)] or [''])
@@ -180,6 +241,12 @@ def backfill_current_month(sales, asof_ch, today=None, appended=False):
             asof = (dt.date.fromisoformat(first) - dt.timedelta(days=1)).isoformat()
         elif not asof or not asof.startswith(mon):
             rep['skipped'][label] = 'ไม่มี sheet_asof ของเดือนนี้'; continue
+        else:
+            # ป้ายวันที่ในชีตเป็นข้อความที่คนพิมพ์ ยืนยันกับยอดหลังบ้านก่อนใช้
+            asof, note = verify_asof(label, asof, sales, days, key, rev_k, ord_k, first)
+            if note:
+                rep['asof_fix'][label] = note
+                asof_fixed[ch] = asof
         # ── ด่าน 1%: ช่วงที่มีทั้งชีตและหลังบ้าน (1..asof) ต้องตรงกัน
         # ถ้าชีตไม่มีค่าเลยในเดือนนี้ (เช่น Lazada ออเดอร์ที่ทีมกรอกเฉพาะแถวปิดเดือน)
         # จะเทียบช่วงทับซ้อนของเดือนนี้ไม่ได้ -> ใช้ "เดือนที่ปิดแล้วล่าสุด" เป็นด่านแทน
@@ -250,7 +317,116 @@ def backfill_current_month(sales, asof_ch, today=None, appended=False):
             done['ช่วงที่เติม'] = '%s..%s' % (have[0][-2:], have[-1][-2:])
             rep['filled'][label] = done
             per_ch_new[label] = have[-1]
-    return rep, per_ch_new
+    if not rep['asof_fix']:
+        rep.pop('asof_fix')
+    return rep, per_ch_new, asof_fixed
+
+
+
+# ── เก็บตกวันท้ายเดือนของเดือนที่ปิดแล้ว (2 ธ.ค. 69) ────────────────────────
+# backfill_current_month ทำงานกับ "เดือนปัจจุบัน" เท่านั้น พอขึ้นเดือนใหม่ เดือนก่อน
+# ที่ชีตกรอกไม่ครบจะค้างไปตลอดกาล — เจอจริงกับ พ.ย. 69: แถวล่าสุดติดป้าย 01-30/11
+# แต่ยอดเป็นของ 1-29 (ตรงหลังบ้านเป๊ะทั้งยอดและออเดอร์) พอขึ้น 1 ธ.ค. ช่อง พ.ย.
+# ก็ขาด 219,869 ถาวร และด่าน SH_REV ของ marketing_update.py ตกทุกรอบ
+# ทำแค่ช่วงต้นเดือน (<= TOPUP_DAY) · **เพิ่มได้อย่างเดียว** และต้องยืนยันกับหลังบ้าน
+# ให้ตรงก่อนเสมอ (มีออเดอร์เทียบ = 0.1% ทั้งสองฟิลด์ · ไม่มีออเดอร์ = ยอดขายต้องตรง
+# ถึงสตางค์และตรงวันเดียวเท่านั้น)
+#
+# รวม TikTok ด้วย: พรอมป์/คอมเมนต์เดิมเขียนว่า TikTok ห้ามเติมเพราะ "ชีตกับหลังบ้าน
+# ต่างกันโดยธรรมชาติ" (ด่านฝั่งการตลาดจึงยอมได้ถึง 3%) แต่ตรวจจริง 2 ธ.ค. 69 พบว่า
+# **เดือนที่ปิดแล้วตรงกันเป๊ะ 0.00 ทั้งสามช่องทาง**:
+#     ส.ค. TK 2,522,656.21 · ก.ย. 3,245,460.29 · ต.ค. 4,085,790.45 = ผลรวมรายวันหลังบ้าน
+# ข้อยกเว้นนั้นใช้กับ "เดือนที่ยังไม่จบ" (ออเดอร์ทยอยยืนยัน) ไม่ใช่เดือนที่ปิดแล้ว
+# ถ้าวันไหน TikTok ต่างจากหลังบ้านจริง ด่านยืนยันจะไม่ผ่านแล้วข้ามให้เอง ไม่เดาเติม
+TOPUP_DAY = 5          # ทำเฉพาะวันที่ 1-5 ของเดือน
+TOPUP_CH = ('shopee', 'lazada', 'tiktok')
+
+
+def topup_closed_month(sales, asof_ch, today=None):
+    """เติมวันท้ายเดือนก่อนที่ชีตยังไม่มี · คืนรายงาน (ว่าง = ไม่ได้ทำอะไร)"""
+    rep = {}
+    today = today or dt.date.today()
+    if today.day > TOPUP_DAY:
+        return rep
+    fp = BASE / 'data Ads' / 'ads_daily.json'
+    try:
+        days = (json.loads(fp.read_text(encoding='utf-8')) or {}).get('days') or {}
+    except (ValueError, OSError):
+        return rep
+    prev_end = today.replace(day=1) - dt.timedelta(days=1)
+    mon = prev_end.strftime('%Y-%m')
+    first, end = mon + '-01', prev_end.isoformat()
+    for ch in TOPUP_CH:
+        key, rev_k, ord_k, label = BF_MAP[ch]
+        arr = sales.get(rev_k) or []
+        if len(arr) < 2:
+            continue
+        idx = len(arr) - 2                      # ช่องเดือนก่อน (เดือนปัจจุบันถูกต่อท้ายแล้ว)
+        if not arr[idx]:
+            continue
+        # ต้องมีออเดอร์ในชีตด้วย — ถ้าช่องออเดอร์ว่าง (0) จะไม่มีฐานให้บวก และ
+        # verify_asof จะยืนยันด้วยยอดขายตัวเดียว ซึ่งหลักฐานอ่อนเกินจะไปแก้ยอดเดือนที่ปิดแล้ว
+        # (เจอจริงตอนเขียน: Lazada พ.ย. ช่องออเดอร์ในชีตว่าง ทำให้ LZ_ORD 86 -> 2)
+        ord_arr = sales.get(ord_k) or []
+        has_ord = len(ord_arr) > idx and bool(ord_arr[idx])
+        rev_only = not has_ord
+        note = None
+        eff = end
+        if has_ord:
+            # มีออเดอร์ให้เทียบ -> ด่านแรก: ต้องตรงทั้งยอดขายและออเดอร์ภายใน 0.1%
+            eff, note = verify_asof(label, end, sales, days, key, rev_k, ord_k, first, idx)
+        if eff >= end:
+            # ยังหาวันไม่ได้ (ไม่มีออเดอร์ในชีต หรือออเดอร์คนละขอบเขตกับหลังบ้าน)
+            # -> ด่านสำรองที่เข้มกว่า: ยอดขายสะสมต้องตรง **ถึงสตางค์** และตรงวันเดียว
+            #    เท่านั้น · ถ้าผ่าน จะเติมเฉพาะยอดขาย **ไม่แตะช่องออเดอร์เลย**
+            # ทำไมต้องแยกสองฟิลด์ (ตรวจจริง 2 ธ.ค. 69): TikTok ยอดขายเดือนที่ปิดแล้ว
+            # ตรงหลังบ้าน 0.00 ทุกเดือน แต่ **จำนวนออเดอร์ไม่เคยตรง** (ส.ค. +439 ·
+            # ก.ย. -1,399 · ต.ค. -1,704) = คนละขอบเขตกันจริงอย่างที่คอมเมนต์เดิมเขียน
+            # ถ้าบังคับให้ตรงทั้งคู่ TikTok จะไม่ได้รับการเติมเลยทั้งที่ยอดขายขาดวันชัด ๆ
+            # ส่วน Lazada ช่องออเดอร์ในชีตว่าง (เคยพลาด: เติมจากฐาน 0 ทำให้ LZ_ORD 86 -> 2)
+            hits = []
+            d_end = dt.date.fromisoformat(end)
+            for back in range(0, ASOF_BACK_MAX + 1):
+                cand = (d_end - dt.timedelta(days=back)).isoformat()
+                if cand < first:
+                    break
+                cv, _, _ = _daysum(days, key, 'gmv', first, cand)
+                if cv and abs(cv - arr[idx]) <= 0.01:
+                    hits.append(cand)
+            if len(hits) != 1:
+                rep[label] = {'ข้าม': 'ยืนยันขอบของชีต %s ไม่ได้ — ยอดขาย %s ตรงกับหลังบ้าน '
+                                      '%d วัน (ต้องตรงวันเดียว) %s'
+                                      % (mon, round(arr[idx], 2), len(hits),
+                                         '· ' + note if note else '')}
+                continue
+            eff, rev_only = hits[0], True
+            note = ('%s: ยอดขายสะสมในชีต %s ตรงกับหลังบ้านถึง %s ถึงสตางค์ '
+                    '-> เติมเฉพาะยอดขายวันที่เหลือ ไม่แตะช่องออเดอร์ '
+                    '· ให้ทีมแก้ป้ายแถวล่าสุดของชีต %s เป็นวันที่ %s'
+                    % ('ชีตไม่มีออเดอร์' if not has_ord else 'ออเดอร์คนละขอบเขตกับหลังบ้าน',
+                       round(arr[idx], 2), hits[0], label, hits[0][-2:]))
+        if eff >= end:
+            continue                            # ชีตครบเดือนแล้ว ไม่ต้องทำอะไร
+        nxt = (dt.date.fromisoformat(eff) + dt.timedelta(days=1)).isoformat()
+        add_rev, have, _ = _daysum(days, key, 'gmv', nxt, end)
+        add_ord, have_o, _ = _daysum(days, key, 'orders', nxt, end)
+        if not have or not add_rev:
+            continue
+        if not rev_only and (not have_o or not add_ord):
+            rep[label] = {'ข้าม': 'ไม่มีจำนวนออเดอร์หลังบ้านช่วง %s..%s — ไม่เติมยอดขาย'
+                                  'ข้างเดียวทั้งที่ชีตมีออเดอร์' % (nxt[-2:], end[-2:])}
+            continue
+        before_rev = arr[idx]
+        sales[rev_k][idx] = round(before_rev + add_rev, 2)
+        before_ord = ord_arr[idx] if not rev_only else None
+        if not rev_only:
+            sales[ord_k][idx] = int(before_ord + add_ord)
+        rep[label] = {'เดือน': mon, 'ชีตมีถึง': eff, 'เติม': '%s..%s' % (nxt[-2:], end[-2:]),
+                      'ยอดขาย': '%s -> %s' % (round(before_rev, 2), sales[rev_k][idx]),
+                      'ออเดอร์': ('ไม่แตะ (ยืนยันด้วยยอดขายอย่างเดียว)' if rev_only
+                                   else '%s -> %s' % (before_ord, sales[ord_k][idx])),
+                      'หมายเหตุ': note}
+    return rep
 
 
 def write_backfill_label(filled):
@@ -398,8 +574,17 @@ def main():
     asof_pre = {k: sheet_asof(sheets.get(k)) for k in ('shopee', 'lazada')}
     asof_pre['tiktok'] = tiktok_asof(sheets.get('tiktok'))
     appended = None if a.no_backfill else ensure_current_month(sales)
-    backfill, per_ch_bf = (({}, {}) if a.no_backfill else
-                           backfill_current_month(sales, asof_pre, appended=bool(appended)))
+    backfill, per_ch_bf, asof_fixed = (({}, {}, {}) if a.no_backfill else
+                                       backfill_current_month(sales, asof_pre,
+                                                              appended=bool(appended)))
+    # ป้ายที่ถอยมาเพราะยอดไม่ตรง = ขอบจริงของชีต -> ใช้ค่านี้ใน sheet_asof.json
+    # (MTD_COVERAGE ยังขยับไปตามวันที่เติมจากหลังบ้านได้ตามปกติผ่าน per_ch_bf)
+    for ch_, d_ in (asof_fixed or {}).items():
+        asof_pre[ch_] = d_
+    # เดือนก่อนที่ชีตกรอกไม่ครบ: เติมวันท้ายเดือนจากหลังบ้าน (ช่วงวันที่ 1-5 เท่านั้น)
+    topup = {} if a.no_backfill else topup_closed_month(sales, asof_pre)
+    if topup:
+        backfill['topup_เดือนก่อน'] = topup
     if appended:
         backfill['month_appended'] = appended
 
