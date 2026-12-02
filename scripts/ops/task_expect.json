@@ -408,6 +408,15 @@
    "pattern": "const TK_LIVE_DAILY = \\{\"dates\":\\[.*?\"(\\d{4}-\\d\\d-\\d\\d)\"\\]",
    "max_age_hours": 60,
    "note": "วันสุดท้ายใน TK_LIVE_DAILY.dates · แยกจากการ์ดของงาน wibwub-tiktok-live-daily เพื่อให้เห็นความสดของข้อมูลแม้งานถูกเปลี่ยนชื่อ/ปิด · อินพุตคือ TK_PROD_DATA ที่งาน local tiktok-product-daily เขียน จึงค้างได้ 1-2 วันเป็นปกติ (เกณฑ์ 60 ชม. เท่าการ์ดของงาน) · ป้ายต้องไม่ซ้ำกับชื่อการ์ดของงาน ไม่งั้นตัวรวมจะข้ามใบนี้"
+  },
+  "wbv2-daily-data": {
+   "label": "[V2] ข้อมูลรายวัน (new project)",
+   "side": "code",
+   "kind": "regex_dt",
+   "file": "../new project/app/data/overview.json",
+   "pattern": "\"generated_at\":\\s*\"(\\d{4}-\\d\\d-\\d\\dT\\d\\d:\\d\\d)\"",
+   "max_age_hours": 30,
+   "note": "generated_at ใน app/data/overview.json ของโฟลเดอร์ new project (สร้างโดย scripts/run_all.sh) · 2 ธ.ค. 69 พบว่า **ไม่มีงานตั้งเวลาตัวไหนเรียก run_all.sh เลย** ทั้งฝั่ง code (23 งาน) ฝั่ง local (12 งาน) และ LaunchAgent (7 ตัว) — มีแต่ตัวอัปโหลด com.wibwub.v2upload 00:40/15:40 ที่อัปไฟล์เดิมซ้ำ ๆ · การ์ดนี้จึงมีไว้ให้เห็นว่า ข้อมูลหยุดเดินตั้งแต่เมื่อไหร่ จนกว่าจะตั้งงานให้รันจริง (พรอมป์ wbv2-daily-update.md ตั้งใจให้ 10:15/21:15 แต่ยังไม่ได้สร้างงาน) · เกณฑ์ 30 ชม. = หนึ่งวันบวกเผื่อ"
   }
  }
 }
