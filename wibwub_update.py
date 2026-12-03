@@ -995,6 +995,28 @@ def update_html(sales, aff, posts, shipnity):
             else:
                 log('  WARNING: ไม่พบ WIBWUB_Affiliate_Dashboard.html?v=N pattern ใน WIBWUB_Dashboard.html — ข้าม cache-bust')
 
+            # B1c. AF_SUM — สรุป affiliate สำหรับการ์ด KPI 4 ใบบนหน้า Dashboard (3 ธ.ค. 2569)
+            # เดิมการ์ดพวกนี้ฝังตัวเลขไว้ในมาร์กอัปและค้างตั้งแต่ ส.ค. (฿4.46M ทั้งที่จริง ฿15.46M)
+            g, nt, cm, mo = (aff.get('AF_GMV') or [], aff.get('AF_NET') or [],
+                             aff.get('AF_COM') or [], aff.get('AF_MO') or [])
+            if g:
+                bi = max(range(len(g)), key=lambda i: g[i] or 0)
+                tot = sum(x or 0 for x in g)
+                af_sum = {
+                    'total': round(tot), 'net': round(sum(x or 0 for x in nt)),
+                    'comm': round(sum(x or 0 for x in cm)),
+                    'best_label': mo[bi] if bi < len(mo) else '', 'best_gmv': round(g[bi] or 0),
+                    'best_net': round(nt[bi] or 0) if bi < len(nt) else None,
+                    'first_label': next((mo[i] for i, v in enumerate(g) if v), ''),
+                    'last_label': next((mo[i] for i in range(len(g) - 1, -1, -1) if g[i]), ''),
+                }
+                blk = 'const AF_SUM = ' + json.dumps(af_sum, ensure_ascii=False, separators=(',', ':')) + ';'
+                if re.search(r'const AF_SUM\s*=\s*\{[\s\S]*?\};', html):
+                    html = re.sub(r'const AF_SUM\s*=\s*\{[\s\S]*?\};', lambda m: blk, html)
+                    write_if_changed(fp, html, 'WIBWUB_Dashboard.html (AF_SUM)')
+                else:
+                    err('  WIBWUB_Dashboard.html: ไม่พบ const AF_SUM — การ์ด Affiliate จะไม่อัปเดต')
+
     # B2. Mobile — AFI arrays (ต้องตรงกับ Affiliate Dashboard เสมอ)
     if aff:
         fp = BASE / 'WIBWUB_Mobile.html'

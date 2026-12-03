@@ -1269,10 +1269,10 @@
         <div style="margin-top:8px;font-size:11px;color:var(--muted)" id="pc-foot"></div>
         <!-- Cancel rate note -->
         <div style="margin-top:12px;padding:10px 14px;background:var(--surface2);border-radius:8px;font-size:12px;color:var(--muted);display:flex;gap:20px;flex-wrap:wrap">
-          <span style="font-weight:600;color:var(--text)">⚠️ อัตราการยกเลิกออเดอร์ (มิ.ย. 2569)</span>
-          <span>🟠 Shopee: <strong>5.38%</strong></span>
-          <span>⚫ TikTok: <strong>8.60%</strong></span>
-          <span>🔵 Lazada: <strong>20.38%</strong></span>
+          <span style="font-weight:600;color:var(--text)">⚠️ อัตราการยกเลิกออเดอร์</span>
+          <span id="cx-sh">🟠 Shopee: <strong>–</strong></span>
+          <span id="cx-tk">⚫ TikTok: <strong>–</strong></span>
+          <span id="cx-lz">🔵 Lazada: <strong>–</strong></span>
           <span style="color:var(--muted);font-size:11px">ข้อมูลจาก Google Sheets · cancel% = ออเดอร์ที่ยกเลิก / ออเดอร์ทั้งหมด</span>
         </div>
       </div>
@@ -1461,10 +1461,11 @@
 
       <!-- KPI summary row -->
       <div class="kpi-grid-4" style="margin-bottom:22px">
-        <div class="kpi or"><div class="kpi-label">GMV รวมทุกเดือน</div><div class="kpi-val">฿4.46M</div><div class="kpi-sub neutral">ม.ค. – ส.ค. (1) 2569</div><div class="kpi-ico">📊</div></div>
-        <div class="kpi bl"><div class="kpi-label">Net GMV (หลังหักคืน)</div><div class="kpi-val">฿4.31M</div><div class="kpi-sub neutral">Refund rate ~3.4%</div><div class="kpi-ico">💰</div></div>
-        <div class="kpi pu"><div class="kpi-label">ค่าคอมมิชชั่นรวม</div><div class="kpi-val">฿509K</div><div class="kpi-sub neutral">avg 11.4% of GMV</div><div class="kpi-ico">🏷️</div></div>
-        <div class="kpi gr"><div class="kpi-label">เดือนยอดสูงสุด</div><div class="kpi-val">ก.ค.69</div><div class="kpi-sub up">฿1,357,027 net GMV</div><div class="kpi-ico">🏆</div></div>
+        <!-- ตัวเลข 4 ใบนี้ derive จาก AF_SUM (เขียนโดย update_html บล็อก B1c) ห้ามฝังค่าตรงนี้ -->
+        <div class="kpi or"><div class="kpi-label">GMV รวมทุกเดือน</div><div class="kpi-val" id="af-total">–</div><div class="kpi-sub neutral" id="af-total-sub">รอข้อมูล</div><div class="kpi-ico">📊</div></div>
+        <div class="kpi bl"><div class="kpi-label">Net GMV (หลังหักคืน)</div><div class="kpi-val" id="af-net">–</div><div class="kpi-sub neutral" id="af-net-sub">รอข้อมูล</div><div class="kpi-ico">💰</div></div>
+        <div class="kpi pu"><div class="kpi-label">ค่าคอมมิชชั่นรวม</div><div class="kpi-val" id="af-comm">–</div><div class="kpi-sub neutral" id="af-comm-sub">รอข้อมูล</div><div class="kpi-ico">🏷️</div></div>
+        <div class="kpi gr"><div class="kpi-label">เดือนยอดสูงสุด</div><div class="kpi-val" id="af-best">–</div><div class="kpi-sub up" id="af-best-sub">รอข้อมูล</div><div class="kpi-ico">🏆</div></div>
       </div>
 
       <div style="border-radius:12px;overflow:hidden;border:1px solid var(--border)">
@@ -2073,6 +2074,37 @@ const PROD_CHANNEL = {"date_min":"2026-01-01","date_max":"2026-11-29","generated
       backgroundColor:dLabels.map(c=>DOUGH[c]||'#94a3b8'), borderWidth:3, borderColor:'#fff' }]},
     options:{...BASE,cutout:'58%',plugins:{legend:{display:true,position:'right'},
       tooltip:{callbacks:{label:c=>` ${c.label}: ฿${(c.parsed/1e6).toFixed(2)}M`}}}}
+  });
+})();
+
+// ── การ์ด Affiliate + แถบอัตรายกเลิก derive จาก AF_SUM / *_CANCEL_PCT (3 ธ.ค. 2569)
+// วางก่อน new Chart(...) เสมอ — ถ้า Chart.js โหลดไม่ขึ้นจะ throw แล้วโค้ดใต้มันไม่ถูกรัน
+const AF_SUM = {"total":15464246,"net":15022671,"comm":1750694,"best_label":"พ.ย. (1-30)","best_gmv":3948879,"best_net":3875118,"first_label":"มี.ค. (1-31)","last_label":"ธ.ค. (1-1)"};        // ตัวจริงถูกเขียนทับโดย update_html() บล็อก B1c
+(function(){
+  const set=(id,v)=>{const e=document.getElementById(id);if(e)e.textContent=v;};
+  const mb=n=>n==null?'–':(Math.abs(n)>=1e6?'฿'+(n/1e6).toFixed(2)+'M':Math.abs(n)>=1e3?'฿'+Math.round(n/1e3)+'K':'฿'+Math.round(n).toLocaleString('en-US'));
+  const clean=s=>String(s||'').replace(/\s*\([^)]*\)/,'').trim();
+  if(AF_SUM&&AF_SUM.total){
+    set('af-total',mb(AF_SUM.total));
+    set('af-total-sub',`${clean(AF_SUM.first_label)} – ${AF_SUM.last_label} 2569`);
+    set('af-net',mb(AF_SUM.net));
+    set('af-net-sub',AF_SUM.total?`Refund rate ~${((1-AF_SUM.net/AF_SUM.total)*100).toFixed(1)}%`:'–');
+    set('af-comm',mb(AF_SUM.comm));
+    set('af-comm-sub',AF_SUM.total?`avg ${(AF_SUM.comm/AF_SUM.total*100).toFixed(1)}% of GMV`:'–');
+    set('af-best',clean(AF_SUM.best_label)+'69');
+    set('af-best-sub',mb(AF_SUM.best_gmv)+' GMV'+(AF_SUM.best_net?' · '+mb(AF_SUM.best_net)+' net':''));
+  }
+  // อัตรายกเลิก: เอาเดือนล่าสุดที่มีค่าจริงของแต่ละแพลตฟอร์ม (อาเรย์ยาวไม่เท่ากัน
+  // SH อัปเดตถึงเดือนล่าสุด ส่วน TK/LZ ยังไม่มีใครเขียนต่อ — ป้ายเดือนจึงต้องแยกใบ)
+  const MO=(typeof M5!=='undefined')?M5:[];
+  const last=a=>{if(!a||!a.length)return null;for(let i=a.length-1;i>=0;i--){const v=+a[i];if(v>0)return{v,i};}return null;};
+  [['cx-sh','🟠 Shopee',typeof SH_CANCEL_PCT!=='undefined'?SH_CANCEL_PCT:null],
+   ['cx-tk','⚫ TikTok',typeof TK_CANCEL_PCT!=='undefined'?TK_CANCEL_PCT:null],
+   ['cx-lz','🔵 Lazada',typeof LZ_CANCEL_PCT!=='undefined'?LZ_CANCEL_PCT:null]].forEach(([id,lab,arr])=>{
+    const e=document.getElementById(id);if(!e)return;
+    const r=last(arr);
+    e.innerHTML=r?`${lab}: <strong>${r.v.toFixed(2)}%</strong> <span style="font-size:11px;color:var(--muted)">(${MO[r.i]||('เดือน '+(r.i+1))})</span>`
+                 :`${lab}: <strong>–</strong>`;
   });
 })();
 
