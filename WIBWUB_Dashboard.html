@@ -1309,102 +1309,18 @@
     <!-- ═══ SOCIAL ═══ -->
     <section id="social" class="section">
       <div class="kpi-grid">
-        <div class="kpi tk-c"><div class="kpi-label">TikTok Followers</div><div class="kpi-val">29,661</div><div class="kpi-sub up">↑ 3.41% จาก ส.ค. · ข้อมูล 19 ก.ย.</div><div class="kpi-ico">🎵</div></div>
-        <div class="kpi bl"><div class="kpi-label">Facebook Likes</div><div class="kpi-val">65K</div><div class="kpi-sub up">↑ 3.1%</div><div class="kpi-ico">👍</div></div>
-        <div class="kpi pu"><div class="kpi-label">Instagram Followers</div><div class="kpi-val">40K</div><div class="kpi-sub up">↑ 2.8%</div><div class="kpi-ico">📷</div></div>
-        <div class="kpi rd"><div class="kpi-label">YouTube Subscribers</div><div class="kpi-val">17K</div><div class="kpi-sub up">↑ 1.2%</div><div class="kpi-ico">▶️</div></div>
-        <div class="kpi gr"><div class="kpi-label">Engagement Rate</div><div class="kpi-val">7.2%</div><div class="kpi-sub up">↑ 0.4%</div><div class="kpi-ico">❤️</div></div>
-        <div class="kpi or"><div class="kpi-label">Total Views (เดือน)</div><div class="kpi-val">3.1M</div><div class="kpi-sub up">↑ 22.6%</div><div class="kpi-ico">👁</div></div>
+        <!-- การ์ด Social: สร้างจาก FOL_DATA + TK_SOC ห้ามฝังตัวเลขตรงนี้ (3 ธ.ค. 2569) -->
       </div>
       <div class="cg-2">
         <div class="chart-card"><div class="cc-title">Followers Growth</div><div class="cc-sub rng-lbl"></div><canvas id="soc_follow" height="100"></canvas></div>
         <div class="chart-card"><div class="cc-title">Engagement แยก Platform</div><div class="cc-sub">เดือนนี้</div><canvas id="soc_eng" height="190"></canvas></div>
       </div>
-      <!-- ── TikTok Follower Growth KPI ── -->
+      <!-- ── TikTok Follower Growth KPI — สร้างจาก FOL_DATA ทุกเดือนที่มี (3 ธ.ค. 2569) ── -->
       <div style="margin:24px 0 12px;display:flex;align-items:center;gap:8px">
         <div style="width:3px;height:18px;background:#111;border-radius:2px"></div>
-        <div style="font-size:.85rem;font-weight:700;color:#111;letter-spacing:.3px">🎵 TikTok Followers — KPI รายเดือน ม.ค.–ก.ค. 2569</div>
+        <div style="font-size:.85rem;font-weight:700;color:#111;letter-spacing:.3px" id="soc-mo-title">🎵 TikTok Followers — KPI รายเดือน</div>
       </div>
-      <div style="display:grid;grid-template-columns:repeat(7,1fr);gap:12px;margin-bottom:20px">
-
-        <!-- ม.ค. — best month -->
-        <div style="background:#111;border-radius:12px;padding:14px 12px;border:1.5px solid #111">
-          <div style="font-size:.72rem;font-weight:600;color:#aaa;margin-bottom:4px">มกราคม 2569 🏆</div>
-          <div style="font-size:1.35rem;font-weight:800;color:#fff;letter-spacing:-.5px">23,404</div>
-          <div style="margin-top:6px;display:flex;align-items:center;gap:5px;flex-wrap:wrap">
-            <span style="background:#ff6b2b;color:#fff;font-size:.7rem;font-weight:700;padding:2px 7px;border-radius:20px">+946 คน</span>
-            <span style="color:#ff6b2b;font-size:.78rem;font-weight:800">+4.21%</span>
-          </div>
-          <div style="font-size:.7rem;color:#888;margin-top:4px">จาก 22,458 · เดือนโตสูงสุด</div>
-        </div>
-
-        <!-- ก.พ. -->
-        <div style="background:#f8f8f8;border-radius:12px;padding:14px 12px;border:1.5px solid #e2e2e2">
-          <div style="font-size:.72rem;font-weight:600;color:#888;margin-bottom:4px">กุมภาพันธ์ 2569</div>
-          <div style="font-size:1.35rem;font-weight:800;color:#111;letter-spacing:-.5px">24,192</div>
-          <div style="margin-top:6px;display:flex;align-items:center;gap:5px;flex-wrap:wrap">
-            <span style="background:#333;color:#fff;font-size:.7rem;font-weight:700;padding:2px 7px;border-radius:20px">+764 คน</span>
-            <span style="color:#333;font-size:.78rem;font-weight:800">+3.26%</span>
-          </div>
-          <div style="font-size:.7rem;color:#888;margin-top:4px">จาก 23,428</div>
-        </div>
-
-        <!-- มี.ค. -->
-        <div style="background:#f8f8f8;border-radius:12px;padding:14px 12px;border:1.5px solid #e2e2e2">
-          <div style="font-size:.72rem;font-weight:600;color:#888;margin-bottom:4px">มีนาคม 2569</div>
-          <div style="font-size:1.35rem;font-weight:800;color:#111;letter-spacing:-.5px">24,967</div>
-          <div style="margin-top:6px;display:flex;align-items:center;gap:5px;flex-wrap:wrap">
-            <span style="background:#333;color:#fff;font-size:.7rem;font-weight:700;padding:2px 7px;border-radius:20px">+746 คน</span>
-            <span style="color:#333;font-size:.78rem;font-weight:800">+3.08%</span>
-          </div>
-          <div style="font-size:.7rem;color:#888;margin-top:4px">จาก 24,221</div>
-        </div>
-
-        <!-- เม.ย. -->
-        <div style="background:#f8f8f8;border-radius:12px;padding:14px 12px;border:1.5px solid #e2e2e2">
-          <div style="font-size:.72rem;font-weight:600;color:#888;margin-bottom:4px">เมษายน 2569</div>
-          <div style="font-size:1.35rem;font-weight:800;color:#111;letter-spacing:-.5px">25,590</div>
-          <div style="margin-top:6px;display:flex;align-items:center;gap:5px;flex-wrap:wrap">
-            <span style="background:#333;color:#fff;font-size:.7rem;font-weight:700;padding:2px 7px;border-radius:20px">+617 คน</span>
-            <span style="color:#333;font-size:.78rem;font-weight:800">+2.47%</span>
-          </div>
-          <div style="font-size:.7rem;color:#888;margin-top:4px">จาก 24,973</div>
-        </div>
-
-        <!-- พ.ค. -->
-        <div style="background:#f8f8f8;border-radius:12px;padding:14px 12px;border:1.5px solid #e2e2e2">
-          <div style="font-size:.72rem;font-weight:600;color:#888;margin-bottom:4px">พฤษภาคม 2569</div>
-          <div style="font-size:1.35rem;font-weight:800;color:#111;letter-spacing:-.5px">26,172</div>
-          <div style="margin-top:6px;display:flex;align-items:center;gap:5px;flex-wrap:wrap">
-            <span style="background:#333;color:#fff;font-size:.7rem;font-weight:700;padding:2px 7px;border-radius:20px">+575 คน</span>
-            <span style="color:#333;font-size:.78rem;font-weight:800">+2.25%</span>
-          </div>
-          <div style="font-size:.7rem;color:#888;margin-top:4px">จาก 25,597</div>
-        </div>
-
-        <!-- มิ.ย. -->
-        <div style="background:#f8f8f8;border-radius:12px;padding:14px 12px;border:1.5px solid #e2e2e2">
-          <div style="font-size:.72rem;font-weight:600;color:#888;margin-bottom:4px">มิถุนายน 2569</div>
-          <div style="font-size:1.35rem;font-weight:800;color:#111;letter-spacing:-.5px">26,989</div>
-          <div style="margin-top:6px;display:flex;align-items:center;gap:5px;flex-wrap:wrap">
-            <span style="background:#333;color:#fff;font-size:.7rem;font-weight:700;padding:2px 7px;border-radius:20px">+650 คน</span>
-            <span style="color:#333;font-size:.78rem;font-weight:800">+2.47%</span>
-          </div>
-          <div style="font-size:.7rem;color:#888;margin-top:4px">จาก 26,339</div>
-        </div>
-
-        <!-- ก.ค. — current -->
-        <div style="background:#f0f7ff;border-radius:12px;padding:14px 12px;border:1.5px solid #1A5CDB">
-          <div style="font-size:.72rem;font-weight:600;color:#1A5CDB;margin-bottom:4px">กรกฎาคม 2569 📍</div>
-          <div style="font-size:1.35rem;font-weight:800;color:#1A5CDB;letter-spacing:-.5px">27,745</div>
-          <div style="margin-top:6px;display:flex;align-items:center;gap:5px;flex-wrap:wrap">
-            <span style="background:#1A5CDB;color:#fff;font-size:.7rem;font-weight:700;padding:2px 7px;border-radius:20px">+756 คน</span>
-            <span style="color:#1A5CDB;font-size:.78rem;font-weight:800">+2.80%</span>
-          </div>
-          <div style="font-size:.7rem;color:#1A5CDB;margin-top:4px">จาก 26,989 · ข้อมูล ณ 29 ก.ค.</div>
-        </div>
-
-      </div>
+      <div id="soc-mo-grid" style="display:grid;gap:12px;margin-bottom:20px"></div>
 
       <!-- Daily chart with month switcher -->
       <div style="background:#fff;border:1px solid var(--border);border-radius:12px;padding:18px 20px;margin-bottom:20px">
@@ -2160,12 +2076,87 @@ const PROD_CHANNEL = {"date_min":"2026-01-01","date_max":"2026-11-29","generated
   });
 })();
 
+// เส้น Facebook/Instagram ถูกถอดออก 3 ธ.ค. 2569 — เป็นตัวเลขตัวอย่างที่ไม่มีแหล่งข้อมูล
+// (ค้างที่ ก.ค. มาตลอด) ถ้าวันไหนมีแหล่งจริงค่อยเพิ่มกลับโดย derive จาก array ไม่ใช่ฝังเลข
 new Chart('soc_follow',{type:'line',data:{labels:M5,datasets:[
-  {label:'TikTok',data:[23.404,24.192,24.967,25.59,26.339,27.083,27.834,28.684,30.488,31.781,32.963,33.003],borderColor:TIKTOK,tension:.4,fill:false,pointRadius:[3,3,3,3,3,3,3,3,6]},
-  {label:'Facebook',data:[58,59,61,63,64,65,65],borderColor:'#1877f2',tension:.4,fill:false,pointRadius:[3,3,3,3,3,3,3,6]},
-  {label:'Instagram',data:[35,36,37,38,39,40,40],borderColor:'#e1306c',tension:.4,fill:false,pointRadius:[3,3,3,3,3,3,3,6]},
+  {label:'TikTok (พันคน)',data:(typeof FOL_DATA!=='undefined'?FOL_DATA.map(f=>+(f.end/1000).toFixed(3)):[]),
+   borderColor:TIKTOK,tension:.4,fill:false,pointRadius:(typeof FOL_DATA!=='undefined'?FOL_DATA.map((_,i)=>i===FOL_DATA.length-1?6:3):[])},
 ]},options:{...BASE,scales:{y:{ticks:{callback:v=>v+'K'}}}}});
-new Chart('soc_eng',{type:'doughnut',data:{labels:['TikTok','Facebook','Instagram','YouTube'],datasets:[{data:[58,22,14,6],backgroundColor:[TIKTOK,'#1877f2','#e1306c','#ff0000'],borderWidth:2,borderColor:'#fff'}]},options:{...BASE,cutout:'58%'}});
+(function(){
+  const c=document.getElementById('soc_eng');
+  if(!c) return;
+  const box=c.parentElement;
+  box.querySelector('.cc-sub')?.remove();
+  c.remove();
+  box.insertAdjacentHTML('beforeend','<div style="padding:28px 12px;text-align:center;color:#9aa0ab;font-size:.82rem;line-height:1.7">ยังไม่เชื่อมข้อมูล<br><span style="font-size:.76rem">ต้องมีตัวเลข engagement ของ Facebook / Instagram / YouTube ก่อน<br>ตอนนี้มีแหล่งข้อมูลจริงเฉพาะ TikTok</span></div>');
+})();
+
+// ── การ์ด Social ทั้งหมด derive จาก FOL_DATA (ผู้ติดตาม) + TK_SOC (คลิป TikTok เดือนล่าสุด)
+// สคริปต์ scripts/tiktok_content_update.py เขียน TK_SOC ให้ทุกวัน ห้ามแก้ตัวเลขในนี้ด้วยมือ
+const TK_SOC = {"last":{"month":12,"posts":1,"views":52,"eng":1,"er":1.92},"prev":{"month":11,"posts":21,"views":71232,"eng":721,"er":1.01}};        // ตัวจริงถูกเขียนทับโดย update_html() บล็อก C3
+(function(){
+  const grid=document.getElementById('soc-kpi');
+  if(!grid) return;
+  const nf=n=>Number(n).toLocaleString('en-US');
+  const kf=n=>n>=1e6?(n/1e6).toFixed(1)+'M':n>=1e3?(n/1e3).toFixed(1)+'K':nf(n);
+  const pctTxt=v=>v==null?'':(v>=0?'↑ ':'↓ ')+Math.abs(v).toFixed(2)+'%';
+  const soon='<div class="kpi-sub" style="color:#9aa0ab">ยังไม่เชื่อมข้อมูล</div>';
+  const card=(cls,label,val,sub,ico)=>`<div class="kpi ${cls}"><div class="kpi-label">${label}</div><div class="kpi-val">${val}</div>${sub}<div class="kpi-ico">${ico}</div></div>`;
+  let out='';
+  const F=(typeof FOL_DATA!=='undefined'&&FOL_DATA.length)?FOL_DATA:null;
+  if(F){
+    const L=F[F.length-1],P=F.length>1?F[F.length-2]:null;
+    const pct=(P&&P.end)?((L.end-P.end)/P.end*100):null;
+    const day=(L.days&&L.days.length)?L.days[L.days.length-1]:'';
+    const prevMo=P?String(P.label).split(' ')[0]:'';
+    out+=card('tk-c','TikTok Followers',nf(L.end),
+      `<div class="kpi-sub ${pct==null?'':(pct>=0?'up':'down')}">${pctTxt(pct)}${prevMo?' จาก '+prevMo:''} · ข้อมูล ${day}</div>`,'🎵');
+  } else out+=card('tk-c','TikTok Followers','–',soon,'🎵');
+  out+=card('bl','Facebook Likes','–',soon,'👍');
+  out+=card('pu','Instagram Followers','–',soon,'📷');
+  out+=card('rd','YouTube Subscribers','–',soon,'▶️');
+  const S=(typeof TK_SOC!=='undefined'&&TK_SOC&&TK_SOC.last)?TK_SOC:null;
+  if(S){
+    const l=S.last,pv=S.prev;
+    const dEr=(pv&&pv.er!=null&&l.er!=null)?(l.er-pv.er):null;
+    const dV=(pv&&pv.views)?((l.views-pv.views)/pv.views*100):null;
+    const moTh=(typeof M5!=='undefined'&&M5[l.month-1])?M5[l.month-1]:('เดือน '+l.month);
+    const nowMo=new Date(Date.now()+7*3600*1000).getUTCMonth()+1;
+    const partial=(l.month===nowMo);   // เดือนนี้ยังไม่จบ อย่าเอาไปเทียบกับเดือนเต็ม
+    out+=card('gr',`Engagement Rate (TikTok · ${moTh})`,(l.er==null?'–':l.er+'%'),
+      `<div class="kpi-sub ${partial||dEr==null?'':(dEr>=0?'up':'down')}">${partial?'เดือนนี้ยังไม่จบ · ':(dEr==null?'':(dEr>=0?'↑ ':'↓ ')+Math.abs(dEr).toFixed(2)+' จุด · ')}${l.posts} คลิป</div>`,'❤️');
+    out+=card('or',`Total Views (TikTok · ${moTh})`,kf(l.views),
+      `<div class="kpi-sub ${partial||dV==null?'':(dV>=0?'up':'down')}">${partial?'เดือนนี้ยังไม่จบ':pctTxt(dV)+' จากเดือนก่อน'}</div>`,'👁');
+  }else{
+    out+=card('gr','Engagement Rate (TikTok)','–',soon,'❤️');
+    out+=card('or','Total Views (TikTok เดือนล่าสุด)','–',soon,'👁');
+  }
+  grid.innerHTML=out;
+
+  const g=document.getElementById('soc-mo-grid'),ti=document.getElementById('soc-mo-title');
+  if(g&&F){
+    g.style.gridTemplateColumns=`repeat(${Math.min(F.length,7)},1fr)`;
+    const best=F.reduce((a,b)=>(b.pct||0)>(a.pct||0)?b:a,F[0]);
+    g.innerHTML=F.map(f=>{
+      const isB=f===best,isL=f===F[F.length-1];
+      const bg=isB?'#111':'#f8f8f8',bd=isB?'#111':'#e2e2e2',tc=isB?'#fff':'#111',lc=isB?'#aaa':'#888';
+      const ac=isB?'#ff6b2b':(isL?'#1A5CDB':'#333');
+      return `<div style="background:${bg};border-radius:12px;padding:14px 12px;border:1.5px solid ${bd}">
+        <div style="font-size:.72rem;font-weight:600;color:${lc};margin-bottom:4px">${f.label}${isB?' 🏆':''}</div>
+        <div style="font-size:1.35rem;font-weight:800;color:${tc};letter-spacing:-.5px">${nf(f.end)}</div>
+        <div style="margin-top:6px;display:flex;align-items:center;gap:5px;flex-wrap:wrap">
+          <span style="background:${ac};color:#fff;font-size:.7rem;font-weight:700;padding:2px 7px;border-radius:20px">${f.net>=0?'+':''}${nf(f.net)} คน</span>
+          <span style="color:${ac};font-size:.78rem;font-weight:800">${f.pct>=0?'+':''}${f.pct}%</span>
+        </div>
+        <div style="font-size:.7rem;color:#888;margin-top:4px">จาก ${nf(f.start)}${isB?' · เดือนโตสูงสุด':''}</div></div>`;
+    }).join('');
+    if(ti){
+      const f1=String(F[0].label).split(' ')[0],f2=String(F[F.length-1].label).split(' ')[0];
+      const yr=String(F[F.length-1].label).split(' ')[1]||'';
+      ti.textContent=`🎵 TikTok Followers — KPI รายเดือน ${f1}–${f2} ${yr}`.trim();
+    }
+  }
+})();
 
 // ── DUAL-CALENDAR DATE PICKER ──
 const MP_DATE_MIN = '2026-01-01';
