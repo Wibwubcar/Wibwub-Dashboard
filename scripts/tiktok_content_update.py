@@ -88,6 +88,11 @@ def main():
     W.update_html(None, None, posts, None)      # เขียนเฉพาะส่วน TikTok content
     after = {p: count_posts(BASE / p) for p in PAGES}
     summary['after'] = after
+    # ทุกไฟล์ใน PAGES ต้องได้คลิปครบเท่ากัน — เดิมถ้าไฟล์ไหนไม่ถูกเขียน สคริปต์ยังตอบ UPDATED
+    # เพราะเช็คแค่ว่า after != before (แอปมือถือค้างที่ ก.ค. อยู่หลายเดือนโดยไม่มีใครรู้)
+    miss = {p: after[p] for p in PAGES if after[p] != n}
+    if miss:
+        die('บางหน้าไม่ได้รับคลิปครบ — ห้ามจบแบบเงียบ ๆ', {'ต้องได้': n, 'ได้จริง': miss})
     changed = after != before
     if changed: W.bump_sw()
     print(json.dumps({'status': 'UPDATED' if changed else 'NO_CHANGE', **summary}, ensure_ascii=False))

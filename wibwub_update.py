@@ -1045,6 +1045,49 @@ def update_html(sales, aff, posts, shipnity):
             html = re.sub(r'ALL_POSTS\s*=\s*\[[\s\S]*?\]\s*;', lambda m: new_block, html)
             write_if_changed(fp, html, 'WIBWUB_TikTok_Dashboard_v7.html')
 
+        # C2. แอปมือถือ — ALL_POSTS คนละสคีมากับ v7 (3 ธ.ค. 2569)
+        # เดิมโค้ดเขียนแต่ v7 ทั้งที่ tiktok_content_update.py ประกาศ PAGES ไว้ 2 ไฟล์
+        # (PAGES ถูกใช้แค่ "นับ" ก่อน/หลัง) คลิปในแอปมือถือเลยค้างที่ มี.ค.–ก.ค. เงียบ ๆ
+        # สคีมา Mobile: {lbl, m, pillar, c, views, eng, ret, watch, er, url} — ไม่มี day/love/comment/share/save
+        mob = ['  {' + ','.join([
+            f"lbl:{jsv(str(p['day']))}", f"m:{p['month']}", f"pillar:{jsv(p['pillar'])}",
+            f"c:{jsv(p['content'])}", f"views:{p['views']}", f"eng:{p['eng']}",
+            f"ret:{p['ret']}", f"watch:{p['watch']}", f"er:{p['er']}", f"url:{jsv(p['url'])}"]) + '}'
+            for p in posts]
+        mob_block = 'const ALL_POSTS=[\n' + ',\n'.join(mob) + '\n];'
+        fp = BASE / 'WIBWUB_Mobile.html'
+        if fp.exists():
+            html = fp.read_text(encoding='utf-8')
+            html2 = re.sub(r'const ALL_POSTS\s*=\s*\[[\s\S]*?\]\s*;', lambda m: mob_block, html, count=1)
+            if html2 == html and 'const ALL_POSTS' not in html:
+                err('  WIBWUB_Mobile.html: ไม่พบ const ALL_POSTS — ไม่ได้เขียนคลิปลงแอปมือถือ')
+            else:
+                write_if_changed(fp, html2, 'WIBWUB_Mobile.html (ALL_POSTS)')
+
+        # C3. สรุปคลิปเดือนล่าสุด → การ์ด Social บนหน้า Dashboard (ไม่มี ALL_POSTS อยู่ในไฟล์นั้น)
+        # เขียนเป็น const ก้อนเดียว ไม่ฝังตัวเลขใน HTML (กันค่าค้างแบบที่เคยเป็น)
+        bym = {}
+        for q in posts:
+            if q.get('month'):
+                bym.setdefault(q['month'], []).append(q)
+        if bym:
+            def stat(mo):
+                g = bym[mo]
+                v = sum(x['views'] or 0 for x in g); e = sum(x['eng'] or 0 for x in g)
+                return {'month': mo, 'posts': len(g), 'views': v, 'eng': e,
+                        'er': round(e / v * 100, 2) if v else None}
+            last = max(bym); prev = max((m for m in bym if m < last), default=None)
+            tk_soc = {'last': stat(last), 'prev': stat(prev) if prev else None}
+            fp = BASE / 'WIBWUB_Dashboard.html'
+            if fp.exists():
+                html = fp.read_text(encoding='utf-8')
+                blk = 'const TK_SOC = ' + json.dumps(tk_soc, ensure_ascii=False, separators=(',', ':')) + ';'
+                if re.search(r'const TK_SOC\s*=\s*\{[\s\S]*?\};', html):
+                    html = re.sub(r'const TK_SOC\s*=\s*\{[\s\S]*?\};', lambda m: blk, html)
+                    write_if_changed(fp, html, 'WIBWUB_Dashboard.html (TK_SOC)')
+                else:
+                    err('  WIBWUB_Dashboard.html: ไม่พบ const TK_SOC — การ์ด Social จะไม่อัปเดต')
+
     # D. Sales Dashboard (Shipnity)
     if shipnity:
         fp = BASE / 'Data Shipnity' / 'Sales_Dashboard.html'
