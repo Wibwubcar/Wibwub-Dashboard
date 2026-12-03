@@ -32,7 +32,10 @@
     .user-av{width:36px;height:36px;background:linear-gradient(135deg,#1A5CDB,var(--orange2));border-radius:50%;display:flex;align-items:center;justify-content:center;color:#fff;font-weight:800;font-size:13px;flex-shrink:0;}
     .user-name{font-size:13px;font-weight:700;color:#fff;}
     .user-role{font-size:11px;color:rgba(255,255,255,.35);}
-    .main{margin-left:248px;flex:1;display:flex;flex-direction:column;}
+    /* min-width:0 — ถ้าไม่ใส่ flex item จะไม่ยอมหดต่ำกว่าความกว้างเนื้อหา (min-width:auto)
+       ทำให้กริดการ์ดดันหน้าทั้งหน้ากว้าง 1,716px บนมือถือ (เจอ 3 ธ.ค. 69)
+       ตารางกว้างทุกตัวในหน้านี้ห่อด้วย overflow-x:auto อยู่แล้ว จึงเลื่อนในกล่องตัวเองแทน */
+    .main{margin-left:248px;flex:1;min-width:0;display:flex;flex-direction:column;}
     .topbar{background:var(--card);padding:15px 28px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--border);position:sticky;top:0;z-index:90;}
     .tb-title{font-size:19px;font-weight:800;}
     /* ป้ายบอกที่มาข้อมูลของแต่ละหน้า — auto กับ "รอคนกรอกชีต" ต้องแยกออกจากกัน
@@ -1311,9 +1314,11 @@
       <div class="kpi-grid" id="soc-kpi">
         <!-- การ์ด Social: สร้างจาก FOL_DATA + TK_SOC ห้ามฝังตัวเลขตรงนี้ (3 ธ.ค. 2569) -->
       </div>
-      <div class="cg-2">
-        <div class="chart-card"><div class="cc-title">Followers Growth</div><div class="cc-sub rng-lbl"></div><canvas id="soc_follow" height="100"></canvas></div>
-        <div class="chart-card"><div class="cc-title">Engagement แยก Platform</div><div class="cc-sub">เดือนนี้</div><canvas id="soc_eng" height="190"></canvas></div>
+      <div class="soc-note" id="soc-nolink">Facebook · Instagram · YouTube — ยังไม่เชื่อมข้อมูล (ยังไม่มีแหล่งตัวเลขในระบบ)</div>
+      <!-- กล่องโดนัท "Engagement แยก Platform" ถูกลบ 3 ธ.ค. 2569 — ไม่มีแหล่งข้อมูลจริง
+           กราฟ Followers Growth จึงกินเต็มความกว้างแทน -->
+      <div style="margin-bottom:22px">
+        <div class="chart-card"><div class="cc-title">Followers Growth — TikTok</div><div class="cc-sub rng-lbl"></div><canvas id="soc_follow" height="78"></canvas></div>
       </div>
       <!-- ── TikTok Follower Growth KPI — สร้างจาก FOL_DATA ทุกเดือนที่มี (3 ธ.ค. 2569) ── -->
       <div style="margin:24px 0 12px;display:flex;align-items:center;gap:8px">
@@ -1347,7 +1352,22 @@
       <style>
         .soc-panel{min-width:280px;display:none}
         .soc-panel.open{display:block}
-        .soc-month-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:8px}
+        /* หน้า Social — ปรับ layout 3 ธ.ค. 2569 (การ์ดล้น 5+1 · ชื่อทับไอคอน · กริด 12 ใบ 7+5) */
+    #soc-kpi{grid-template-columns:repeat(auto-fit,minmax(168px,1fr));}
+    #soc-kpi .kpi-label{padding-right:30px;}
+    .soc-note{font-size:11.5px;color:var(--muted);margin:-10px 0 18px 2px}
+    #soc-mo-grid{grid-template-columns:repeat(6,minmax(0,1fr));}
+    #soc-mo-grid .mo-card{padding:10px 10px;border-radius:10px}
+    #soc-mo-grid .mo-card .v{font-size:1.1rem;font-weight:800;letter-spacing:-.4px}
+    #soc-mo-grid .mo-card .l{font-size:.68rem;font-weight:600;margin-bottom:2px}
+    #soc-mo-grid .mo-card .f{font-size:.66rem;color:#888;margin-top:3px}
+    .soc-ifr-head{display:flex;align-items:center;gap:8px;margin:24px 0 10px;cursor:pointer;user-select:none}
+    .soc-ifr-head .cv{margin-left:auto;font-size:12px;color:var(--muted);font-weight:600}
+    @media(max-width:900px){
+      #soc-mo-grid{grid-auto-flow:column;grid-auto-columns:minmax(132px,1fr);grid-template-columns:none;overflow-x:auto;padding-bottom:6px;scrollbar-width:thin}
+      #soc-kpi{grid-template-columns:repeat(auto-fit,minmax(150px,1fr));}
+    }
+    .soc-month-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:8px}
         .soc-month-cell{padding:14px 6px;border-radius:10px;font-size:12px;font-weight:700;text-align:center;cursor:pointer;border:1.5px solid var(--border);color:var(--text);transition:all .15s}
         .soc-month-cell:hover:not(.soc-disabled){border-color:#1A5CDB;color:#1A5CDB;background:var(--orange-lt)}
         .soc-month-cell.soc-active{background:#1A5CDB;color:#fff;border-color:#1A5CDB}
@@ -1442,17 +1462,43 @@
             scales:{y:{ticks:{callback:v=>v.toLocaleString()}}}}
         });
       }
-      socRenderGrid(FOL_DATA.length-1);
-      setTimeout(()=>showFollowerMonth(FOL_DATA.length-1), 300);
+      // ค่าเริ่มต้น = เดือนล่าสุดที่ "จบแล้ว" (เดือนปัจจุบันมีไม่กี่วัน กราฟจะดูเหมือนตก)
+      const SOC_DEF = (function(){
+        const now = new Date(Date.now()+7*3600*1000).getUTCMonth();   // 0-indexed
+        const last = FOL_DATA.length-1;
+        return (last === now && last > 0) ? last-1 : last;
+      })();
+      socRenderGrid(SOC_DEF);
+      setTimeout(()=>showFollowerMonth(SOC_DEF), 300);
       </script>
 
-      <div style="border-radius:12px;overflow:hidden;border:1px solid var(--border);background:#fff">
-        <iframe
+      <div class="soc-ifr-head" onclick="socToggleIfr()">
+        <div style="width:3px;height:18px;background:#111;border-radius:2px"></div>
+        <div style="font-size:.85rem;font-weight:700;color:#111;letter-spacing:.3px">🎬 คลิป TikTok รายเดือน</div>
+        <span class="cv" id="soc-ifr-cv">▾ ซ่อน</span>
+      </div>
+      <div id="soc-ifr-box" style="border-radius:12px;overflow:hidden;border:1px solid var(--border);background:#fff">
+        <iframe id="soc-ifr"
           src="WIBWUB_TikTok_Dashboard_v7.html"
-          style="width:100%;height:920px;border:none;display:block"
-          title="TikTok Content Dashboard"
+          style="width:100%;height:1400px;border:none;display:block"
+          title="คลิป TikTok รายเดือน"
         ></iframe>
       </div>
+      <script>
+      // พับ/กางได้ · ความสูงปรับตามเนื้อหาจริงเพื่อไม่ให้เกิด scroll ซ้อน scroll
+      function socToggleIfr(){
+        const b=document.getElementById('soc-ifr-box'),c=document.getElementById('soc-ifr-cv');
+        const hid=b.style.display==='none';
+        b.style.display=hid?'block':'none'; c.textContent=hid?'▾ ซ่อน':'▸ แสดง';
+      }
+      (function(){
+        const f=document.getElementById('soc-ifr'); if(!f) return;
+        const fit=()=>{try{const d=f.contentDocument; if(!d||!d.body) return;
+          const h=Math.max(d.body.scrollHeight,d.documentElement.scrollHeight);
+          if(h>400) f.style.height=(h+24)+'px';}catch(_){/* ต่างโดเมน = ปล่อยความสูงเดิม */}};
+        f.addEventListener('load',()=>{fit();setTimeout(fit,800);setTimeout(fit,2500);});
+      })();
+      </script>
 
     </section>
 
@@ -2108,64 +2154,65 @@ const AF_SUM = {"total":15464246,"net":15022671,"comm":1750694,"best_label":"พ
   });
 })();
 
-// ── การ์ด Social ทั้งหมด derive จาก FOL_DATA (ผู้ติดตาม) + TK_SOC (คลิป TikTok เดือนล่าสุด)
-// สคริปต์ scripts/tiktok_content_update.py เขียน TK_SOC ให้ทุกวัน ห้ามแก้ตัวเลขในนี้ด้วยมือ
-const TK_SOC = {"last":{"month":12,"posts":1,"views":52,"eng":1,"er":1.92},"prev":{"month":11,"posts":21,"views":71232,"eng":721,"er":1.01}};        // ตัวจริงถูกเขียนทับโดย update_html() บล็อก C3
+// ── การ์ด Social: ผู้ติดตามจาก FOL_DATA · ตัวเลขคลิปจาก TK_SOC (เขียนโดย update_html C3)
+// กฎ: ตัวเลขหลักใช้ "เดือนล่าสุดที่จบแล้ว" เท่านั้น (TK_SOC.last_full) เดือนปัจจุบัน
+// ไปอยู่บรรทัดเล็กแทน — ไม่งั้น ธ.ค. ที่มี 1 คลิปจะทำให้ดูเหมือนยอดตก (ปรับ 3 ธ.ค. 2569)
+const TK_SOC = {"last":{"month":12,"posts":1,"views":52,"eng":1,"er":1.92,"ret":15.0},"prev":{"month":11,"posts":21,"views":71232,"eng":721,"er":1.01,"ret":17.2},"last_full":{"month":11,"posts":21,"views":71232,"eng":721,"er":1.01,"ret":17.2},"by_month":{"3":{"month":3,"posts":16,"views":43879,"eng":612,"er":1.39,"ret":17.1},"4":{"month":4,"posts":20,"views":40448,"eng":576,"er":1.42,"ret":16.6},"5":{"month":5,"posts":25,"views":48567,"eng":822,"er":1.69,"ret":19.0},"6":{"month":6,"posts":30,"views":61634,"eng":941,"er":1.53,"ret":18.1},"7":{"month":7,"posts":13,"views":13565,"eng":334,"er":2.46,"ret":22.3},"8":{"month":8,"posts":20,"views":172696,"eng":1111,"er":0.64,"ret":18.4},"9":{"month":9,"posts":18,"views":99407,"eng":1325,"er":1.33,"ret":19.6},"10":{"month":10,"posts":16,"views":270991,"eng":1382,"er":0.51,"ret":19.9},"11":{"month":11,"posts":21,"views":71232,"eng":721,"er":1.01,"ret":17.2},"12":{"month":12,"posts":1,"views":52,"eng":1,"er":1.92,"ret":15.0}}};        // ตัวจริงถูกเขียนทับโดย update_html() บล็อก C3
 (function(){
   const grid=document.getElementById('soc-kpi');
   if(!grid) return;
+  const MO=(typeof M5!=='undefined')?M5:[];
   const nf=n=>Number(n).toLocaleString('en-US');
-  const kf=n=>n>=1e6?(n/1e6).toFixed(1)+'M':n>=1e3?(n/1e3).toFixed(1)+'K':nf(n);
+  const kf=n=>n==null?'–':(n>=1e6?(n/1e6).toFixed(2)+'M':n>=1e3?(n/1e3).toFixed(1)+'K':nf(n));
   const pctTxt=v=>v==null?'':(v>=0?'↑ ':'↓ ')+Math.abs(v).toFixed(2)+'%';
-  const soon='<div class="kpi-sub" style="color:#9aa0ab">ยังไม่เชื่อมข้อมูล</div>';
-  const card=(cls,label,val,sub,ico)=>`<div class="kpi ${cls}"><div class="kpi-label">${label}</div><div class="kpi-val">${val}</div>${sub}<div class="kpi-ico">${ico}</div></div>`;
+  const card=(cls,label,val,sub,ico)=>`<div class="kpi ${cls}"><div class="kpi-label">${label}</div><div class="kpi-val">${val}</div><div class="kpi-sub ${sub.c||''}">${sub.t}</div><div class="kpi-ico">${ico}</div></div>`;
   let out='';
   const F=(typeof FOL_DATA!=='undefined'&&FOL_DATA.length)?FOL_DATA:null;
   if(F){
     const L=F[F.length-1],P=F.length>1?F[F.length-2]:null;
     const pct=(P&&P.end)?((L.end-P.end)/P.end*100):null;
     const day=(L.days&&L.days.length)?L.days[L.days.length-1]:'';
-    const prevMo=P?String(P.label).split(' ')[0]:'';
     out+=card('tk-c','TikTok Followers',nf(L.end),
-      `<div class="kpi-sub ${pct==null?'':(pct>=0?'up':'down')}">${pctTxt(pct)}${prevMo?' จาก '+prevMo:''} · ข้อมูล ${day}</div>`,'🎵');
-  } else out+=card('tk-c','TikTok Followers','–',soon,'🎵');
-  out+=card('bl','Facebook Likes','–',soon,'👍');
-  out+=card('pu','Instagram Followers','–',soon,'📷');
-  out+=card('rd','YouTube Subscribers','–',soon,'▶️');
-  const S=(typeof TK_SOC!=='undefined'&&TK_SOC&&TK_SOC.last)?TK_SOC:null;
-  if(S){
-    const l=S.last,pv=S.prev;
-    const dEr=(pv&&pv.er!=null&&l.er!=null)?(l.er-pv.er):null;
-    const dV=(pv&&pv.views)?((l.views-pv.views)/pv.views*100):null;
-    const moTh=(typeof M5!=='undefined'&&M5[l.month-1])?M5[l.month-1]:('เดือน '+l.month);
-    const nowMo=new Date(Date.now()+7*3600*1000).getUTCMonth()+1;
-    const partial=(l.month===nowMo);   // เดือนนี้ยังไม่จบ อย่าเอาไปเทียบกับเดือนเต็ม
-    out+=card('gr',`Engagement Rate (TikTok · ${moTh})`,(l.er==null?'–':l.er+'%'),
-      `<div class="kpi-sub ${partial||dEr==null?'':(dEr>=0?'up':'down')}">${partial?'เดือนนี้ยังไม่จบ · ':(dEr==null?'':(dEr>=0?'↑ ':'↓ ')+Math.abs(dEr).toFixed(2)+' จุด · ')}${l.posts} คลิป</div>`,'❤️');
-    out+=card('or',`Total Views (TikTok · ${moTh})`,kf(l.views),
-      `<div class="kpi-sub ${partial||dV==null?'':(dV>=0?'up':'down')}">${partial?'เดือนนี้ยังไม่จบ':pctTxt(dV)+' จากเดือนก่อน'}</div>`,'👁');
-  }else{
-    out+=card('gr','Engagement Rate (TikTok)','–',soon,'❤️');
-    out+=card('or','Total Views (TikTok เดือนล่าสุด)','–',soon,'👁');
+      {c:pct==null?'':(pct>=0?'up':'down'),t:`${pctTxt(pct)} · ข้อมูล ${day}`},'🎵');
+  } else out+=card('tk-c','TikTok Followers','–',{c:'',t:'ยังไม่มีข้อมูล'},'🎵');
+
+  const S=(typeof TK_SOC!=='undefined'&&TK_SOC)?TK_SOC:null;
+  const fu=S&&S.last_full, cur=S&&S.last, bm=(S&&S.by_month)||{};
+  const prevFull=fu?bm[String(fu.month-1)]:null;
+  const moTh=i=>MO[i-1]||('เดือน '+i);
+  if(fu){
+    const curTxt=(cur&&cur.month!==fu.month)?` · ${moTh(cur.month)} ถึงตอนนี้ ${kf(cur.views)}`:'';
+    const dV=(prevFull&&prevFull.views)?((fu.views-prevFull.views)/prevFull.views*100):null;
+    const dE=(prevFull&&prevFull.er!=null&&fu.er!=null)?(fu.er-prevFull.er):null;
+    out+=card('or',`Views · ${moTh(fu.month)}`,kf(fu.views),
+      {c:dV==null?'':(dV>=0?'up':'down'),t:(dV==null?'':pctTxt(dV)+' จากเดือนก่อน')+curTxt},'👁');
+    out+=card('gr',`Engagement · ${moTh(fu.month)}`,(fu.er==null?'–':fu.er+'%'),
+      {c:dE==null?'':(dE>=0?'up':'down'),t:dE==null?'TikTok':(dE>=0?'↑ ':'↓ ')+Math.abs(dE).toFixed(2)+' จุด · TikTok'},'❤️');
+    out+=card('bl',`คลิป · ${moTh(fu.month)}`,nf(fu.posts),
+      {c:'',t:(cur&&cur.month!==fu.month)?`${moTh(cur.month)} ถึงตอนนี้ ${cur.posts} คลิป`:'คลิปที่ลงเดือนนั้น'},'🎬');
+    if(fu.ret!=null)
+      out+=card('pu',`5-sec Retention · ${moTh(fu.month)}`,fu.ret+'%',
+        {c:'',t:'เฉลี่ยทุกคลิปในเดือน'},'⏱');
   }
   grid.innerHTML=out;
 
   const g=document.getElementById('soc-mo-grid'),ti=document.getElementById('soc-mo-title');
   if(g&&F){
-    g.style.gridTemplateColumns=`repeat(${Math.min(F.length,7)},1fr)`;
+    const nowMo=new Date(Date.now()+7*3600*1000).getUTCMonth()+1;
     const best=F.reduce((a,b)=>(b.pct||0)>(a.pct||0)?b:a,F[0]);
-    g.innerHTML=F.map(f=>{
-      const isB=f===best,isL=f===F[F.length-1];
+    g.innerHTML=F.map((f,i)=>{
+      const isB=f===best,isL=i===F.length-1,partial=(i+1)===nowMo;
       const bg=isB?'#111':'#f8f8f8',bd=isB?'#111':'#e2e2e2',tc=isB?'#fff':'#111',lc=isB?'#aaa':'#888';
       const ac=isB?'#ff6b2b':(isL?'#1A5CDB':'#333');
-      return `<div style="background:${bg};border-radius:12px;padding:14px 12px;border:1.5px solid ${bd}">
-        <div style="font-size:.72rem;font-weight:600;color:${lc};margin-bottom:4px">${f.label}${isB?' 🏆':''}</div>
-        <div style="font-size:1.35rem;font-weight:800;color:${tc};letter-spacing:-.5px">${nf(f.end)}</div>
-        <div style="margin-top:6px;display:flex;align-items:center;gap:5px;flex-wrap:wrap">
-          <span style="background:${ac};color:#fff;font-size:.7rem;font-weight:700;padding:2px 7px;border-radius:20px">${f.net>=0?'+':''}${nf(f.net)} คน</span>
-          <span style="color:${ac};font-size:.78rem;font-weight:800">${f.pct>=0?'+':''}${f.pct}%</span>
+      const days=(f.days&&f.days.length)||0;
+      return `<div class="mo-card" style="background:${bg};border:1.5px solid ${bd}">
+        <div class="l" style="color:${lc}">${f.label}${isB?' 🏆':''}${partial?` <span style="color:${ac}">(${days} วัน)</span>`:''}</div>
+        <div class="v" style="color:${tc}">${nf(f.end)}</div>
+        <div style="margin-top:4px;display:flex;align-items:center;gap:4px;flex-wrap:wrap">
+          <span style="background:${ac};color:#fff;font-size:.64rem;font-weight:700;padding:1px 6px;border-radius:20px">${f.net>=0?'+':''}${nf(f.net)}</span>
+          <span style="color:${ac};font-size:.7rem;font-weight:800">${f.pct>=0?'+':''}${f.pct}%</span>
         </div>
-        <div style="font-size:.7rem;color:#888;margin-top:4px">จาก ${nf(f.start)}${isB?' · เดือนโตสูงสุด':''}</div></div>`;
+        <div class="f">จาก ${nf(f.start)}${isB?' · โตสูงสุด':''}</div></div>`;
     }).join('');
     if(ti){
       const f1=String(F[0].label).split(' ')[0],f2=String(F[F.length-1].label).split(' ')[0];

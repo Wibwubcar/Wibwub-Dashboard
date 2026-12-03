@@ -1111,10 +1111,18 @@ def update_html(sales, aff, posts, shipnity):
             def stat(mo):
                 g = bym[mo]
                 v = sum(x['views'] or 0 for x in g); e = sum(x['eng'] or 0 for x in g)
+                rets = [x['ret'] for x in g if x.get('ret')]
                 return {'month': mo, 'posts': len(g), 'views': v, 'eng': e,
-                        'er': round(e / v * 100, 2) if v else None}
+                        'er': round(e / v * 100, 2) if v else None,
+                        'ret': round(sum(rets) / len(rets), 1) if rets else None}
             last = max(bym); prev = max((m for m in bym if m < last), default=None)
-            tk_soc = {'last': stat(last), 'prev': stat(prev) if prev else None}
+            # เดือนล่าสุดที่ "จบแล้ว" — การ์ดบนหน้า Social ใช้ตัวนี้เป็นตัวเลขหลัก
+            # (เดือนปัจจุบันมีไม่กี่คลิป ถ้าเอามาโชว์จะดูเหมือนยอดตก)
+            now_mo = datetime.datetime.now().month
+            full = [m for m in bym if m != now_mo]
+            tk_soc = {'last': stat(last), 'prev': stat(prev) if prev else None,
+                      'last_full': stat(max(full)) if full else None,
+                      'by_month': {str(m): stat(m) for m in sorted(bym)}}
             fp = BASE / 'WIBWUB_Dashboard.html'
             if fp.exists():
                 html = fp.read_text(encoding='utf-8')
