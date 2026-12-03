@@ -1308,7 +1308,7 @@
     </section>
     <!-- ═══ SOCIAL ═══ -->
     <section id="social" class="section">
-      <div class="kpi-grid">
+      <div class="kpi-grid" id="soc-kpi">
         <!-- การ์ด Social: สร้างจาก FOL_DATA + TK_SOC ห้ามฝังตัวเลขตรงนี้ (3 ธ.ค. 2569) -->
       </div>
       <div class="cg-2">
@@ -2076,21 +2076,6 @@ const PROD_CHANNEL = {"date_min":"2026-01-01","date_max":"2026-11-29","generated
   });
 })();
 
-// เส้น Facebook/Instagram ถูกถอดออก 3 ธ.ค. 2569 — เป็นตัวเลขตัวอย่างที่ไม่มีแหล่งข้อมูล
-// (ค้างที่ ก.ค. มาตลอด) ถ้าวันไหนมีแหล่งจริงค่อยเพิ่มกลับโดย derive จาก array ไม่ใช่ฝังเลข
-new Chart('soc_follow',{type:'line',data:{labels:M5,datasets:[
-  {label:'TikTok (พันคน)',data:(typeof FOL_DATA!=='undefined'?FOL_DATA.map(f=>+(f.end/1000).toFixed(3)):[]),
-   borderColor:TIKTOK,tension:.4,fill:false,pointRadius:(typeof FOL_DATA!=='undefined'?FOL_DATA.map((_,i)=>i===FOL_DATA.length-1?6:3):[])},
-]},options:{...BASE,scales:{y:{ticks:{callback:v=>v+'K'}}}}});
-(function(){
-  const c=document.getElementById('soc_eng');
-  if(!c) return;
-  const box=c.parentElement;
-  box.querySelector('.cc-sub')?.remove();
-  c.remove();
-  box.insertAdjacentHTML('beforeend','<div style="padding:28px 12px;text-align:center;color:#9aa0ab;font-size:.82rem;line-height:1.7">ยังไม่เชื่อมข้อมูล<br><span style="font-size:.76rem">ต้องมีตัวเลข engagement ของ Facebook / Instagram / YouTube ก่อน<br>ตอนนี้มีแหล่งข้อมูลจริงเฉพาะ TikTok</span></div>');
-})();
-
 // ── การ์ด Social ทั้งหมด derive จาก FOL_DATA (ผู้ติดตาม) + TK_SOC (คลิป TikTok เดือนล่าสุด)
 // สคริปต์ scripts/tiktok_content_update.py เขียน TK_SOC ให้ทุกวัน ห้ามแก้ตัวเลขในนี้ด้วยมือ
 const TK_SOC = {"last":{"month":12,"posts":1,"views":52,"eng":1,"er":1.92},"prev":{"month":11,"posts":21,"views":71232,"eng":721,"er":1.01}};        // ตัวจริงถูกเขียนทับโดย update_html() บล็อก C3
@@ -2156,6 +2141,21 @@ const TK_SOC = {"last":{"month":12,"posts":1,"views":52,"eng":1,"er":1.92},"prev
       ti.textContent=`🎵 TikTok Followers — KPI รายเดือน ${f1}–${f2} ${yr}`.trim();
     }
   }
+})();
+
+// เส้น Facebook/Instagram ถูกถอดออก 3 ธ.ค. 2569 — เป็นตัวเลขตัวอย่างที่ไม่มีแหล่งข้อมูล
+// (ค้างที่ ก.ค. มาตลอด) ถ้าวันไหนมีแหล่งจริงค่อยเพิ่มกลับโดย derive จาก array ไม่ใช่ฝังเลข
+new Chart('soc_follow',{type:'line',data:{labels:M5,datasets:[
+  {label:'TikTok (พันคน)',data:(typeof FOL_DATA!=='undefined'?FOL_DATA.map(f=>+(f.end/1000).toFixed(3)):[]),
+   borderColor:TIKTOK,tension:.4,fill:false,pointRadius:(typeof FOL_DATA!=='undefined'?FOL_DATA.map((_,i)=>i===FOL_DATA.length-1?6:3):[])},
+]},options:{...BASE,scales:{y:{ticks:{callback:v=>v+'K'}}}}});
+(function(){
+  const c=document.getElementById('soc_eng');
+  if(!c) return;
+  const box=c.parentElement;
+  box.querySelector('.cc-sub')?.remove();
+  c.remove();
+  box.insertAdjacentHTML('beforeend','<div style="padding:28px 12px;text-align:center;color:#9aa0ab;font-size:.82rem;line-height:1.7">ยังไม่เชื่อมข้อมูล<br><span style="font-size:.76rem">ต้องมีตัวเลข engagement ของ Facebook / Instagram / YouTube ก่อน<br>ตอนนี้มีแหล่งข้อมูลจริงเฉพาะ TikTok</span></div>');
 })();
 
 // ── DUAL-CALENDAR DATE PICKER ──
