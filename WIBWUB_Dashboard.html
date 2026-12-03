@@ -121,7 +121,9 @@
     .kpi.tk-c::after{background:linear-gradient(90deg,#444,#888);}
     .kpi.lz-c::after{background:linear-gradient(90deg,var(--lazada),#7c73e6);}
     .kpi-label{font-size:11px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.4px;margin-bottom:6px;}
-    .kpi-val{font-size:24px;font-weight:900;margin-bottom:4px;}
+    /* clamp: เดสก์ท็อป 4.4vw เกิน 24px เสมอ จึงได้ 24px เท่าเดิม · ที่ 390px ได้ ~17px
+       ทำให้ตัวเลขยาว (฿63,772,215) ไม่ถูก overflow:hidden ของ .kpi ตัดท้าย (3 ธ.ค. 2569) */
+    .kpi-val{font-size:clamp(16px,4.4vw,24px);font-weight:900;margin-bottom:4px;overflow-wrap:anywhere;}
     .kpi-sub{font-size:11px;font-weight:600;}
     .up{color:var(--green);} .dn{color:var(--red);} .neutral{color:var(--muted);}
     .kpi-ico{position:absolute;top:14px;right:14px;font-size:24px;opacity:.1;}
@@ -185,6 +187,21 @@
     .task-tag{font-size:10px;font-weight:700;padding:2px 8px;border-radius:4px;}
     .info-note{background:#f8f9ff;border:1px dashed var(--border);border-radius:10px;padding:12px 16px;font-size:12px;color:var(--muted);margin-bottom:16px;display:flex;align-items:center;gap:8px;}
     @media(max-width:900px){.cg-2,.cg-3,.kpi-grid-4,.kpi-grid-5,.plat-overview,.int-overview{grid-template-columns:1fr 1fr;}.kanban{grid-template-columns:repeat(2,1fr);}}
+    /* ── การ์ด KPI บนจอมือถือ (3 ธ.ค. 2569) ──────────────────────────────────
+       ต้องวาง "หลัง" @media(max-width:900px) ข้างบน — specificity เท่ากัน ตัวหลังชนะ
+       รอบแรกวางไว้ก่อนบล็อกนั้น กฎ 1fr 1fr จึงทับจนตัวเลขยังถูกตัดท้าย */
+    @media(max-width:600px){
+      .kpi{padding:14px;}
+      .kpi-grid,.kpi-grid-3,.kpi-grid-4,.kpi-grid-5{grid-template-columns:repeat(auto-fit,minmax(152px,1fr));}
+      .kpi-ico{display:none;}      /* ไอคอนจาง ๆ มุมขวา กินที่ของตัวเลข */
+      .kpi-label{padding-right:0;}
+      /* การ์ด Platform ในหน้าภาพรวม: 1fr 1fr ของบล็อก 900px ยังดันหน้าเป็น 774px */
+      .plat-overview,.int-overview{grid-template-columns:1fr;}
+      iframe,canvas{max-width:100%;}
+      /* #aioffice ใช้ margin:-26px (inline) เพื่อกินเต็มขอบ ซึ่งผูกกับ padding 26 ของ
+         .content — พอ padding เหลือ 16/14 บนมือถือ จึงล้นออกไป 12px ต้องปรับให้ตรงกัน */
+      #aioffice{margin:-16px -14px !important;}
+    }
     @media(max-width:640px){.sidebar{width:60px;}.sb-name,.sb-sub,.nav-item span,.nav-sec,.user-name,.user-role{display:none;}.main{margin-left:60px;}}
     /* ── เฮดเดอร์บนจอแคบ (เพิ่ม 3 ธ.ค. 2569) ─────────────────────────────────
        เดิม .topbar เป็น flex แถวเดียว justify-content:space-between ชื่อหน้ากับ
