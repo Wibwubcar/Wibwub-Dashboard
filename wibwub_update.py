@@ -275,12 +275,14 @@ def process_sales(sheets):
 
     def parse_lazada(rows):
         # tab "ยอดรายเดือน": 1=ยอดขาย 2=ads 3=ค่าธรรมเนียม 5=% 8=จำนวน order
+        #                     9=ยกเลิก order 10=% (ยืนยันหัวคอลัมน์จากชีตจริง 3 ธ.ค. 69)
         raw = extract(rows)
         out = {}
         for key, row in raw.items():
             def g(i): return parse_num(row[i]) if i < len(row) else 0
             out[key] = {'rev': g(1), 'ads': g(2), 'fee': g(3),
-                        'cost_pct': g(5), 'ord': g(8)}
+                        'cost_pct': g(5), 'ord': g(8),
+                        'cancel': g(9), 'cancel_pct': g(10)}
         return out
 
     shopee = parse_shopee(sheets.get('shopee', []))
@@ -310,6 +312,10 @@ def process_sales(sheets):
     def tk(m, k): return tiktok.get(m, {}).get(k, 0)
     def lz(m, k): return lazada.get(m, {}).get(k, 0)
 
+    def cancel_pct(f, m):
+        o, c = f(m, 'ord'), f(m, 'cancel')
+        return round(c / o * 100, 2) if o else 0
+
     return {
         'M4': labels,
         # เงิน = เก็บสตางค์ (ของเดิมใช้ int() ซึ่ง "ตัดทิ้ง" ทำให้ 707,658.99 -> 707,658
@@ -327,15 +333,19 @@ def process_sales(sheets):
         'SH_OLD':         [int(sh(m,'old'))          for m in available],
         'TK_NEW':         [int(tk(m,'new'))          for m in available],
         'TK_OLD':         [int(tk(m,'old'))          for m in available],
-        'SH_CANCEL_PCT':  [round(sh(m,'cancel_pct'),2) for m in available],
+        # อัตรายกเลิก: คิดจาก (ยกเลิก ÷ ออเดอร์) ไม่ใช่อ่านช่อง % ตรง ๆ เพราะช่อง % ในชีต
+        # เป็น #DIV/0! ตอนเดือนที่ยังไม่มีออเดอร์ แล้ว parse_num จะคืน 0 (อ่านเป็นยกเลิก 0%)
+        # ค่าที่ได้ตรงกับช่อง % ของชีตทุกเดือนที่มีออเดอร์ (ตรวจแล้ว 3 ธ.ค. 69)
+        'SH_CANCEL_PCT':  [cancel_pct(sh, m) for m in available],
         'TK_REV':         [round(tk(m,'rev'),2)      for m in available],
         'TK_ORD':         [int(tk(m,'ord'))           for m in available],
-        'TK_CANCEL_PCT':  [round(tk(m,'cancel_pct'),2) for m in available],
+        'TK_CANCEL_PCT':  [cancel_pct(tk, m) for m in available],
         'TK_ADSSPEND':    [money(tk(m,'ads'))         for m in available],
         'TK_FEECOMM':     [money(tk(m,'fee'))         for m in available],
         'LZ_REV':         [money(lz(m,'rev'))         for m in available],
         'LZ_ORD':         [int(lz(m,'ord'))           for m in available],
         'LZ_COST_PCT':    [round(lz(m,'cost_pct'),2) for m in available],
+        'LZ_CANCEL_PCT':  [cancel_pct(lz, m) for m in available],
         'n_months': n, 'latest_month': labels[-1],
     }
 
@@ -853,8 +863,13 @@ def process_shipnity():
 # ═════════════════════════════════════════════════════════════════════════════
 def update_html(sales, aff, posts, shipnity):
     log('[STEP 6] Update HTML files...')
-    # TK_CANCEL_PCT ถูกตัดออก — คอลัมน์ 5 ของ TikTok sheet คือ Gross GMV ไม่ใช่ cancel rate
+    # TK/LZ_CANCEL_PCT เพิ่มเข้ามา 3 ธ.ค. 69 — เดิมไม่มีใครเขียน ค้างที่ ต.ค. และ LZ
+    # ก.ค.-ต.ค. เป็น 21.92 ซ้ำกัน 4 เดือน · คอลัมน์ยืนยันจากหัวชีตจริง:
+    # tiktok 17=จำนวน order 18=ยกเลิก order 19=% · lazada 8/9/10 ชุดเดียวกัน
+    # (หมายเหตุเก่าที่ว่า "คอลัมน์ 5 ของ TikTok คือ Gross GMV" ยังจริง — แต่ตอนนี้
+    #  parse_tiktok อ่าน g(19) ไม่ใช่ g(5) แล้ว)
     SALES_ARRS = ['SH_REV','SH_ORD','SH_CANCEL_PCT','TK_REV','TK_ORD',
+                  'TK_CANCEL_PCT','LZ_CANCEL_PCT',
                   'TK_ADSSPEND','TK_FEECOMM','LZ_REV','LZ_ORD','LZ_COST_PCT',
                   # เพิ่ม 2 ธ.ค. 69 — ก่อนหน้านี้ 6 ตัวนี้ไม่มีใครเขียน เลยค้างที่ ต.ค.
                   'SH_ADS','SH_FEE','SH_NEW','SH_OLD','TK_NEW','TK_OLD']
