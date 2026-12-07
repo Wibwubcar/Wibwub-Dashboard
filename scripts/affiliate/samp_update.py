@@ -86,7 +86,14 @@ def load(path):
     hdr = [h.strip() for h in rows[0]]
     need = {"Date": 0, "Creator": 1, "url": 2, "สินค้าที่ Creator ขอ": 3, "สินค้าที่ให้": 4, "Status": 5, "การลงโพสต์": 7}
     for k, i in need.items():
-        if i >= len(hdr) or hdr[i] != k: die(f"sheet columns changed: expected '{k}' in column {i+1}, got {hdr[i] if i < len(hdr) else None}")
+        if i >= len(hdr) or hdr[i] != k:
+            # 5 ธ.ค. 69: ทีมลบคำว่า "Date" ออกจากช่อง A1 ของชีต (ช่อง A ยังเป็นวันที่ครบ)
+            # ด่านเดิมตายตั้งแต่ตรงนี้ ทำให้คำขอสินค้าค้าง 4-6 ธ.ค. → ยอมรับหัวว่างของคอลัมน์ 1
+            # ได้ ถ้าข้อมูลข้างล่างยังอ่านเป็นวันที่ได้จริง · คอลัมน์อื่นยังต้องตรงเป๊ะเหมือนเดิม
+            if i == 0 and (i >= len(hdr) or hdr[i] == "") and sum(1 for r in rows[1:21] if r and pdate(r[0])) >= 5:
+                print(f"เตือน: ช่อง A1 ของชีตว่าง (เดิมเป็น '{k}') — คอลัมน์ A ยังเป็นวันที่ จึงอ่านต่อ", file=sys.stderr)
+                continue
+            die(f"sheet columns changed: expected '{k}' in column {i+1}, got {hdr[i] if i < len(hdr) else None}")
     iClip = hdr.index(CLIP_COL) if CLIP_COL in hdr else None
     by2, by3, clip_last = clip_backfill()
     out = []
