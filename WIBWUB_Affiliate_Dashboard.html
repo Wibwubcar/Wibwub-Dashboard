@@ -23201,13 +23201,13 @@ const SAMPLE_MONTHS = [
   {key:'2026-09', label:'ก.ย. 2569',   short:'ก.ย.',       partial:false,  range:'01/09/2026 - 30/09/2026', funnel:{req:599,appr:283,shipped:283,posted:256,clips:215,waiting:24,sale:0}, perf:{shipped:0,   gmv:0,         cogs:0,        content:0,   roi:0},      noPerfData:true},
   {key:'2026-10', label:'ต.ค. 2569',   short:'ต.ค.',       partial:false,  range:'01/10/2026 - 31/10/2026', funnel:{req:870,appr:410,shipped:410,posted:380,clips:38,waiting:30,sale:0}, perf:{shipped:0,   gmv:0,         cogs:0,        content:0,   roi:0},      noPerfData:true},
   {key:'2026-11', label:'พ.ย. 2569', short:'พ.ย.', partial:false, range:'01/11/2026 - 30/11/2026', funnel:{req:1142,appr:598,shipped:598,posted:282,clips:null,waiting:315,sale:0}, perf:{shipped:0,gmv:0,cogs:0,content:0,roi:0}, noPerfData:true},
-  {key:'2026-12', label:'ธ.ค. 2569 (1-6)', short:'ธ.ค.', partial:true, range:'01/12/2026 - 06/12/2026', funnel:{req:256,appr:137,shipped:137,posted:1,clips:null,waiting:136,sale:0}, perf:{shipped:0,gmv:0,cogs:0,content:0,roi:0}, noPerfData:true},
+  {key:'2026-12', label:'ธ.ค. 2569 (1-7)', short:'ธ.ค.', partial:true, range:'01/12/2026 - 07/12/2026', funnel:{req:256,appr:137,shipped:137,posted:1,clips:null,waiting:136,sale:0}, perf:{shipped:0,gmv:0,cogs:0,content:0,roi:0}, noPerfData:true},
 ];
 
 const SAMPLE_LAST7D = {
   key:'last7d', label:'7 วันล่าสุด', short:'7 วันล่าสุด', partial:true, rolling:true,
-  range:'30/11/2026 - 06/12/2026',
-  funnel:{req:305,appr:158,shipped:158,posted:1,clips:null,waiting:157,sale:0},
+  range:'01/12/2026 - 07/12/2026',
+  funnel:{req:256,appr:137,shipped:137,posted:1,clips:null,waiting:136,sale:0},
   perf:{shipped:0, gmv:0, cogs:0, content:0, roi:0}, noPerfData:true
 };
 
@@ -23503,7 +23503,7 @@ const SAMPLE_PRODUCTS = {
 // lumpy.
 // SAMPLE_LAST7D.funnel below is recomputed from this same sheet in the same
 // run, so its req/appr and this total always agree.
-const SAMPLE_PRODUCTS_LAST7D = {total:305,unspecified:{c:1,appr:0,rej:0,other:1},items:[{n:"Banyakart",c:96,appr:39,rej:26,other:31},{n:"Interior wipes",c:58,appr:27,rej:14,other:17},{n:"Refresh Wipes",c:56,appr:36,rej:6,other:14},{n:"ไม้ปัดขนแกะ",c:30,appr:17,rej:6,other:7},{n:"Reflex",c:27,appr:13,rej:7,other:7},{n:"Interior",c:24,appr:13,rej:6,other:5},{n:"Quart Shampoo",c:18,appr:9,rej:1,other:8},{n:"Interior 100ml",c:11,appr:6,rej:2,other:3},{n:"Waterless",c:9,appr:5,rej:0,other:4},{n:"Spot Clean",c:8,appr:3,rej:2,other:3},{n:"Sugar",c:7,appr:7,rej:0,other:0},{n:"X glass",c:6,appr:4,rej:1,other:1},{n:"Tire Clean",c:5,appr:2,rej:0,other:3},{n:"Wheel Sling",c:4,appr:2,rej:1,other:1},{n:"Beach",c:4,appr:2,rej:0,other:2}],window:"30/11/2026 - 06/12/2026"};
+const SAMPLE_PRODUCTS_LAST7D = {total:256,unspecified:{c:1,appr:0,rej:0,other:1},items:[{n:"Banyakart",c:82,appr:37,rej:14,other:31},{n:"Refresh Wipes",c:46,appr:28,rej:4,other:14},{n:"Interior wipes",c:45,appr:22,rej:6,other:17},{n:"ไม้ปัดขนแกะ",c:27,appr:16,rej:4,other:7},{n:"Reflex",c:24,appr:13,rej:4,other:7},{n:"Interior",c:20,appr:11,rej:4,other:5},{n:"Quart Shampoo",c:18,appr:9,rej:1,other:8},{n:"Interior 100ml",c:10,appr:5,rej:2,other:3},{n:"Waterless",c:8,appr:4,rej:0,other:4},{n:"Spot Clean",c:6,appr:3,rej:0,other:3},{n:"Tire Clean",c:5,appr:2,rej:0,other:3},{n:"X glass",c:5,appr:3,rej:1,other:1},{n:"Sugar",c:4,appr:4,rej:0,other:0},{n:"Wheel Sling",c:3,appr:1,rej:1,other:1},{n:"Beach",c:3,appr:1,rej:0,other:2}],window:"01/12/2026 - 07/12/2026"};
 
 // ราคาขายปลีก TikTok ต่อ 1 ชิ้น (SKU เล็กสุด) ใช้คิด "มูลค่าที่อนุมัติ" = อนุมัติ × ราคา · ดึงจากหลังร้าน TikTok 14 พ.ย. 2569 · แยกจาก SAMPLE_PRODUCTS เพื่อไม่ให้งานอัปเดตคำขอรายวันเขียนทับ · ชื่อใหม่ที่ยังไม่มีราคาจะขึ้น "–"
 const SAMPLE_PRICES = {"Banyakart":199,"Beach":400,"Cleaner":199,"Interior wipes":99,"Interior":390,"Microfiber Wash":280,"Quart Shampoo":270,"Reflex":490,"Refresh Wipes":99,"Refresh":390,"Spot Clean":420,"Sugar":370,"Superdry":550,"Tire Clean":370,"Waterless":390,"Wheel Sling":450,"X glass":450,"ไม้ปัดขนแกะ":390};
