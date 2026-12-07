@@ -561,13 +561,13 @@
    "product": [
     {
      "name": "19.10.26/Banyakart",
-     "spend": 66395.43,
+     "spend": 66395.59,
      "orders": 938,
      "revenue": 235236.88
     },
     {
      "name": "23.11.26/Refresh wipe",
-     "spend": 65359.89,
+     "spend": 65361.11,
      "orders": 1856,
      "revenue": 233178.73
     },
@@ -603,7 +603,7 @@
     },
     {
      "name": "18.08.26/AllProduct",
-     "spend": 7986.44,
+     "spend": 7986.47,
      "orders": 143,
      "revenue": 60192.4
     },
