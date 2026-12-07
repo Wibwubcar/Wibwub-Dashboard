@@ -13,9 +13,22 @@
     <array>
         <string>/Users/thanasablilutanon/Downloads</string>
     </array>
+    <!-- 7 ธ.ค. 69: เดิมมีแค่ WatchPaths + ThrottleInterval 5 → ถ้าพลาด event ครั้งเดียว
+         ไฟล์ค้างใน Downloads ถาวร (เกิดจริง: Data_07-12-2026.xlsx ค้าง 12:48-13:11
+         เพราะ Chrome โหลดเป็น .crdownload แล้ว rename ภายในหน้าต่าง throttle เดียวกัน
+         รอบที่รันจึงเห็นแต่ชื่อ .crdownload ที่ไม่ตรง glob ไหน) · StartInterval 600
+         ทำให้พลาดแล้วกู้เองภายใน 10 นาที แทนที่จะรอให้มีอะไรมาแตะ Downloads อีกที -->
+    <key>StartInterval</key>
+    <integer>600</integer>
     <key>RunAtLoad</key>
     <true/>
     <key>ThrottleInterval</key>
     <integer>5</integer>
+    <!-- เดิมไม่มี log เลย ทั้งที่สคริปต์ echo "[WIBWUB] moved: ..." อยู่หลายจุด
+         ทำให้ไล่ย้อนหลังไม่ได้ ต้องเดาจาก ctime ของไฟล์ปลายทาง -->
+    <key>StandardOutPath</key>
+    <string>/Users/thanasablilutanon/Library/Logs/wibwub_mover.log</string>
+    <key>StandardErrorPath</key>
+    <string>/Users/thanasablilutanon/Library/Logs/wibwub_mover.log</string>
 </dict>
 </plist>
