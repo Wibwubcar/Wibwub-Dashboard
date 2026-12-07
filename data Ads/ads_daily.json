@@ -16990,12 +16990,126 @@
     "gmv": 7009.0,
     "orders": 13
    }
+  },
+  "2026-12-05": {
+   "sh_real": {
+    "gmv": 188386,
+    "orders": 396
+   },
+   "sh_ads": {
+    "product": {
+     "gmv_broad": 184810,
+     "gmv_direct": 154210,
+     "spend": 28431,
+     "orders": 491
+    },
+    "search": {
+     "gmv_broad": 11025,
+     "gmv_direct": 9489,
+     "spend": 3352,
+     "orders": 35
+    },
+    "live": {
+     "gmv_broad": 0,
+     "gmv_direct": 0,
+     "spend": 0,
+     "orders": 0
+    }
+   },
+   "tk_real": {
+    "gmv": 205198.57,
+    "orders": 963
+   },
+   "tk_ads": {
+    "product": {
+     "gmv": 214711.6,
+     "spend": 50342.64,
+     "orders": 986
+    },
+    "live": {
+     "gmv": 0.0,
+     "spend": 0.0,
+     "orders": 0
+    }
+   },
+   "lz_real": {
+    "gmv": 1021.0,
+    "orders": 2
+   },
+   "lz_ads": {
+    "spend": 323.24,
+    "revenue": 1021.0,
+    "orders": 1,
+    "imp": 3098,
+    "clicks": 81
+   },
+   "fb_real": {
+    "gmv": 7963.0,
+    "orders": 13
+   }
+  },
+  "2026-12-06": {
+   "sh_real": {
+    "gmv": 233008,
+    "orders": 483
+   },
+   "sh_ads": {
+    "product": {
+     "gmv_broad": 229125,
+     "gmv_direct": 185798,
+     "spend": 34702,
+     "orders": 602
+    },
+    "search": {
+     "gmv_broad": 20261,
+     "gmv_direct": 14981,
+     "spend": 4483,
+     "orders": 58
+    },
+    "live": {
+     "gmv_broad": 0,
+     "gmv_direct": 0,
+     "spend": 0,
+     "orders": 0
+    }
+   },
+   "tk_real": {
+    "gmv": 248539.11,
+    "orders": 1099
+   },
+   "tk_ads": {
+    "product": {
+     "gmv": 239338.15,
+     "spend": 55397.39,
+     "orders": 1061
+    },
+    "live": {
+     "gmv": 0.0,
+     "spend": 0.0,
+     "orders": 0
+    }
+   },
+   "lz_real": {
+    "gmv": 4393.0,
+    "orders": 5
+   },
+   "lz_ads": {
+    "spend": 300.42,
+    "revenue": 2858.0,
+    "orders": 3,
+    "imp": 2397,
+    "clicks": 67
+   },
+   "fb_real": {
+    "gmv": 0.0,
+    "orders": 0
+   }
   }
  },
  "coverage": {
-  "shopee": "2026-12-04",
-  "tiktok": "2026-12-04",
-  "lazada": "2026-12-04",
-  "facebook_real": "2026-12-04"
+  "shopee": "2026-12-06",
+  "tiktok": "2026-12-06",
+  "lazada": "2026-12-06",
+  "facebook_real": "2026-12-06"
  }
 }
