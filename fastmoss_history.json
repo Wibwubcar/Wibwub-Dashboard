@@ -10604,6 +10604,113 @@
           ]
         }
       }
+    },
+    {
+      "date": "2026-12-08",
+      "shops": {
+        "wibwub": {
+          "cumulative": {
+            "orders_total": 155600,
+            "sales_total": 46100000,
+            "products_active": 89,
+            "products_total": 99,
+            "country_rank": 10000,
+            "category_rank": 10000,
+            "rating": 4.9,
+            "overall_good_pct": 100,
+            "quality_score": 98,
+            "response_rate_24h": 95,
+            "shipping_rate_48h": 94
+          },
+          "trend28d": {
+            "range": "2026-11-10 → 2026-12-07",
+            "orders": 26400,
+            "sales": 4200000,
+            "creators": 820,
+            "lives": 516,
+            "videos": 2100,
+            "products_sold": 39
+          },
+          "top_products": [
+            {
+              "name": "WIBWUB Refresh Leather Wipes",
+              "orders": 11900,
+              "sales": 1000000
+            },
+            {
+              "name": "WIBWUB BANYAKART - ODOR ELIMINATOR",
+              "orders": 4500,
+              "sales": 939300
+            },
+            {
+              "name": "WIBWUB Interior Wipes",
+              "orders": 3200,
+              "sales": 293800
+            },
+            {
+              "name": "WIBWUB Sugar V.3",
+              "orders": 2300,
+              "sales": 700200
+            },
+            {
+              "name": "WIBWUB Interior",
+              "orders": 1600,
+              "sales": 355500
+            }
+          ]
+        },
+        "munwow": {
+          "cumulative": {
+            "orders_total": 431900,
+            "sales_total": 91200000,
+            "products_active": 61,
+            "products_total": 61,
+            "country_rank": 10000,
+            "category_rank": 10000,
+            "rating": 4.9,
+            "overall_good_pct": 91,
+            "quality_score": 94,
+            "response_rate_24h": 97,
+            "shipping_rate_48h": 93
+          },
+          "trend28d": {
+            "range": "2026-11-10 → 2026-12-07",
+            "orders": 27100,
+            "sales": 4600000,
+            "creators": 525,
+            "lives": 905,
+            "videos": 1300,
+            "products_sold": 48
+          },
+          "top_products": [
+            {
+              "name": "Munwow Nano fiber towel",
+              "orders": 11900,
+              "sales": 10500
+            },
+            {
+              "name": "Munwow All interior",
+              "orders": 3700,
+              "sales": 1200000
+            },
+            {
+              "name": "Munwow Soft Pad",
+              "orders": 3600,
+              "sales": 359900
+            },
+            {
+              "name": "Munwow sexy",
+              "orders": 1300,
+              "sales": 454100
+            },
+            {
+              "name": "Munwow Ceramic Shampoo",
+              "orders": 725,
+              "sales": 143100
+            }
+          ]
+        }
+      }
     }
   ],
   "monthly_history": [
