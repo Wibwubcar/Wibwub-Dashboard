@@ -224,8 +224,22 @@ def process_sales(sheets):
         mm, yy = key.split('/')
         return M_LBL.get(mm, mm)  # เดือนอย่างเดียว ไม่ใส่ปี
 
-    def extract(rows):
-        """หา row สุดท้ายของแต่ละเดือน (01-28..31/MM/YY)"""
+    def extract(rows, ch='?'):
+        """หา row สุดท้ายของแต่ละเดือน (01-28..31/MM/YY)
+
+        ด่านป้ายเดือนผิด (9 ธ.ค. 69): แถวเป็นยอด "สะสมตั้งแต่วันที่ 1" จึงต้องเดินหน้าเสมอ
+        ถ้าเจอวันที่ย้อนหลังในเดือนเดียวกัน = ป้ายวันที่พิมพ์ผิด ให้หยุดพร้อมบอกแถวตรง ๆ
+        เกิดจริง 8 ธ.ค. 69: ทีมกรอกยอด 1-7 ธ.ค. แต่พิมพ์ป้ายเป็น `01-07/11/26`
+        กฎ "เจอคีย์ซ้ำเอาแถวล่างสุด" จึงทับยอด พ.ย. ทั้งเดือน (7,105,569 -> 1,712,692)
+        และเดือน 12/26 ก็ไม่เกิดขึ้นเลย -> ได้ 11 เดือน latest=พ.ย.
+        ด่านเดิมที่จับได้คือ "ค่าลดลงผิดปกติ" ซึ่งชี้ไปผิดทาง (เหมือนข้อมูลเดือนเก่าหาย)
+        ทำให้ 2 รอบของวันนั้นสรุปสาเหตุผิดทั้งคู่
+        **เช็คเฉพาะปีปัจจุบัน** — แถวปี 25 มีวันที่สลับอยู่แล้วหลายจุดโดยไม่มีใครแก้
+        (shopee 01-14/09/25, 01-15/09/25 · tiktok/lazada 01-15/09/25) และ `available`
+        ก็กรองปีเก่าออกอยู่แล้ว ถ้าเช็คทุกปีจะตีกลับทุกรอบตลอดไป
+        """
+        _yr_chk = datetime.datetime.now().strftime('%y')
+        last_day = {}
         monthly = {}
         for row in rows:
             if not row: continue
@@ -241,6 +255,17 @@ def process_sales(sheets):
             if not 1 <= int(m.group(1)) <= 12:
                 continue
             key = f'{m.group(1)}/{m.group(2)}'
+            md = re.match(r'01-(\d{2})/', d)
+            day = int(md.group(1)) if md else 0
+            prev = last_day.get(key)
+            if m.group(2) == _yr_chk and prev is not None and day < prev:
+                raise ValueError(
+                    f'แท็บ {ch} แถว "{d}" มีวันที่ย้อนหลังกว่าแถวก่อนของเดือนเดียวกัน '
+                    f'(01-{prev:02d}/{key} มาก่อนแล้ว) — ยอดสะสมต้องเดินหน้าเสมอ · '
+                    f'สาเหตุที่พบบ่อยคือพิมพ์เลขเดือนผิด (ข้อมูลเดือนใหม่ แต่ป้ายยังเป็นเดือนเก่า) '
+                    f'ให้แก้ป้ายวันที่ในแท็บ "ยอดรายเดือน" แถวล่างสุดก่อน แล้วรันใหม่ '
+                    f'— รอบนี้ไม่เขียนไฟล์ ข้อมูลเดิมยังอยู่ครบ')
+            last_day[key] = day
             # always overwrite → สุดท้ายที่พบ = ยอดสะสมล่าสุด
             def g(i): return parse_num(row[i]) if i < len(row) else 0
             monthly[key] = row   # เก็บ raw row ไว้ parse ที่ caller
@@ -249,7 +274,7 @@ def process_sales(sheets):
     def parse_shopee(rows):
         # tab "ยอดรายเดือน": 1=ยอดขาย 2=ads 3=ค่าธรรมเนียม 4=คูปอง 5=%คูปอง
         #   6=ลูกค้าใหม่ 7=ลูกค้าเก่า 8=จำนวน order 9=ยกเลิก 10=%ยกเลิก
-        raw = extract(rows)
+        raw = extract(rows, 'shopee')
         out = {}
         for key, row in raw.items():
             def g(i): return parse_num(row[i]) if i < len(row) else 0
@@ -264,7 +289,7 @@ def process_sales(sheets):
         # แก้ 20 ต.ค. 2569: ชีตเพิ่มคอลัมน์ ทำให้ index ตั้งแต่ 9 ขึ้นไปเลื่อน +1
         #   ของเดิมอ่าน fee=[9] ได้ 3.54 (เป็นอัตราส่วน) และ ord=[16] ได้ 1,514 แทน 13,152
         #   ตรวจกับหน้าเว็บแล้ว mapping 5/17/10 ตรง 9/10 เดือน (ส.ค. ชีตต้นทางเป็น 0 เอง)
-        raw = extract(rows)
+        raw = extract(rows, 'tiktok')
         out = {}
         for key, row in raw.items():
             def g(i): return parse_num(row[i]) if i < len(row) else 0
@@ -276,7 +301,7 @@ def process_sales(sheets):
     def parse_lazada(rows):
         # tab "ยอดรายเดือน": 1=ยอดขาย 2=ads 3=ค่าธรรมเนียม 5=% 8=จำนวน order
         #                     9=ยกเลิก order 10=% (ยืนยันหัวคอลัมน์จากชีตจริง 3 ธ.ค. 69)
-        raw = extract(rows)
+        raw = extract(rows, 'lazada')
         out = {}
         for key, row in raw.items():
             def g(i): return parse_num(row[i]) if i < len(row) else 0
