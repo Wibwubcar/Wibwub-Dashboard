@@ -1,6 +1,6 @@
 ---
 name: wibwub-tiktok-live-daily
-description: ทุกวัน 10:30/20:30 (งานฝั่ง code) — ยอดขายไลฟ์ TikTok Shop + งบ Ads ระหว่างไลฟ์ → TK_LIVE_DAILY ใน WIBWUB_Dashboard.html
+description: ทุกวัน 10:45/21:45 (งานฝั่ง code · ขยับจาก 10:30/20:30 เมื่อ 9 ธ.ค. 69 เพราะรอบสินค้าเย็นของงาน local tiktok-product-daily commit ~21:17 ช้ากว่ารอบไลฟ์เดิม ทำให้ได้ exit 11 WAITING_UPSTREAM และข้อมูลค้าง 81 ชม.) — ยอดขายไลฟ์ TikTok Shop + งบ Ads ระหว่างไลฟ์ → TK_LIVE_DAILY ใน WIBWUB_Dashboard.html
 ---
 > ⛔ **ห้ามเรียกเครื่องมือขอสิทธิ์ลบไฟล์** (เช่น `allow_cowork_file_delete`)
 > งานตั้งเวลาไม่มีคนกดอนุญาต เครื่องมือนี้จะค้างรอจนหมดรอบ — เกิดจริง 5 พ.ย. 69
