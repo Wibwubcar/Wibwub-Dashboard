@@ -84,23 +84,34 @@ def clip_backfill():
 def load(path):
     rows = list(csv.reader(open(path, encoding="utf-8-sig")))
     hdr = [h.strip() for h in rows[0]]
-    need = {"Date": 0, "Creator": 1, "url": 2, "สินค้าที่ Creator ขอ": 3, "สินค้าที่ให้": 4, "Status": 5, "การลงโพสต์": 7}
-    for k, i in need.items():
-        if i >= len(hdr) or hdr[i] != k:
-            # 5 ธ.ค. 69: ทีมลบคำว่า "Date" ออกจากช่อง A1 ของชีต (ช่อง A ยังเป็นวันที่ครบ)
-            # ด่านเดิมตายตั้งแต่ตรงนี้ ทำให้คำขอสินค้าค้าง 4-6 ธ.ค. → ยอมรับหัวว่างของคอลัมน์ 1
-            # ได้ ถ้าข้อมูลข้างล่างยังอ่านเป็นวันที่ได้จริง · คอลัมน์อื่นยังต้องตรงเป๊ะเหมือนเดิม
-            if i == 0 and (i >= len(hdr) or hdr[i] == "") and sum(1 for r in rows[1:21] if r and pdate(r[0])) >= 5:
-                print(f"เตือน: ช่อง A1 ของชีตว่าง (เดิมเป็น '{k}') — คอลัมน์ A ยังเป็นวันที่ จึงอ่านต่อ", file=sys.stderr)
-                continue
-            die(f"sheet columns changed: expected '{k}' in column {i+1}, got {hdr[i] if i < len(hdr) else None}")
+    # ── หา index จาก "ชื่อหัวคอลัมน์" ไม่ใช่ตำแหน่งตายตัว ──────────────────────
+    # 11 ธ.ค. 69: ทีมย้าย Creator จากคอลัมน์ B ไปอยู่หลัง Status (คอลัมน์ F) ทำให้
+    # ด่าน index ตายตัวเด้ง "expected 'Creator' in column 2, got url" แล้วรอบล้ม
+    # 10 ธ.ค. 22:20 และ 11 ธ.ค. 11:19 · ก่อนหน้านั้น 5 ธ.ค. ทีมก็ลบคำว่า "Date"
+    # ออกจาก A1 มาแล้ว (คนละเคส) — เลิกผูกกับตำแหน่ง ทีมสลับคอลัมน์ได้อิสระ
+    # แต่ยัง die เหมือนเดิมถ้าหาหัวไหนไม่เจอ: ห้ามเดาคอลัมน์ ตัวเลขจะเพี้ยนเงียบ ๆ
+    def col(name, pre=False):
+        for i, h in enumerate(hdr):
+            if h.startswith(name) if pre else h == name:
+                return i
+        die(f"sheet columns changed: ไม่พบหัวคอลัมน์ '{name}' — หัวที่เจอคือ {hdr}")
+    iCre, iUrl = col("Creator"), col("url")
+    iAsk, iGive = col("สินค้าที่ Creator ขอ"), col("สินค้าที่ให้")
+    iSt, iPost = col("Status"), col("การลงโพสต์")
+    iShip = col("Last Contact", pre=True)   # หัวจริงมีบรรทัดที่ 2 ต่อท้าย ("\nวันส่งสินค้าให้")
+    # Date ยังเป็นคอลัมน์ A เสมอ แม้ A1 จะว่าง (5 ธ.ค. 69) — ยืนยันด้วยข้อมูลข้างล่าง
+    if sum(1 for r in rows[1:21] if r and pdate(r[0])) < 5:
+        die(f"คอลัมน์ A ไม่ใช่วันที่ (หัว A1 = '{hdr[0] if hdr else None}') — ชีตเปลี่ยนโครงสร้าง")
+    if hdr and hdr[0] != "Date":
+        print(f"เตือน: ช่อง A1 ของชีตไม่ใช่ 'Date' (เป็น '{hdr[0]}') — คอลัมน์ A ยังเป็นวันที่ จึงอ่านต่อ", file=sys.stderr)
     iClip = hdr.index(CLIP_COL) if CLIP_COL in hdr else None
+    pad = max(12, *(i + 1 for i in (iCre, iUrl, iAsk, iGive, iSt, iPost, iShip, iClip or 0)))
     by2, by3, clip_last = clip_backfill()
     out = []
     for r in rows[1:]:
-        r = r + [""] * (max(12, (iClip or 0) + 1) - len(r)); d = pdate(r[0])
+        r = r + [""] * (pad - len(r)); d = pdate(r[0])
         if not d: continue
-        c, ask = r[1].strip(), r[3].strip()
+        c, ask = r[iCre].strip(), r[iAsk].strip()
         # ลำดับแหล่งจำนวนคลิป: คอลัมน์ในชีต -> ไฟล์ย้อนหลัง 19 ต.ค. -> ไม่รู้ (None)
         # None แปลว่า "ไม่มีข้อมูล" ไม่ใช่ "ศูนย์คลิป" ห้ามแปลงเป็น 0 ที่ไหนทั้งสิ้น
         clip = None
@@ -112,8 +123,8 @@ def load(path):
             clip = by2[(d, c)]
         elif clip_last is not None and d <= clip_last:
             clip = 0        # อยู่ในช่วงที่แหล่งครอบคลุม แต่แถวนั้นไม่มีคลิป = 0 จริง
-        out.append({"d": d, "c": c, "u": r[2].strip(), "ask": ask, "give": r[4].strip(), "st": r[5].strip(),
-                    "post": r[7].strip(), "ship": pdate(r[8]), "clip": clip})
+        out.append({"d": d, "c": c, "u": r[iUrl].strip(), "ask": ask, "give": r[iGive].strip(), "st": r[iSt].strip(),
+                    "post": r[iPost].strip(), "ship": pdate(r[iShip]), "clip": clip})
     globals()["CLIP_LAST"] = clip_last
     globals()["CLIP_FROM_SHEET"] = iClip is not None
     if len(out) < 500: die(f"only {len(out)} dated rows — export looks incomplete")
