@@ -17307,7 +17307,7 @@
    },
    "tk_ads": {
     "product": {
-     "gmv": 181049.77,
+     "gmv": 181042.45,
      "spend": 42196.34,
      "orders": 731
     },
@@ -17317,16 +17317,27 @@
      "orders": 0
     }
    },
+   "lz_real": {
+    "gmv": 1634.0,
+    "orders": 4
+   },
+   "lz_ads": {
+    "spend": 307.28,
+    "revenue": 1497.0,
+    "orders": 4,
+    "imp": 2938,
+    "clicks": 91
+   },
    "fb_real": {
-    "gmv": 14090.0,
-    "orders": 19
+    "gmv": 14970.0,
+    "orders": 21
    }
   }
  },
  "coverage": {
   "shopee": "2026-12-10",
   "tiktok": "2026-12-10",
-  "lazada": "2026-12-09",
+  "lazada": "2026-12-10",
   "facebook_real": "2026-12-10"
  }
 }
