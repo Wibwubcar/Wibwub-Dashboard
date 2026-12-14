@@ -17374,16 +17374,16 @@
      "orders": 0
     }
    },
+   "lz_real": {
+    "gmv": 6311.0,
+    "orders": 11
+   },
    "lz_ads": {
     "spend": 314.88,
     "revenue": 2968.0,
     "orders": 6,
     "imp": 1827,
     "clicks": 41
-   },
-   "lz_real": {
-    "gmv": 6311.0,
-    "orders": 11
    },
    "fb_real": {
     "gmv": 9372.0,
@@ -17421,7 +17421,7 @@
    },
    "tk_ads": {
     "product": {
-     "gmv": 214168.84,
+     "gmv": 214213.27,
      "spend": 54911.49,
      "orders": 880
     },
@@ -17431,16 +17431,84 @@
      "orders": 115
     }
    },
+   "lz_real": {
+    "gmv": 10521.0,
+    "orders": 16
+   },
+   "lz_ads": {
+    "spend": 317.6,
+    "revenue": 5484.0,
+    "orders": 5,
+    "imp": 956,
+    "clicks": 30
+   },
    "fb_real": {
-    "gmv": 3980.0,
-    "orders": 8
+    "gmv": 4735.0,
+    "orders": 10
+   }
+  },
+  "2026-12-13": {
+   "sh_real": {
+    "gmv": 349151,
+    "orders": 608
+   },
+   "sh_ads": {
+    "product": {
+     "gmv_broad": 342293,
+     "gmv_direct": 286397,
+     "spend": 53617,
+     "orders": 781
+    },
+    "search": {
+     "gmv_broad": 13140,
+     "gmv_direct": 7711,
+     "spend": 3476,
+     "orders": 32
+    },
+    "live": {
+     "gmv_broad": 1950,
+     "gmv_direct": 1950,
+     "spend": 0,
+     "orders": 1
+    }
+   },
+   "tk_real": {
+    "gmv": 188317.31,
+    "orders": 910
+   },
+   "tk_ads": {
+    "product": {
+     "gmv": 219711.62,
+     "spend": 52927.15,
+     "orders": 942
+    },
+    "live": {
+     "gmv": 4439.37,
+     "spend": 0.0,
+     "orders": 13
+    }
+   },
+   "lz_real": {
+    "gmv": 7103.0,
+    "orders": 12
+   },
+   "lz_ads": {
+    "spend": 313.92,
+    "revenue": 1038.0,
+    "orders": 0,
+    "imp": 2095,
+    "clicks": 65
+   },
+   "fb_real": {
+    "gmv": 2801.0,
+    "orders": 7
    }
   }
  },
  "coverage": {
-  "shopee": "2026-12-12",
-  "tiktok": "2026-12-12",
-  "lazada": "2026-12-11",
-  "facebook_real": "2026-12-12"
+  "shopee": "2026-12-13",
+  "tiktok": "2026-12-13",
+  "lazada": "2026-12-13",
+  "facebook_real": "2026-12-13"
  }
 }
