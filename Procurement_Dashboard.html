@@ -282,7 +282,8 @@ tbody td.num{text-align:right}
   <div id="h-kpi" style="display:flex;gap:10px;margin-bottom:14px;flex-wrap:wrap"></div>
 
   <!-- Table -->
-  <div style="display:flex;justify-content:flex-end;margin-bottom:8px">
+  <div style="display:flex;justify-content:space-between;gap:8px;margin-bottom:8px">
+    <input class="srch" id="h-search" placeholder="🔍 ค้นหาสินค้า / SKU..." oninput="hRender()">
     <select class="srt-sel" id="h-sort-sel" onchange="hSort(this.value)">
       <option value="group" selected>เรียงตาม: กลุ่มสินค้า (Shipnity)</option>
       <option value="total">เรียงตาม: ขายรวม (ชิ้น)</option>
@@ -947,6 +948,20 @@ function hRender() {
     r.avail = pr ? pr.avail : null;
   });
 
+  // Text filter (ชื่อ / SKU / กลุ่มสินค้า) — ใช้ r.fullName ที่ resolve จาก PROD_MAP แล้ว
+  // ห้ามใช้ HIST_SKUS[i].n เพราะเป็นชื่อสั้นซ้ำกันหลาย SKU (ไม่มีไซส์)
+  // KPI ด้านบนต้องเป็นยอดรวมทั้งช่วงเสมอ จึงเก็บจำนวน/ยอดก่อนกรองไว้ต่างหาก
+  const allRowsCount = rows.length;
+  const allUnits = rows.reduce((s, r) => s + r.total, 0);
+  const q = (document.getElementById('h-search')?.value || '').toLowerCase().trim();
+  if (q) {
+    rows = rows.filter(r =>
+      (r.fullName || '').toLowerCase().includes(q) ||
+      (r.sku || '').toLowerCase().includes(q) ||
+      (r.cat || '').toLowerCase().includes(q)
+    );
+  }
+
   // Sort — group by product family/size (Shipnity cat) by default, like Stock Overview
   const isGrouped = hSortKey === 'group';
   if (isGrouped) {
@@ -962,20 +977,25 @@ function hRender() {
   else if (hSortKey === 'avg') rows.sort((a,b) => b.avgDay - a.avgDay);
   else if (hSortKey === 'max') rows.sort((a,b) => b.maxDay - a.maxDay);
 
-  // Build KPI strip
-  const totalUnits = rows.reduce((s,r) => s+r.total, 0);
+  // Build KPI strip — ยอดรวม/จำนวน SKU เป็นของ "ทั้งช่วงวันที่" เสมอ ไม่กรองตามคำค้น
+  const totalUnits = allUnits;
   const daysWithData = rangeDates.length;
   const todayIso = new Date().toISOString().slice(0,10);
   const includesToday = rangeDates.includes(todayIso);
   const partialWarn = includesToday
     ? `<div class="fc-sm" style="grid-column:1/-1"><span style="font-size:12px;color:var(--or);font-weight:600">⚠️ ช่วงที่เลือกรวมวันนี้ (${todayIso}) — ยอดของวันนี้ยังไม่จบวัน จะน้อยกว่าความจริงเสมอถ้าเทียบกับ Shipnity แบบ real-time</span></div>`
     : '';
+  const qEsc = q.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+  const searchNote = q
+    ? `<div class="fc-sm" style="flex-basis:100%"><span style="font-size:12px;color:var(--sub)">แสดง ${rows.length} รายการที่ตรงกับ "${qEsc}" &nbsp;|&nbsp; ตัวเลขสรุปด้านบนยังเป็นยอดรวมทั้งช่วงวันที่</span></div>`
+    : '';
   document.getElementById('h-kpi').innerHTML = `
     <div class="fc-sm"><div class="fc-sl">ช่วงที่เลือก</div><div class="fc-sv" style="font-size:14px;color:var(--bl)">${days} วัน (มีข้อมูล ${daysWithData} วัน)</div></div>
     <div class="fc-sm"><div class="fc-sl">ยอดขายรวมทุกสินค้า</div><div class="fc-sv">${totalUnits.toLocaleString()} ชิ้น</div></div>
     <div class="fc-sm"><div class="fc-sl">เฉลี่ย/วัน (ทุกสินค้า)</div><div class="fc-sv">${Math.round(totalUnits/daysWithData).toLocaleString()} ชิ้น</div></div>
-    <div class="fc-sm"><div class="fc-sl">SKU ที่มียอดขาย</div><div class="fc-sv">${rows.length} รายการ</div></div>
+    <div class="fc-sm"><div class="fc-sl">SKU ที่มียอดขาย</div><div class="fc-sv">${allRowsCount} รายการ</div></div>
     ${partialWarn}
+    ${searchNote}
   `;
 
   // Build table
@@ -1012,7 +1032,10 @@ function hRender() {
       <td>${readyHtml}</td>
     </tr>`;
   });
-  document.getElementById('h-tbody').innerHTML = html || '<tr><td colspan="6" class="empty">ไม่มีข้อมูล</td></tr>';
+  const emptyHtml = q
+    ? '<tr><td colspan="6" class="empty">ไม่พบสินค้าที่ค้นหา</td></tr>'
+    : '<tr><td colspan="6" class="empty">ไม่มีข้อมูล</td></tr>';
+  document.getElementById('h-tbody').innerHTML = html || emptyHtml;
   document.getElementById('h-tbl-wrap').style.display = '';
   document.getElementById('h-note').innerHTML = `แสดง ${rows.length} SKU ที่มียอดขายในช่วง ${daysWithData} วัน &nbsp;|&nbsp; สต๊อกปัจจุบัน ณ ${stockAsOfLabel()} &nbsp;|&nbsp; "พอสำหรับโปรครั้งต่อไปไหม" = เปรียบเทียบกับยอดขายจริงในช่วงเดิม`;
   updateSticky();
