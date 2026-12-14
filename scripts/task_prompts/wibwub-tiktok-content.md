@@ -52,10 +52,20 @@ BASE = `/Users/thanasablilutanon/Library/CloudStorage/GoogleDrive-thanasab.li@gm
 
 ## ขั้นตอน
 
+> ⏱️ **ทั้งสองขั้นต้องเรียกผ่าน `tiktok_content_safe.py` เท่านั้น ห้ามเรียก
+> `tiktok_content_update.py` ตรง ๆ** — ตัวห่อแค่ตั้ง `socket.setdefaulttimeout(90)`
+> แล้วเรียกสคริปต์เดิมผ่าน `runpy` ในชื่อ `__main__` (ไม่ใช่การ reimplement
+> ผลลัพธ์/exit code เหมือนเดิมทุกประการ) เพราะ gspread ไม่ตั้ง socket timeout
+> ถ้า Google เงียบกลางคัน โปรเซสจะรอตลอดไป ไม่มี error ไม่มี exit code
+> และ**ไม่มีแม้แต่บรรทัด `[STEP 1]`** ออกมา · เกิดมาแล้ว 2 ครั้ง:
+> 14 พ.ย. 69 ค้าง **1 ชม. 28 นาที** · 14 ธ.ค. 69 ค้าง **1 ชม. 16 นาที**
+> ทั้งสองครั้ง `--dry-run` รอบเดียวกันผ่านปกติ แล้วพอฆ่าทิ้งรันผ่านตัวห่อ
+> จบใน ~1 นาที — **dry-run ผ่านไม่ได้แปลว่ารันจริงจะผ่าน**
+
 ### 1. ดูก่อน
 
 ```bash
-python3 "/Users/thanasablilutanon/Library/CloudStorage/GoogleDrive-thanasab.li@gmail.com/.shortcut-targets-by-id/1-TeohYqk3oWyyTHTbnLIjXW8mAqYowRe/Digital Marketing/claude/All/scripts/tiktok_content_update.py" --dry-run
+python3 -u "/Users/thanasablilutanon/Library/CloudStorage/GoogleDrive-thanasab.li@gmail.com/.shortcut-targets-by-id/1-TeohYqk3oWyyTHTbnLIjXW8mAqYowRe/Digital Marketing/claude/All/scripts/tiktok_content_safe.py" --dry-run
 ```
 
 ตรวจด้วยตา: `posts` ไม่ควรน้อยกว่า `before` · `zero_month` ควรเป็น **0** ·
@@ -68,10 +78,21 @@ python3 "/Users/thanasablilutanon/Library/CloudStorage/GoogleDrive-thanasab.li@g
 ### 2. รันจริง + commit
 
 ```bash
-python3 "/Users/thanasablilutanon/Library/CloudStorage/GoogleDrive-thanasab.li@gmail.com/.shortcut-targets-by-id/1-TeohYqk3oWyyTHTbnLIjXW8mAqYowRe/Digital Marketing/claude/All/scripts/tiktok_content_update.py"
+python3 -u "/Users/thanasablilutanon/Library/CloudStorage/GoogleDrive-thanasab.li@gmail.com/.shortcut-targets-by-id/1-TeohYqk3oWyyTHTbnLIjXW8mAqYowRe/Digital Marketing/claude/All/scripts/tiktok_content_safe.py"
 ```
 
 exit `0` = อัปเดต + bump sw.js · `10` = ไม่มีอะไรเปลี่ยน · `2` = ไม่ผ่านด่าน
+
+**ถ้าคำสั่งนี้ยังค้างเกิน ~3 นาทีโดยไม่มีบรรทัด `[STEP 1]`** (ไม่น่าเกิดแล้วเพราะมี timeout):
+อย่าเดาว่าช้าหรือเน็ตพัง ให้เช็ค **CPU time เทียบ ELAPSED** ก่อนเสมอ —
+CPU นิ่งที่ ~0.3 วิ ขณะ ELAPSED เป็นชั่วโมง = ค้างจริง ให้ฆ่า**โปรเซสของรอบตัวเอง**
+แล้วรันใหม่หนึ่งครั้ง · ถ้า CPU เดินตาม elapsed แทบ 1:1 = กำลังคำนวณจริง **ห้ามฆ่า**
+(`ps` ต้องเรียกผ่าน python: `python3 -c "import subprocess; print(subprocess.run(['ps','-eo','pid,etime,time,command'],capture_output=True,text=True).stdout)"`)
+**ห้ามฆ่าโปรเซสของรอบอื่น** ให้รายงานแล้วรอผู้ใช้สั่ง
+
+exit `10` **ไม่ได้แปลว่าไฟล์ไม่ถูกแตะ** — `NO_CHANGE` ดูแค่จำนวนคลิป
+ให้เช็ค `gitw.py status --short` ทุกรอบว่ามี diff จริงไหมก่อนสรุปว่า "ไม่มีข้อมูลใหม่"
+และ**ห้าม commit ไฟล์ของงานอื่น** ที่ค้าง dirty อยู่ใน working tree
 
 ```bash
 python3 "/Users/thanasablilutanon/Library/CloudStorage/GoogleDrive-thanasab.li@gmail.com/.shortcut-targets-by-id/1-TeohYqk3oWyyTHTbnLIjXW8mAqYowRe/Digital Marketing/claude/All/scripts/gitw.py" add WIBWUB_TikTok_Dashboard_v7.html WIBWUB_Mobile.html sw.js
