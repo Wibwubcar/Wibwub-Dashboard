@@ -351,6 +351,18 @@ if cur_month != 1:
 DASH.write_text(dash, encoding='utf-8')
 print("✅ WIBWUB_Dashboard.html อัปเดตแล้ว")
 
+# ── ส่งต่อให้หน้า Ads (15 ธ.ค. 69) ───────────────────────────────────────
+# หน้า Ads อ่าน JSON ด้วย fetch() จะอ่าน const FOL_DATA ใน HTML นี้ไม่ได้
+# จึงแปลงเป็น data Ads/followers_tiktok_monthly.json ทุกรอบ ตัวเลขจะได้ไม่ค้าง
+# ล้มก็ไม่ทำให้รอบนี้ล้ม (FOL_DATA เขียนไปแล้ว) แต่ต้องขึ้นข้อความให้เห็น
+try:
+    import subprocess
+    _r = subprocess.run([sys.executable, str(BASE / 'scripts' / 'ads' / 'followers_tk_monthly.py')],
+                        capture_output=True, text=True, timeout=120)
+    print('   followers_tiktok_monthly.json:', (_r.stdout or _r.stderr or '').strip()[:200])
+except Exception as _e:
+    print('⚠️  สร้าง followers_tiktok_monthly.json ไม่สำเร็จ: %s — หน้า Ads จะใช้ตัวเลขรอบก่อน' % _e)
+
 # ── ย้ายไฟล์ไป data content/ ─────────────────────────────────────────────
 today = datetime.now().strftime('%d.%m.%y')
 dest_dir = BASE / "data content" / f"Followers_wibwubcar ({today})"
