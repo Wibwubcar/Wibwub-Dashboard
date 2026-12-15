@@ -47,9 +47,41 @@ def W_bump():
     subprocess.run([sys.executable, str(BASE / 'scripts' / 'bump_sw.py')], check=False)
 
 
+class StepBlocked(Exception):
+    """ด่านของ "ขั้นย่อย" ปฏิเสธ — ขั้นนั้นไม่เขียน แต่ขั้นอื่นไปต่อได้"""
+
+    def __init__(self, msg, detail=None):
+        super().__init__(msg)
+        self.msg, self.detail = msg, detail
+
+
+_IN_STEP = None     # ชื่อขั้นย่อยที่กำลังรันอยู่ (None = อยู่ใน main)
+
+
 def die(msg, detail=None):
+    # 15 ธ.ค. 69: เดิม die() ในขั้นย่อย (vid / af_live / prod_monthly) ฆ่าทั้งรอบ
+    # ทำให้ AF_GMV/AF_NET/AF_COM/AF_CR ที่คำนวณเสร็จแล้วไม่ได้เขียนลงหน้าเว็บเลย
+    # 13-15 ธ.ค. ล้ม 4 รอบติดเพราะไฟล์ไลฟ์สตรีมของ TikTok ยังไม่ถึงวันที่ต้องการ
+    # -> ตัวเลขครีเอเตอร์ค้างที่ ธ.ค. 1-10 ทั้งที่ไฟล์ครีเอเตอร์มีถึง 1-14 แล้ว
+    # ตอนนี้ขั้นย่อยที่ติดด่านจะถูกบันทึกไว้ใน summary['blocked'] แล้วไปต่อ
+    # ส่วนด่านของข้อมูล AF_* เอง (ใน main) ยังหยุดทั้งรอบเหมือนเดิม — ตัวเลขผิด
+    # ห้ามเขียนทับเด็ดขาด
+    if _IN_STEP:
+        raise StepBlocked(msg, detail)
     print(json.dumps({'status': 'ERROR', 'error': msg, 'detail': detail}, ensure_ascii=False))
     sys.exit(2)
+
+
+def run_step(name, fn, *args, **kw):
+    """(ผลลัพธ์, ข้อมูลที่ค้าง) — ติดด่าน = คืน (None, {...}) ไม่ใช่จบโปรแกรม"""
+    global _IN_STEP
+    _IN_STEP = name
+    try:
+        return fn(*args, **kw), None
+    except StepBlocked as e:
+        return None, {'error': e.msg, 'detail': e.detail}
+    finally:
+        _IN_STEP = None
 
 
 def arr(path, name):
@@ -78,6 +110,14 @@ def pick_product_list():
 
     ต้อง match ตั้งแต่ต้นชื่อ: โฟลเดอร์มีไฟล์ `_WRONG_RANGE_ignore_...` ปนอยู่
     และมีไฟล์ซ้ำทั้งแบบ ` (1)` และแบบ `__<stamp>` ที่ mover เติมกันชื่อชน
+
+    15 ธ.ค. 69: **รับเฉพาะไฟล์ที่เริ่มวันที่ 1 และจบในเดือนเดียวกัน** เหมือน
+    full_month_files() · คอลัมน์ "วิดีโอ" ที่ write_vid() อ่านเป็นยอดสะสมตั้งแต่
+    ต้นเดือน ถ้าหยิบไฟล์ช่วงรายสัปดาห์มา PRODUCTS[].vid จะกลายเป็นยอด 7 วัน
+    แบบเงียบ ๆ (ด่าน "จับคู่ไม่ครบ" ไม่จับ เพราะรหัสสินค้ายังครบ)
+    เกิดจริง: รอบ 15 ธ.ค. 10:27 กดส่งออกตารางสินค้าไปโดยไม่ตั้งใจ ได้ไฟล์
+    20261206-20261212 ซึ่งวันสิ้นสุดเท่ากับไฟล์เต็มเดือน 20261201-20261212
+    แล้วชนะที่ tie-break "วันเริ่ม" (1206 > 1201) -> ตัวเลือกเดิมหยิบไฟล์สัปดาห์
     """
     best = None
     for fp in PROD_DIR.glob('Transaction_Analysis_Product_List_*.xlsx'):
@@ -86,9 +126,12 @@ def pick_product_list():
         m = PL_RE.match(fp.name)
         if not m:
             continue
-        key = (m.group(2), m.group(1), fp.stat().st_mtime)
+        d0, d1 = m.group(1), m.group(2)
+        if d0[6:] != '01' or d0[:6] != d1[:6]:
+            continue                      # ไฟล์ไม่เต็มเดือน หรือคร่อมเดือน
+        key = (d1, d0, fp.stat().st_mtime)
         if best is None or key > best[0]:
-            best = (key, fp, m.group(1), m.group(2))
+            best = (key, fp, d0, d1)
     return best
 
 
@@ -639,13 +682,19 @@ def main():
                'creators': len(aff.get('CREATORS') or []),
                'creator_months': len(aff.get('CREATOR_MONTHS') or [])}
 
-    summary['vid'] = write_vid(a.dry_run)
-    summary['af_live'] = write_af_live(a.dry_run)
-    summary['prod_monthly'] = write_prod_monthly(a.dry_run)
+    # ขั้นย่อย 3 ตัว: ติดด่านตัวไหนก็ข้ามเฉพาะตัวนั้น แล้วเขียน AF_* ต่อ
+    blocked = {}
+    for nm, fn in (('vid', write_vid), ('af_live', write_af_live), ('prod_monthly', write_prod_monthly)):
+        summary[nm], b = run_step(nm, fn, a.dry_run)
+        if b:
+            blocked[nm] = b
+    if blocked:
+        summary['blocked'] = blocked
 
     if a.dry_run:
         summary['current_page'] = {k: (before[k][-1] if before.get(k) else None) for k in ('AF_GMV', 'AF_CR')}
-        print(json.dumps({'status': 'DRY_RUN', **summary}, ensure_ascii=False)); return 0
+        print(json.dumps({'status': 'PARTIAL' if blocked else 'DRY_RUN', **summary},
+                         ensure_ascii=False)); return 0
 
     W.update_html(None, aff, None, None)        # เขียนเฉพาะส่วน affiliate
 
@@ -659,12 +708,15 @@ def main():
             mism.append(f'{A}[-{n}:] != {B}[-{n}:] (ล่าสุด {x[-1]} vs {y[-1]})')
     summary['mobile_mismatch'] = mism
     after = {k: arr(AFF, k) for k in before}
-    changed = (after != before or bool(summary['vid']['changes'])
-               or summary['af_live']['changed']
-               or bool(summary['prod_monthly']['changes']))
+    # ขั้นที่ติดด่านคืน None — ต้องไม่ถือว่า "ไม่มีอะไรเปลี่ยน" เพราะ AF_* เขียนไปแล้ว
+    changed = (after != before
+               or bool((summary.get('vid') or {}).get('changes'))
+               or bool((summary.get('af_live') or {}).get('changed'))
+               or bool((summary.get('prod_monthly') or {}).get('changes')))
     if changed: W.bump_sw()
-    print(json.dumps({'status': 'UPDATED' if changed else 'NO_CHANGE', **summary}, ensure_ascii=False))
-    return 0 if changed else 10
+    status = 'PARTIAL' if blocked else ('UPDATED' if changed else 'NO_CHANGE')
+    print(json.dumps({'status': status, **summary}, ensure_ascii=False))
+    return 0 if (changed or blocked) else 10
 
 
 if __name__ == '__main__':
