@@ -712,7 +712,7 @@ function renderSh(){
     <p><b>ยอดจาก Ads สูงกว่ายอดขายจริงได้</b> เพราะ Shopee นับออเดอร์ให้โฆษณาถ้าลูกค้าเคยเห็นหรือคลิกภายในช่วงเวลาหนึ่ง (broad นับกว้างที่สุด · direct นับเฉพาะสินค้าที่คลิกโดยตรง) ออเดอร์เดียวอาจถูกนับให้หลายแคมเปญ และนับก่อนหักยกเลิก/คืนเงิน</p>
     <p><b>ตารางแคมเปญเป็นยอดรวมทั้งเดือน</b> จากไฟล์ export ไม่ได้ตัดตามช่วงวันที่ด้านบน จึงเทียบกับการ์ดด้านบนตรง ๆ ไม่ได้</p>
     </div></details>`;
-  document.getElementById('main').innerHTML=statusChips()+v2Tab('sh')+`<div style="margin-top:14px">${folTabCard('sh')}</div>`+v2Legacy('Shopee',head+camp+'<div style="margin-top:14px">'+chart+'</div>'+det);
+  document.getElementById('main').innerHTML=statusChips()+v2Tab('sh')+v2Legacy('Shopee',head+camp+'<div style="margin-top:14px">'+chart+'</div>'+det);
   const sel=document.getElementById('shMonthSel'); sel.onchange=()=>{st.shMonth=sel.value;st.shAll=false;render();};
   const mb=document.getElementById('shMore'); if(mb) mb.onclick=()=>{st.shAll=!st.shAll;render();};
   stackChart('shDay','cShDay',R.days,R.days.map(d=>dayV(d).shS),R.days.map(d=>dayV(d).shR),C.sh,'ยอดขายจริง','ค่าแอด');
@@ -811,7 +811,7 @@ function renderTk(){
     <p><b>รายแคมเปญ GMV Max / LIVE</b> ดึงจาก API (<code>ads_tk_campaigns.json</code>) ครบทุกแคมเปญรวมที่ถูกลบแล้ว · เดือนที่ยังไม่มีไฟล์ API จะถอยไปใช้ไฟล์ export รายเดือนซึ่งบางเดือนมีแต่ยอดรวม</p>
     <p><b>ยอดจาก GMV Max สูงกว่ายอดขายจริงได้</b> เพราะ TikTok นับ attribution เอง และนับก่อนหักยกเลิก/คืนเงิน จึงควรดู “ค่าแอด ÷ ยอดขายจริง” เป็นหลัก</p>
     </div></details>`;
-  document.getElementById('main').innerHTML=statusChips()+v2Tab('tk')+`<div style="margin-top:14px">${folTabCard('tk')}</div>`+v2Legacy('TikTok',head+camp+'<div style="margin-top:14px">'+chart+'</div>'+det);
+  document.getElementById('main').innerHTML=statusChips()+v2Tab('tk')+v2Legacy('TikTok',head+camp+'<div style="margin-top:14px">'+chart+'</div>'+det);
   document.querySelectorAll('#segTkCamp button').forEach(b=>{b.classList.toggle('on',b.dataset.t===tab);
     b.onclick=()=>{st.tkCamp=b.dataset.t;st.tkAll=false;render();};});
   const sel=document.getElementById('tkMonthSel'); sel.onchange=()=>{st.tkMonth=sel.value;st.tkAll=false;render();};
@@ -871,7 +871,7 @@ function renderLz(){
     <p><b>ข้อมูล Lazada เริ่มเก็บ 1 ก.ย. 2569</b> วันก่อนหน้านั้นไม่มีคีย์ในไฟล์และ<b>ไม่ถูกนับเป็น 0</b></p>
     <p><b>ค่าโฆษณาเป็น Sponsored Product/Affiliate รวมทุกแคมเปญ</b> ยังไม่มีรายละเอียดรายแคมเปญเหมือน Shopee/TikTok · ยอดจาก Ads นับแบบ attribution ของ Lazada จึงควรดู “ค่าแอด ÷ ยอดขายจริง” และ “ROAS จากยอดจริง” เป็นหลักเช่นเดียวกับแพลตฟอร์มอื่น</p>
     </div></details>`;
-  document.getElementById('main').innerHTML=statusChips()+v2Tab('lz')+`<div style="margin-top:14px">${folTabCard('lz')}</div>`+v2Legacy('Lazada',head+camp+'<div style="margin-top:14px">'+chart+'</div>'+det);
+  document.getElementById('main').innerHTML=statusChips()+v2Tab('lz')+v2Legacy('Lazada',head+camp+'<div style="margin-top:14px">'+chart+'</div>'+det);
   stackChart('lzDay','cLzDay',lzDays,lzDays.map(d=>dayV(d).lzS),lzDays.map(d=>dayV(d).lzR),C.lz,'ยอดขายจริง','ค่าแอด');
 }
 
@@ -990,7 +990,7 @@ function renderFb(){
     <p><b>ที่มาของตัวเลข:</b> ไฟล์ <code>data Ads/facebook/daily/FBD_*.csv</code> ${FB.accounts.length} บัญชี → <code>scripts/ads/fb_daily.py</code> → <code>facebook/fb_daily.json</code> (สร้างเมื่อ ${esc(String(FB.generated||'').slice(0,16).replace('T',' '))}) ชุดเดียวกับที่หน้า <b>“การตลาด vs ยอดขาย”</b> ใช้เป็นค่าโฆษณา Facebook รายวัน — ตัวเลข 2 หน้าจึงตรงกันโดยโครงสร้าง</p>
     <p><b>คลิก</b> ไม่มีคอลัมน์นับในรายงาน ถอดจาก CTR(ทั้งหมด) ÷ 100 × อิมเพรสชัน (ตรวจแล้วเป็นจำนวนเต็มพอดีทุกแถว)</p>
     </div></details>`;
-  main.innerHTML=statusChips()+v2Tab('fb')+`<div style="margin-top:14px">${folTabCard('fb')}</div><div style="margin-top:14px">${folCostCard()}</div>`+v2Legacy('Facebook',head+accTable+'<div style="margin-top:14px">'+chart+'</div>'+det);
+  main.innerHTML=statusChips()+v2Tab('fb')+`<div style="margin-top:14px">${folCostCard()}</div>`+v2Legacy('Facebook',head+accTable+'<div style="margin-top:14px">'+chart+'</div>'+det);
   if(rev) stackChart('fbDay','cFbDay',dates,dSpend,dRev,C.fb,'มูลค่าการซื้อ','ค่าแอด');
   else lineChart('fbDay','cFbDay',dates.map(d=>thD(d)),dSpend,C.fb,baht,'bar');
   /* กราฟรายสัปดาห์อยู่ใน <details> — วาดได้เลย Chart.js จัดการขนาดเมื่อเปิดพับ */
@@ -1173,7 +1173,8 @@ function v2Model(ch){
 const ICO={money:'<path d="M2 5h12v8H2zM8 7.5a1.5 1.5 0 1 0 0 3a1.5 1.5 0 0 0 0-3"/>',
   res:'<path d="M3 3h10v7H7l-3 3v-3H3z"/>',
   cost:'<path d="M3 3l3 3M3 3v3M3 3h3M13 13l-3-3M13 13v-3M13 13h-3M5 11l6-6"/>',
-  roas:'<path d="M2 12l4-4 3 3 5-6M10 5h4v4"/>'};
+  roas:'<path d="M2 12l4-4 3 3 5-6M10 5h4v4"/>',
+  fol:'<path d="M6 7.5a2.2 2.2 0 1 0 0-4.4a2.2 2.2 0 0 0 0 4.4M2 13.2c0-2.2 1.8-3.4 4-3.4s4 1.2 4 3.4M11.5 9.9c1.6.3 2.5 1.3 2.5 3"/>'};
 function ico(k){return `<span class="ico"><svg viewBox="0 0 16 16" fill="none" stroke="var(--acc)" `+
   `stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICO[k]||ICO.money}</svg></span>`;}
 /* เส้นจิ๋วในการ์ด — ไม่มีแกน ใช้ดูรูปร่างเท่านั้น จึงไม่ต้องมีตัวเลขกำกับ */
@@ -1211,7 +1212,8 @@ function v2Kpis(ch){
         delta(div(T.spend,T.msg),Pv&&div(Pv.spend,Pv.msg),1)+tail,
         ds.map(d=>{const r=FB.days[d];return r[gi('msg')]?r[gi('spend')]/r[gi('msg')]:0;}))+
       v2card('roas','ROAS (CPAS + บนเพจ)',rev?x2(div(rev,T.spend)):muted('ไม่มีในไฟล์'),
-        rev?(delta(div(rev,T.spend),Pv&&div(prev,Pv.spend))+tail):'ต้อง export ใหม่ให้มีคอลัมน์มูลค่าการซื้อ',null));
+        rev?(delta(div(rev,T.spend),Pv&&div(prev,Pv.spend))+tail):'ต้อง export ใหม่ให้มีคอลัมน์มูลค่าการซื้อ',null)+
+      folV2card('fb'));
   }
   const o=R[ch], p=PR&&PR[ch], K={sh:['shS','shR'],tk:['tkS','tkR'],lz:['lzS','lzR']}[ch];
   const ser=i=>R.days.map(d=>dayV(d)[K[i]]||0);
@@ -1221,7 +1223,8 @@ function v2Kpis(ch){
     v2card('roas','ROAS จากยอดจริง',x2(div(o.real,o.spend)),
       delta(div(o.real,o.spend),p&&div(p.real,p.spend))+tail,null)+
     v2card('cost','ค่าแอด ÷ ยอดขาย',pct(div(o.spend,o.real)),
-      deltaPt(div(o.spend,o.real),p&&div(p.spend,p.real))+tail,null));
+      deltaPt(div(o.spend,o.real),p&&div(p.spend,p.real))+tail,null)+
+    folV2card(ch));
 }
 
 /* ---------- บล็อก 2.1: กราฟแนวโน้ม (เส้นผลลัพธ์ + พื้นที่ค่าแอด) ---------- */
@@ -1552,7 +1555,7 @@ function v2Tab(ch){
   const sty=`--acc:${ACC[ch]};--acc-soft:${ACCS[ch]};--acc-ink:${ACCI[ch]}`;
   if(!M) return `<div class="v2" style="${sty}"><div class="card"><h2>แอดละเอียด</h2>`+
     `<div class="note">ยังไม่มีไฟล์ <code>data Ads/ads_detail_${ch}.json</code> — สร้างด้วย <code>python3 scripts/ads/detail_build.py</code></div></div></div>`;
-  if(M.empty) return `<div class="v2" style="${sty}">${v2Kpis(ch)}`+
+  if(M.empty) return `<div class="v2" style="${sty}">${v2Kpis(ch)}${folTabNote(ch)}`+
     `<div class="card"><h2>แอดละเอียด</h2><div class="note">ไม่มีข้อมูลแอดละเอียดในช่วงที่เลือก `+
     `(ไฟล์ครอบคลุม ${thD(M.D2.range.from,1)} – ${thD(M.D2.range.to,1)})</div></div></div>`;
   if(V2.selCh!==ch){V2.selCh=ch;V2.sel=null;V2.open.clear();V2.more.clear();}
@@ -1561,7 +1564,7 @@ function v2Tab(ch){
     if(first){V2.sel=first.i;V2.open.add(first.o+'\u0000'+first.camp.name);}
   }
   return `<div class="v2" style="${sty}">`+
-    v2Kpis(ch)+
+    v2Kpis(ch)+folTabNote(ch)+
     `<section class="row3">${v2Trend(ch)}${v2Funnel(M)}${v2Sum(ch,M)}</section>`+
     v2Board(M)+
     `<section class="grid2">${v2Aud(M)}${v2Place(M)}</section>`+
@@ -1790,22 +1793,31 @@ function folCostCard(){
       ผู้ติดตามใหม่ยังไม่หักคนเลิกติดตาม</div></div>`;
 }
 
-/* การ์ดผู้ติดตามของแท็บช่องทาง — Facebook โชว์ IG ด้วย (Meta asset เดียวกัน ไม่มีแท็บของตัวเอง) */
-function folTabCard(ch){
-  const ps={sh:['shopee'],tk:['tiktok'],lz:['lazada'],fb:['facebook','instagram']}[ch]||[];
-  const have=ps.filter(folHas);
-  if(!have.length) return `<div class="card"><h2>ผู้ติดตาม</h2>`+
-    `<div class="note">ยังไม่มีข้อมูลผู้ติดตาม${ps.map(k=>FOL_NAME[k]).join(' / ')} — `+
-    `เพิ่มได้โดยใส่ key <code>${ps[0]||''}</code> ใน <code>data Ads/followers_meta_monthly.json</code> `+
-    `รูปแบบเดียวกับ facebook/instagram</div></div>`;
+/* การ์ดผู้ติดตามของแท็บช่องทาง — อยู่ในแถว KPI บนสุด ใช้ v2card เหมือนการ์ดข้าง ๆ
+   แถวเป็นกริด 4 คอลัมน์ตายตัว ใบที่ 5 จึงตกลงบรรทัดใหม่โดยกว้างเท่าใบอื่น (ไม่ยืดเต็มแถว)
+   จอ ≤900px เหลือ 2 คอลัมน์ · ≤560px เหลือ 1 คอลัมน์ — ไม่ต้องแก้ CSS
+   แท็บ Facebook พ่วงยอด Instagram ไว้ในบรรทัดรองด้วย (Meta asset เดียวกัน ไม่มีแท็บของตัวเอง) */
+const FOL_TAB={sh:['shopee'],tk:['tiktok'],lz:['lazada'],fb:['facebook','instagram']};
+function folV2card(ch){
+  const ps=FOL_TAB[ch]||[], have=ps.filter(folHas);
+  if(!have.length) return v2card('fol','ผู้ติดตาม',muted('ยังไม่มีข้อมูล'),
+    'ยังไม่ได้เก็บผู้ติดตาม '+ps.map(k=>FOL_NAME[k]).join(' / '),null);
+  const main=have[0], sm=folSum(main,st.from,st.to);
   const exact=folExact(st.from,st.to);
-  const cells=have.map(k=>{
-    const sm=folSum(k,st.from,st.to);
-    return `<div><div class="f-l">${FOL_NAME[k]} · ${FOL_META[k]}</div>`+
-      `<div class="f-v num">${FL.cur[k]!=null?int(FL.cur[k]):muted('–')}</div>`+
-      `<div class="f-s num">${sm?'+'+int(sm.v)+' คน ('+folMonthLabel(sm.months)+(exact?'':' · ยอดรายเดือน')+')'
-        :muted('ไม่มีเดือนที่ตรงกับช่วงที่เลือก')}</div></div>`;}).join('');
-  return `<div class="card"><h2>ผู้ติดตาม</h2><div class="fbgrid">${cells}</div>${folNote(have)}</div>`;
+  const extra=have.slice(1).map(k=>{const x=folSum(k,st.from,st.to);
+    return x?FOL_NAME[k]+' +'+int(x.v):null;}).filter(Boolean);
+  const d=(sm?`+${int(sm.v)} คน (${folMonthLabel(sm.months)}${exact?'':' · ยอดรายเดือน'})`
+            :muted('ไม่มีเดือนที่ตรงกับช่วงที่เลือก'))
+    +(extra.length?' · '+extra.join(' · '):'');
+  return v2card('fol','ผู้ติดตาม '+FOL_NAME[main],
+    FL.cur[main]!=null?int(FL.cur[main]):muted('–'),d,null);
+}
+/* หมายเหตุนิยามของแท็บช่องทาง — เดิมอยู่ในการ์ดใบใหญ่ ย้ายการ์ดขึ้นแถว KPI แล้ว
+   ข้อความนี้ยังต้องอยู่ ไม่งั้นไม่มีอะไรบอกว่า FB/IG กับ TikTok คนละนิยาม */
+function folTabNote(ch){
+  const have=(FOL_TAB[ch]||[]).filter(folHas);
+  if(!have.length) return '';
+  return `<div class="note" style="margin:-4px 0 14px">${folNote(have).replace(/^<div class="note">|<\/div>$/g,'')}</div>`;
 }
 
 /* ---------- boot ---------- */
