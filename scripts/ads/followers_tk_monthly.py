@@ -52,12 +52,15 @@ def main():
     if not ent:
         die(2, 'หา const FOL_DATA ใน WIBWUB_Dashboard.html ไม่เจอ (รูปแบบ label/start/end/net เปลี่ยนไป?)')
 
-    net, cur_total, through = {}, None, None
+    # end_by_month = "ยอด ณ สิ้นเดือน" ตัวจริงจาก FOL_DATA — หน้า Ads ใช้ตอนผู้ใช้เลือก
+    # เดือนย้อนหลัง จะได้ไม่ต้องประมาณด้วยการลบ net ถอยหลังแบบที่ Facebook/Instagram ต้องทำ
+    net, ends, cur_total, through = {}, {}, None, None
     for th_mo, year_be, _start, end, nt in ent:
         if th_mo not in MONTHS:
             die(2, 'ชื่อเดือนใน FOL_DATA ไม่รู้จัก: %r' % th_mo)
         key = '%d-%02d' % (int(year_be) - 543, MONTHS.index(th_mo) + 1)
         net[key] = int(nt)
+        ends[key] = int(end)
         cur_total, through = int(end), key        # รายการสุดท้าย = เดือนล่าสุด
 
     # ด่าน: ยอดปัจจุบันต้องเป็นหลักหมื่น ไม่ใช่ 0 หรือค่าที่หลุดมาจาก regex ผิดตัว
@@ -72,13 +75,15 @@ def main():
         'data_through_month': through,
         'current_total': cur_total,
         'net_by_month': net,
+        'end_by_month': ends,
     }
     new = json.dumps(doc, ensure_ascii=False, indent=2) + '\n'
 
     if out_path.exists():
         try:
             old = json.loads(out_path.read_text(encoding='utf-8'))
-            same = (old.get('net_by_month') == net and old.get('current_total') == cur_total)
+            same = (old.get('net_by_month') == net and old.get('current_total') == cur_total
+                    and old.get('end_by_month') == ends)
         except Exception:
             same = False
         if same:

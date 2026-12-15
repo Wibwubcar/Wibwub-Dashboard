@@ -1658,7 +1658,7 @@ const FOL_NAME={facebook:'Facebook',instagram:'Instagram',tiktok:'TikTok',shopee
 const FOL_COL={facebook:'fb',instagram:'fb',tiktok:'tk',shopee:'sh',lazada:'lz'};
 /* Instagram ไม่มีสีของตัวเองในโทเคน ใช้สีรองเพื่อไม่ให้ชนกับ Facebook */
 const folColor=p=>p==='instagram'?C.line:C[FOL_COL[p]];
-const FL={m:{},cur:{},src:{},through:{},since:{}};
+const FL={m:{},cur:{},src:{},through:{},since:{},end:{}};
 
 function folInit(meta,tk){
   if(meta){
@@ -1680,6 +1680,9 @@ function folInit(meta,tk){
   if(tk&&tk.net_by_month&&Object.keys(tk.net_by_month).length){
     FL.m.tiktok=tk.net_by_month; FL.src.tiktok='fol';
     FL.cur.tiktok=tk.current_total; FL.through.tiktok=tk.data_through_month||'';
+    /* ยอด ณ สิ้นเดือนตัวจริงจาก FOL_DATA — ไฟล์รุ่นเก่าไม่มีคีย์นี้ การ์ดจะถอยไป
+       ประมาณด้วยการลบ net ถอยหลังเอง ไม่พัง แค่ขึ้น ≈ */
+    if(tk.end_by_month) FL.end.tiktok=tk.end_by_month;
   }
 }
 const FOL_ORDER=['facebook','instagram','tiktok','shopee','lazada'];
@@ -1693,6 +1696,35 @@ const folAnyPlats=()=>FOL_ORDER.filter(folAny);
 const folDateTH=iso=>/^\d{4}-\d{2}-\d{2}$/.test(iso||'')?(+iso.slice(8))+' '+TH[+iso.slice(5,7)-1]:'';
 function folSinceTxt(p){const d=folDateTH(FL.since[p]);
   return 'ยังไม่มีข้อมูลรายเดือน'+(d?' · เริ่มนับ '+d:'');}
+/* เดือนล่าสุดที่แต่ละแพลตฟอร์ม/ทั้งหน้ามีข้อมูล — ใช้ตัดสินว่า "เดือนที่เลือก" เป็นอดีตไหม */
+const folLastMo=p=>{const k=Object.keys(FL.m[p]||{}).sort(); return k[k.length-1]||'';};
+const folCurMo=()=>{let m=''; FOL_ORDER.forEach(p=>{
+  const l=folLastMo(p)||(FL.since[p]||'').slice(0,7); if(l>m) m=l;}); return m;};
+/* เดือนของ "วันสุดท้ายในช่วงที่เลือก" = เดือนที่การ์ดต้องรายงานยอด ณ สิ้นเดือน */
+const folSelMo=()=>{const ms=folMonths(st.from,st.to); return ms[ms.length-1];};
+const folAsOf=mk=>mk>=folCurMo()?'ยอดล่าสุด':'ณ สิ้น '+TH[+mk.slice(5,7)-1];
+/* ยอดผู้ติดตาม ณ สิ้นเดือน mk ของแพลตฟอร์มเดียว — null = ไม่มีตัวเลขของเดือนนั้น
+   approx:true = ประมาณเอา ต้องกำกับบนการ์ด · ที่มา 3 แบบ ไล่จากแม่นไปหยาบ:
+   1) end_by_month (TikTok) = ยอดปลายเดือนจริงจาก FOL_DATA
+   2) cur − ผลรวม new_follows ของเดือนหลัง mk (FB/IG) = ประมาณ เพราะ new_follows
+      ไม่หักคนเลิกติดตาม ยอดย้อนหลังที่ได้จึงต่ำกว่าความจริงเล็กน้อย
+   3) snapshot (Shopee/Lazada) = มีแค่ยอด ณ วันที่เก็บ เดือนก่อนหน้านั้นไม่มีเลย */
+function folAt(p,mk){
+  if(FL.end[p]&&FL.end[p][mk]!=null) return {v:FL.end[p][mk],approx:false};
+  if(!folCur(p)) return null;
+  if(FL.src[p]==='snap'){
+    const sm=(FL.since[p]||'').slice(0,7);
+    return sm&&mk>=sm?{v:FL.cur[p],approx:false}:null;
+  }
+  const last=folLastMo(p);
+  if(!last) return null;
+  if(mk>=last) return {v:FL.cur[p],approx:false};
+  if(FL.m[p][mk]==null) return null;               /* ก่อนเดือนแรกที่มีข้อมูล */
+  const after=Object.keys(FL.m[p]).filter(k=>k>mk&&k<=last)
+    .reduce((t,k)=>t+(FL.m[p][k]||0),0);
+  return {v:FL.cur[p]-after,approx:true};
+}
+const folApproxNote='≈ ประมาณ (ไม่หักคนเลิกติดตาม)';
 
 /* เดือน YYYY-MM ที่ช่วงวันที่ด้านบนแตะถึง — ปุ่ม "7 วัน" ที่คร่อม 2 เดือนจะได้ 2 เดือน */
 function folMonths(a,b){
@@ -1727,22 +1759,28 @@ function folCard(p){
   const sums=mo.map(k=>({k,s:folSum(k,st.from,st.to)})).filter(x=>x.s);
   const add=sums.reduce((t,x)=>t+x.s.v,0);
   const ms=sums.length?sums[0].s.months:[];
-  /* ยอดปัจจุบัน = รวมทุกแพลตฟอร์มที่มีตัวเลข · "+เพิ่ม" = เฉพาะที่มีรายเดือน */
-  const cur=avail.filter(folCur).reduce((t,k)=>t+FL.cur[k],0);
-  const curTxt=avail.every(folCur)?int(cur):int(cur)+'+';
   const exact=folExact(st.from,st.to);
-  const noMo=avail.filter(k=>!folHas(k));
-  const sub=sums.length
+  /* ตัวเลขใหญ่ = ยอด ณ สิ้นเดือนของวันสุดท้ายในช่วงที่เลือก ไม่ใช่ยอดปัจจุบันเสมอไป
+     รวมเฉพาะแพลตฟอร์มที่มีตัวเลขของเดือนนั้น (Shopee/Lazada หลุดไปถ้าเลือกเดือนก่อน) */
+  const mk=folSelMo();
+  const at=avail.map(k=>({k,a:folAt(k,mk)})).filter(x=>x.a);
+  const noAt=avail.filter(k=>!at.some(y=>y.k===k));
+  const approx=at.some(x=>x.a.approx);
+  const tot=at.reduce((t,x)=>t+x.a.v,0);
+  const valTxt=at.length?(approx?'≈':'')+int(tot):muted('–');
+  const sub=p
+    ? (at.length?folAsOf(mk):'ยังไม่มีข้อมูลเดือนนี้')
+    : (at.length?folAsOf(mk)+' · รวม '+at.map(x=>FOL_NAME[x.k]).join(' / ')
+               :'ยังไม่มีข้อมูลเดือนนี้');
+  const addTxt=sums.length
     ? `+${int(add)} คน (${folMonthLabel(ms)}${exact?'':' · ยอดรายเดือน'})`
-      +(noMo.length?` · ไม่รวม ${noMo.map(k=>FOL_NAME[k]).join('/')}`:'')
     : (mo.length?'ไม่มีเดือนที่ตรงกับช่วงที่เลือก':folSinceTxt(avail[0]));
-  const det=p
-    ? (folHas(p)?FOL_META[p]:folSinceTxt(p))+(folCur(p)?'':' · ยังไม่มียอดปัจจุบัน')
-    : sums.map(x=>FOL_NAME[x.k]+' +'+int(x.s.v))
-        .concat(mo.filter(k=>!sums.some(y=>y.k===k)).map(k=>FOL_NAME[k]+' –'))
-        .concat(noMo.length?[noMo.map(k=>FOL_NAME[k]).join(' / ')+' ยังไม่มีรายเดือน']:[])
-        .join(' · ');
-  return kpi('ผู้ติดตาม'+(p?' '+FOL_NAME[p]:''),curTxt,sub,
+  const det=(p
+    ? [addTxt,folHas(p)?FOL_META[p]:folSinceTxt(p)]
+    : [addTxt].concat(at.map(x=>FOL_NAME[x.k]+' '+(x.a.approx?'≈':'')+int(x.a.v)))
+        .concat(noAt.length?[noAt.map(k=>FOL_NAME[k]).join(' / ')+' ยังไม่มีข้อมูลเดือนนี้']:[]))
+    .concat(approx?[folApproxNote]:[]).join(' · ');
+  return kpi('ผู้ติดตาม'+(p?' '+FOL_NAME[p]:''),valTxt,sub,
     `<span style="color:var(--muted)">${det}</span>`);
 }
 /* หมายเหตุใต้กราฟ/การ์ด — ข้อความเดียวใช้ทุกที่ ห้ามเขียนซ้ำคนละสำนวน */
@@ -1836,18 +1874,28 @@ function folV2card(ch){
     'ยังไม่ได้เก็บผู้ติดตาม '+ps.map(k=>FOL_NAME[k]).join(' / '),null);
   /* แพลตฟอร์มหลักของการ์ด = ตัวที่มีรายเดือนก่อน ถ้าไม่มีเลยก็ใช้ตัวที่มียอดปัจจุบัน */
   const mo=ps.filter(folHas), main=mo.length?mo[0]:have[0];
-  let d;
-  if(!folHas(main)) d=folSinceTxt(main);
+  const mk=folSelMo(), a=folAt(main,mk);
+  const bits=[];
+  if(!a) bits.push(muted('ยังไม่มีข้อมูลเดือนนี้')+
+    (folDateTH(FL.since[main])?' · เริ่มนับ '+folDateTH(FL.since[main]):''));
   else{
-    const sm=folSum(main,st.from,st.to), exact=folExact(st.from,st.to);
-    d=sm?`+${int(sm.v)} คน (${folMonthLabel(sm.months)}${exact?'':' · ยอดรายเดือน'})`
-        :muted('ไม่มีเดือนที่ตรงกับช่วงที่เลือก');
+    bits.push(folAsOf(mk));
+    if(!folHas(main)) bits.push(folSinceTxt(main));
+    else{
+      const sm=folSum(main,st.from,st.to), exact=folExact(st.from,st.to);
+      bits.push(sm?`+${int(sm.v)} คน (${folMonthLabel(sm.months)}${exact?'':' · ยอดรายเดือน'})`
+                  :muted('ไม่มีเดือนที่ตรงกับช่วงที่เลือก'));
+    }
   }
-  const extra=have.filter(k=>k!==main).map(k=>{const x=folSum(k,st.from,st.to);
-    return x?FOL_NAME[k]+' +'+int(x.v):null;}).filter(Boolean);
-  if(extra.length) d+=' · '+extra.join(' · ');
+  /* แพลตฟอร์มพ่วง (Instagram บนแท็บ Facebook) โชว์ยอด ณ เดือนนั้นพร้อม +เพิ่มในวงเล็บ */
+  have.filter(k=>k!==main).forEach(k=>{
+    const ax=folAt(k,mk), x=folSum(k,st.from,st.to);
+    if(!ax&&!x) return;
+    bits.push(FOL_NAME[k]+' '+(ax?(ax.approx?'≈':'')+int(ax.v):'–')+(x?' (+'+int(x.v)+')':''));
+  });
+  if(a&&a.approx) bits.push(folApproxNote);
   return v2card('fol','ผู้ติดตาม '+FOL_NAME[main],
-    folCur(main)?int(FL.cur[main]):muted('–'),d,null);
+    a?(a.approx?'≈':'')+int(a.v):muted('–'),bits.join(' · '),null);
 }
 /* หมายเหตุนิยามของแท็บช่องทาง — เดิมอยู่ในการ์ดใบใหญ่ ย้ายการ์ดขึ้นแถว KPI แล้ว
    ข้อความนี้ยังต้องอยู่ ไม่งั้นไม่มีอะไรบอกว่า FB/IG กับ TikTok คนละนิยาม */
