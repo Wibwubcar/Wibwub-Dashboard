@@ -1646,8 +1646,11 @@ function renderTabBody(ch){
    · TikTok ← followers_tiktok_monthly.json (สร้างจาก FOL_DATA โดย
      scripts/ads/followers_tk_monthly.py ที่ update_followers.py เรียกทุกรอบ)
      = "เพิ่มสุทธิ" (ปลายเดือน − ต้นเดือน) หักคนเลิกติดตามไปแล้วในตัว
-   · Shopee / Lazada ยังไม่มีข้อมูล — รองรับไว้แล้วโดยใส่ key "shopee"/"lazada"
-     ใน followers_meta_monthly.json รูปแบบเดียวกับ facebook/instagram
+   · Shopee / Lazada ← current_total_rounded + marketplace_snapshot ใน
+     followers_meta_monthly.json (เก็บมือจากหน้าร้าน) = "ยอดปัจจุบัน" อย่างเดียว
+     ยังไม่มีรายเดือน จึงไม่เข้ากราฟและไม่เข้าส่วน "+เพิ่มเดือนนี้" จนกว่าจะเก็บครบเดือน
+     ถ้าวันหนึ่งมีรายเดือนแล้ว แค่ใส่ key "shopee"/"lazada" ใน new_follows_by_month
+     รูปแบบเดียวกับ facebook/instagram — ไม่ต้องแก้โค้ดตรงนี้อีก
    ตัวเลขทั้งหมดเป็น "รายเดือน" ไม่มีรายวัน ช่วงวันที่ด้านบนจึงถูกปัดเป็นเดือนที่ครอบคลุม */
 const FOL_META={facebook:'ผู้ติดตามใหม่',instagram:'ผู้ติดตามใหม่',tiktok:'เพิ่มสุทธิ',
   shopee:'เพิ่มสุทธิ',lazada:'เพิ่มสุทธิ'};
@@ -1655,7 +1658,7 @@ const FOL_NAME={facebook:'Facebook',instagram:'Instagram',tiktok:'TikTok',shopee
 const FOL_COL={facebook:'fb',instagram:'fb',tiktok:'tk',shopee:'sh',lazada:'lz'};
 /* Instagram ไม่มีสีของตัวเองในโทเคน ใช้สีรองเพื่อไม่ให้ชนกับ Facebook */
 const folColor=p=>p==='instagram'?C.line:C[FOL_COL[p]];
-const FL={m:{},cur:{},src:{},through:{}};
+const FL={m:{},cur:{},src:{},through:{},since:{}};
 
 function folInit(meta,tk){
   if(meta){
@@ -1664,14 +1667,32 @@ function folInit(meta,tk){
       FL.m[k]=nb[k]; FL.src[k]='meta';
       if(ct[k]!=null) FL.cur[k]=ct[k];
       FL.through[k]=meta.data_through||''; }});
+    /* แพลตฟอร์มที่มีแต่ "ยอดปัจจุบัน" ยังไม่มีรายเดือน (ตอนนี้คือ Shopee / Lazada)
+       — ต้องโชว์ยอดในการ์ดได้ แต่ห้ามเข้ากราฟรายเดือน/ส่วน "+เพิ่มเดือนนี้"
+       วันที่ของตัวเลขอ่านจาก marketplace_snapshot ไม่พิมพ์ตายตัวในโค้ด */
+    const snap=meta.marketplace_snapshot||{};
+    Object.keys(ct).forEach(k=>{
+      if(typeof ct[k]!=='number'||FL.cur[k]!=null) return;
+      FL.cur[k]=ct[k]; FL.src[k]='snap';
+      FL.since[k]=(snap[k]&&snap[k].date)||snap.date||'';
+    });
   }
   if(tk&&tk.net_by_month&&Object.keys(tk.net_by_month).length){
     FL.m.tiktok=tk.net_by_month; FL.src.tiktok='fol';
     FL.cur.tiktok=tk.current_total; FL.through.tiktok=tk.data_through_month||'';
   }
 }
-const folHas=p=>!!(FL.m[p]&&Object.keys(FL.m[p]).length);
-const folPlats=()=>['facebook','instagram','tiktok','shopee','lazada'].filter(folHas);
+const FOL_ORDER=['facebook','instagram','tiktok','shopee','lazada'];
+const folHas=p=>!!(FL.m[p]&&Object.keys(FL.m[p]).length);   /* มีรายเดือน */
+const folCur=p=>FL.cur[p]!=null;                            /* มียอดปัจจุบัน */
+const folAny=p=>folHas(p)||folCur(p);
+/* folPlats = กราฟ + นิยามในหมายเหตุ → รายเดือนเท่านั้น
+   folAnyPlats = การ์ดยอดปัจจุบัน → รวมแพลตฟอร์มที่ยังไม่มีรายเดือนด้วย */
+const folPlats=()=>FOL_ORDER.filter(folHas);
+const folAnyPlats=()=>FOL_ORDER.filter(folAny);
+const folDateTH=iso=>/^\d{4}-\d{2}-\d{2}$/.test(iso||'')?(+iso.slice(8))+' '+TH[+iso.slice(5,7)-1]:'';
+function folSinceTxt(p){const d=folDateTH(FL.since[p]);
+  return 'ยังไม่มีข้อมูลรายเดือน'+(d?' · เริ่มนับ '+d:'');}
 
 /* เดือน YYYY-MM ที่ช่วงวันที่ด้านบนแตะถึง — ปุ่ม "7 วัน" ที่คร่อม 2 เดือนจะได้ 2 เดือน */
 function folMonths(a,b){
@@ -1698,22 +1719,29 @@ function folMonthLabel(ms){
 }
 /* การ์ด "ผู้ติดตาม" — p ว่าง = รวมทุกแพลตฟอร์ม (แท็บภาพรวม) */
 function folCard(p){
-  const ps=p?[p]:folPlats();
-  const avail=ps.filter(folHas);
+  const ps=p?[p]:FOL_ORDER;
+  const avail=ps.filter(folAny);
   if(!avail.length) return kpi('ผู้ติดตาม',muted('ยังไม่มีข้อมูล'),
     p?`ยังไม่ได้เก็บผู้ติดตาม${FOL_NAME[p]||''}`:'ยังไม่มีไฟล์ผู้ติดตาม','');
-  const sums=avail.map(k=>({k,s:folSum(k,st.from,st.to)})).filter(x=>x.s);
+  const mo=avail.filter(folHas);
+  const sums=mo.map(k=>({k,s:folSum(k,st.from,st.to)})).filter(x=>x.s);
   const add=sums.reduce((t,x)=>t+x.s.v,0);
   const ms=sums.length?sums[0].s.months:[];
-  const cur=avail.filter(k=>FL.cur[k]!=null).reduce((t,k)=>t+FL.cur[k],0);
-  const curTxt=avail.every(k=>FL.cur[k]!=null)?int(cur):int(cur)+'+';
+  /* ยอดปัจจุบัน = รวมทุกแพลตฟอร์มที่มีตัวเลข · "+เพิ่ม" = เฉพาะที่มีรายเดือน */
+  const cur=avail.filter(folCur).reduce((t,k)=>t+FL.cur[k],0);
+  const curTxt=avail.every(folCur)?int(cur):int(cur)+'+';
   const exact=folExact(st.from,st.to);
+  const noMo=avail.filter(k=>!folHas(k));
   const sub=sums.length
     ? `+${int(add)} คน (${folMonthLabel(ms)}${exact?'':' · ยอดรายเดือน'})`
-    : 'ไม่มีเดือนที่ตรงกับช่วงที่เลือก';
+      +(noMo.length?` · ไม่รวม ${noMo.map(k=>FOL_NAME[k]).join('/')}`:'')
+    : (mo.length?'ไม่มีเดือนที่ตรงกับช่วงที่เลือก':folSinceTxt(avail[0]));
   const det=p
-    ? FOL_META[p]+(FL.cur[p]==null?' · ยังไม่มียอดปัจจุบัน':'')
-    : avail.map(k=>{const x=sums.find(y=>y.k===k); return FOL_NAME[k]+' '+(x?'+'+int(x.s.v):'–');}).join(' · ');
+    ? (folHas(p)?FOL_META[p]:folSinceTxt(p))+(folCur(p)?'':' · ยังไม่มียอดปัจจุบัน')
+    : sums.map(x=>FOL_NAME[x.k]+' +'+int(x.s.v))
+        .concat(mo.filter(k=>!sums.some(y=>y.k===k)).map(k=>FOL_NAME[k]+' –'))
+        .concat(noMo.length?[noMo.map(k=>FOL_NAME[k]).join(' / ')+' ยังไม่มีรายเดือน']:[])
+        .join(' · ');
   return kpi('ผู้ติดตาม'+(p?' '+FOL_NAME[p]:''),curTxt,sub,
     `<span style="color:var(--muted)">${det}</span>`);
 }
@@ -1729,8 +1757,12 @@ function folNote(scope){
     parts.push('<b>TikTok</b> = <b>เพิ่มสุทธิ</b> (ยอดปลายเดือน − ยอดต้นเดือน) หักคนเลิกติดตามแล้ว'+
       (!scope?' — 2 ตัวนี้คนละนิยาม <b>ห้ามเอามาเทียบกันตรง ๆ</b>':''));
   if(!scope){
-    const miss=['shopee','lazada'].filter(k=>!folHas(k)).map(k=>FOL_NAME[k]);
-    if(miss.length) parts.push(`<b>${miss.join(' / ')}</b> ยังไม่มีข้อมูลผู้ติดตาม`);
+    const curOnly=['shopee','lazada'].filter(k=>!folHas(k)&&folCur(k));
+    const none=['shopee','lazada'].filter(k=>!folAny(k)).map(k=>FOL_NAME[k]);
+    if(curOnly.length){ const d=folDateTH(FL.since[curOnly[0]]);
+      parts.push('<b>'+curOnly.map(k=>FOL_NAME[k]).join(' / ')+'</b> มีแต่<b>ยอดปัจจุบัน</b> '+
+        'ยังไม่มีรายเดือน'+(d?' (เริ่มนับ '+d+')':'')+' จึงยังไม่อยู่ในกราฟนี้'); }
+    if(none.length) parts.push(`<b>${none.join(' / ')}</b> ยังไม่มีข้อมูลผู้ติดตาม`);
   }
   parts.push('ตัวเลขเป็น<b>รายเดือน</b> ไม่ขึ้นกับวันที่ในช่วงที่เลือก — '+
     'ถ้าเลือกเป็นช่วงวัน จะใช้ยอดรายเดือนของเดือนที่ช่วงนั้นครอบคลุม');
@@ -1799,18 +1831,23 @@ function folCostCard(){
    แท็บ Facebook พ่วงยอด Instagram ไว้ในบรรทัดรองด้วย (Meta asset เดียวกัน ไม่มีแท็บของตัวเอง) */
 const FOL_TAB={sh:['shopee'],tk:['tiktok'],lz:['lazada'],fb:['facebook','instagram']};
 function folV2card(ch){
-  const ps=FOL_TAB[ch]||[], have=ps.filter(folHas);
+  const ps=FOL_TAB[ch]||[], have=ps.filter(folAny);
   if(!have.length) return v2card('fol','ผู้ติดตาม',muted('ยังไม่มีข้อมูล'),
     'ยังไม่ได้เก็บผู้ติดตาม '+ps.map(k=>FOL_NAME[k]).join(' / '),null);
-  const main=have[0], sm=folSum(main,st.from,st.to);
-  const exact=folExact(st.from,st.to);
-  const extra=have.slice(1).map(k=>{const x=folSum(k,st.from,st.to);
+  /* แพลตฟอร์มหลักของการ์ด = ตัวที่มีรายเดือนก่อน ถ้าไม่มีเลยก็ใช้ตัวที่มียอดปัจจุบัน */
+  const mo=ps.filter(folHas), main=mo.length?mo[0]:have[0];
+  let d;
+  if(!folHas(main)) d=folSinceTxt(main);
+  else{
+    const sm=folSum(main,st.from,st.to), exact=folExact(st.from,st.to);
+    d=sm?`+${int(sm.v)} คน (${folMonthLabel(sm.months)}${exact?'':' · ยอดรายเดือน'})`
+        :muted('ไม่มีเดือนที่ตรงกับช่วงที่เลือก');
+  }
+  const extra=have.filter(k=>k!==main).map(k=>{const x=folSum(k,st.from,st.to);
     return x?FOL_NAME[k]+' +'+int(x.v):null;}).filter(Boolean);
-  const d=(sm?`+${int(sm.v)} คน (${folMonthLabel(sm.months)}${exact?'':' · ยอดรายเดือน'})`
-            :muted('ไม่มีเดือนที่ตรงกับช่วงที่เลือก'))
-    +(extra.length?' · '+extra.join(' · '):'');
+  if(extra.length) d+=' · '+extra.join(' · ');
   return v2card('fol','ผู้ติดตาม '+FOL_NAME[main],
-    FL.cur[main]!=null?int(FL.cur[main]):muted('–'),d,null);
+    folCur(main)?int(FL.cur[main]):muted('–'),d,null);
 }
 /* หมายเหตุนิยามของแท็บช่องทาง — เดิมอยู่ในการ์ดใบใหญ่ ย้ายการ์ดขึ้นแถว KPI แล้ว
    ข้อความนี้ยังต้องอยู่ ไม่งั้นไม่มีอะไรบอกว่า FB/IG กับ TikTok คนละนิยาม */
