@@ -554,7 +554,8 @@ function renderOv(){
     ${kpi('ยอดขายจริง',baht(R.real),'4 ช่องทาง · Facebook '+baht(R.fb.real),delta(R.real,PR&&PR.real))}
     ${kpi('ค่าโฆษณา',baht(R.spendAll),'รวม Facebook '+baht(R.fb.spend),delta(R.spendAll,PR&&PR.spendAll,1))}
     ${kpi('ค่าแอด ÷ ยอดขาย',pct(ratio),'รวมค่าแอด Facebook',deltaPt(ratio,pratio))}
-    ${kpi('ออเดอร์จริง',int(R.ord),'',delta(R.ord,PR&&PR.ord))}</div>`;
+    ${kpi('ออเดอร์จริง',int(R.ord),'',delta(R.ord,PR&&PR.ord))}
+    ${folCard('')}</div>`;
   /* Facebook ใช้ค่าแอดเฉพาะวันที่มียอดขายจริงคู่กัน (spendM) เพื่อให้ % และ ROAS ของแถวนี้เทียบกันได้ */
   const rows=[{k:'sh',v:'shopee',n:'Shopee',c:C.sh,o:R.sh},{k:'tk',v:'tiktok',n:'TikTok',c:C.tk,o:R.tk},{k:'lz',v:'lazada',n:'Lazada',c:C.lz,o:R.lz},
     {k:'fb',v:'facebook',n:'Facebook',c:C.fb,o:{real:R.fb.real,ord:R.fb.ord,spend:R.fb.spendM}}]
@@ -604,6 +605,7 @@ function renderOv(){
     <div class="note">ตัวเลขจากไฟล์รายงานรายเดือนของแต่ละแพลตฟอร์ม ไม่ขึ้นกับช่วงวันที่ด้านบน</div></div>`;
   document.getElementById('main').innerHTML=statusChips()+hero+kpis+`<div class="two">${table}${insHtml}</div>${chart}
      <div style="margin-top:14px">${fbCard}</div><div style="margin-top:14px">${mon}</div>
+     <div style="margin-top:14px">${folChartCard()}</div>
      <details><summary>ตัวเลขในหน้านี้มาจากไหน</summary><div class="body">
        <p><b>ยอดขายจริง</b> นับ Shopee + TikTok + Lazada + Facebook — 3 ช่องแรกเป็นยอดที่ขายบนแพลตฟอร์มโดยตรง ส่วน <b>Facebook</b> มาจากออเดอร์ใน Shipnity ที่ติดป้ายช่องทาง Facebook (<code>ช่องทางติดต่อ = facebook</code> นับยอดออเดอร์ครั้งเดียวต่อเลขที่ออเดอร์) <b>รวมออเดอร์จากเพจที่ไม่ได้มาจากแอดด้วย</b> จึงอ่านว่า “ยอดที่ช่องทาง Facebook ทำได้” ไม่ใช่ “ยอดที่แอดทำได้” · ยังไม่รวม LINE · Carcare · POS · เว็บไซต์ · เบิกของ จึงน้อยกว่าหน้า “การตลาด vs ยอดขาย” ที่นับครบ 11 ช่องทาง</p>
        <p><b>ค่าแอด ÷ ยอดขาย และ ROAS</b> คิดจากค่าแอด 4 ช่องทางรวม Facebook แล้ว (ตั้งแต่ 23 พ.ย. 69) · ค่าแอด Facebook ของวันที่ยังไม่มียอดขายจริงคู่กัน <b>ไม่ถูกนับ</b> เพื่อไม่ให้สัดส่วนเพี้ยน — เดือน มี.ค. 2569 ไม่มีไฟล์ออเดอร์ให้ย้อน จึงเป็นช่วงเดียวที่ยังไม่มียอด Facebook · AD3 เป็น CPAS ยอดไปลง Shopee ซึ่งนับอยู่ใน Shopee แล้ว ไม่ได้นับซ้ำในฝั่ง Facebook</p>
@@ -622,7 +624,7 @@ function renderOv(){
         return `<tr><td>${thD(d,1)}</td><td class="num">${baht(v.real)}</td><td class="num">${baht(v.ads)}</td><td class="num">${pct(div(v.ads,v.real))}</td></tr>`;}).join('')+'</tbody></table>';
     w.style.display=open?'block':'none'; document.getElementById('btnTbl').textContent=open?'ซ่อนตาราง':'ดูตาราง';};
   stackChart('day','cDay',R.days,R.days.map(d=>dayV(d).ads),R.days.map(d=>dayV(d).real),C.pri,'ยอดขายจริง','ค่าแอด');
-  drawMon();
+  drawMon(); drawFol();
 }
 function drawMon(){
   if(!P||!P.months) return;
@@ -710,7 +712,7 @@ function renderSh(){
     <p><b>ยอดจาก Ads สูงกว่ายอดขายจริงได้</b> เพราะ Shopee นับออเดอร์ให้โฆษณาถ้าลูกค้าเคยเห็นหรือคลิกภายในช่วงเวลาหนึ่ง (broad นับกว้างที่สุด · direct นับเฉพาะสินค้าที่คลิกโดยตรง) ออเดอร์เดียวอาจถูกนับให้หลายแคมเปญ และนับก่อนหักยกเลิก/คืนเงิน</p>
     <p><b>ตารางแคมเปญเป็นยอดรวมทั้งเดือน</b> จากไฟล์ export ไม่ได้ตัดตามช่วงวันที่ด้านบน จึงเทียบกับการ์ดด้านบนตรง ๆ ไม่ได้</p>
     </div></details>`;
-  document.getElementById('main').innerHTML=statusChips()+v2Tab('sh')+v2Legacy('Shopee',head+camp+'<div style="margin-top:14px">'+chart+'</div>'+det);
+  document.getElementById('main').innerHTML=statusChips()+v2Tab('sh')+`<div style="margin-top:14px">${folTabCard('sh')}</div>`+v2Legacy('Shopee',head+camp+'<div style="margin-top:14px">'+chart+'</div>'+det);
   const sel=document.getElementById('shMonthSel'); sel.onchange=()=>{st.shMonth=sel.value;st.shAll=false;render();};
   const mb=document.getElementById('shMore'); if(mb) mb.onclick=()=>{st.shAll=!st.shAll;render();};
   stackChart('shDay','cShDay',R.days,R.days.map(d=>dayV(d).shS),R.days.map(d=>dayV(d).shR),C.sh,'ยอดขายจริง','ค่าแอด');
@@ -809,7 +811,7 @@ function renderTk(){
     <p><b>รายแคมเปญ GMV Max / LIVE</b> ดึงจาก API (<code>ads_tk_campaigns.json</code>) ครบทุกแคมเปญรวมที่ถูกลบแล้ว · เดือนที่ยังไม่มีไฟล์ API จะถอยไปใช้ไฟล์ export รายเดือนซึ่งบางเดือนมีแต่ยอดรวม</p>
     <p><b>ยอดจาก GMV Max สูงกว่ายอดขายจริงได้</b> เพราะ TikTok นับ attribution เอง และนับก่อนหักยกเลิก/คืนเงิน จึงควรดู “ค่าแอด ÷ ยอดขายจริง” เป็นหลัก</p>
     </div></details>`;
-  document.getElementById('main').innerHTML=statusChips()+v2Tab('tk')+v2Legacy('TikTok',head+camp+'<div style="margin-top:14px">'+chart+'</div>'+det);
+  document.getElementById('main').innerHTML=statusChips()+v2Tab('tk')+`<div style="margin-top:14px">${folTabCard('tk')}</div>`+v2Legacy('TikTok',head+camp+'<div style="margin-top:14px">'+chart+'</div>'+det);
   document.querySelectorAll('#segTkCamp button').forEach(b=>{b.classList.toggle('on',b.dataset.t===tab);
     b.onclick=()=>{st.tkCamp=b.dataset.t;st.tkAll=false;render();};});
   const sel=document.getElementById('tkMonthSel'); sel.onchange=()=>{st.tkMonth=sel.value;st.tkAll=false;render();};
@@ -869,7 +871,7 @@ function renderLz(){
     <p><b>ข้อมูล Lazada เริ่มเก็บ 1 ก.ย. 2569</b> วันก่อนหน้านั้นไม่มีคีย์ในไฟล์และ<b>ไม่ถูกนับเป็น 0</b></p>
     <p><b>ค่าโฆษณาเป็น Sponsored Product/Affiliate รวมทุกแคมเปญ</b> ยังไม่มีรายละเอียดรายแคมเปญเหมือน Shopee/TikTok · ยอดจาก Ads นับแบบ attribution ของ Lazada จึงควรดู “ค่าแอด ÷ ยอดขายจริง” และ “ROAS จากยอดจริง” เป็นหลักเช่นเดียวกับแพลตฟอร์มอื่น</p>
     </div></details>`;
-  document.getElementById('main').innerHTML=statusChips()+v2Tab('lz')+v2Legacy('Lazada',head+camp+'<div style="margin-top:14px">'+chart+'</div>'+det);
+  document.getElementById('main').innerHTML=statusChips()+v2Tab('lz')+`<div style="margin-top:14px">${folTabCard('lz')}</div>`+v2Legacy('Lazada',head+camp+'<div style="margin-top:14px">'+chart+'</div>'+det);
   stackChart('lzDay','cLzDay',lzDays,lzDays.map(d=>dayV(d).lzS),lzDays.map(d=>dayV(d).lzR),C.lz,'ยอดขายจริง','ค่าแอด');
 }
 
@@ -988,7 +990,7 @@ function renderFb(){
     <p><b>ที่มาของตัวเลข:</b> ไฟล์ <code>data Ads/facebook/daily/FBD_*.csv</code> ${FB.accounts.length} บัญชี → <code>scripts/ads/fb_daily.py</code> → <code>facebook/fb_daily.json</code> (สร้างเมื่อ ${esc(String(FB.generated||'').slice(0,16).replace('T',' '))}) ชุดเดียวกับที่หน้า <b>“การตลาด vs ยอดขาย”</b> ใช้เป็นค่าโฆษณา Facebook รายวัน — ตัวเลข 2 หน้าจึงตรงกันโดยโครงสร้าง</p>
     <p><b>คลิก</b> ไม่มีคอลัมน์นับในรายงาน ถอดจาก CTR(ทั้งหมด) ÷ 100 × อิมเพรสชัน (ตรวจแล้วเป็นจำนวนเต็มพอดีทุกแถว)</p>
     </div></details>`;
-  main.innerHTML=statusChips()+v2Tab('fb')+v2Legacy('Facebook',head+accTable+'<div style="margin-top:14px">'+chart+'</div>'+det);
+  main.innerHTML=statusChips()+v2Tab('fb')+`<div style="margin-top:14px">${folTabCard('fb')}</div><div style="margin-top:14px">${folCostCard()}</div>`+v2Legacy('Facebook',head+accTable+'<div style="margin-top:14px">'+chart+'</div>'+det);
   if(rev) stackChart('fbDay','cFbDay',dates,dSpend,dRev,C.fb,'มูลค่าการซื้อ','ค่าแอด');
   else lineChart('fbDay','cFbDay',dates.map(d=>thD(d)),dSpend,C.fb,baht,'bar');
   /* กราฟรายสัปดาห์อยู่ใน <details> — วาดได้เลย Chart.js จัดการขนาดเมื่อเปิดพับ */
@@ -1634,6 +1636,178 @@ function renderTabBody(ch){
   v2Wire(ch);
 }
 
+/* ======================= ผู้ติดตาม =======================
+   2 แหล่ง คนละนิยาม ห้ามเอามาบวกแล้วเรียกว่า "ผู้ติดตามใหม่" เฉย ๆ
+   · Facebook / Instagram ← followers_meta_monthly.json (เก็บมือจาก Meta Business Suite)
+     = "ผู้ติดตามใหม่" รายเดือน ยังไม่หักคนเลิกติดตาม · ยอดปัจจุบันเป็นเลขปัดเศษ (8.8 หมื่น)
+   · TikTok ← followers_tiktok_monthly.json (สร้างจาก FOL_DATA โดย
+     scripts/ads/followers_tk_monthly.py ที่ update_followers.py เรียกทุกรอบ)
+     = "เพิ่มสุทธิ" (ปลายเดือน − ต้นเดือน) หักคนเลิกติดตามไปแล้วในตัว
+   · Shopee / Lazada ยังไม่มีข้อมูล — รองรับไว้แล้วโดยใส่ key "shopee"/"lazada"
+     ใน followers_meta_monthly.json รูปแบบเดียวกับ facebook/instagram
+   ตัวเลขทั้งหมดเป็น "รายเดือน" ไม่มีรายวัน ช่วงวันที่ด้านบนจึงถูกปัดเป็นเดือนที่ครอบคลุม */
+const FOL_META={facebook:'ผู้ติดตามใหม่',instagram:'ผู้ติดตามใหม่',tiktok:'เพิ่มสุทธิ',
+  shopee:'เพิ่มสุทธิ',lazada:'เพิ่มสุทธิ'};
+const FOL_NAME={facebook:'Facebook',instagram:'Instagram',tiktok:'TikTok',shopee:'Shopee',lazada:'Lazada'};
+const FOL_COL={facebook:'fb',instagram:'fb',tiktok:'tk',shopee:'sh',lazada:'lz'};
+/* Instagram ไม่มีสีของตัวเองในโทเคน ใช้สีรองเพื่อไม่ให้ชนกับ Facebook */
+const folColor=p=>p==='instagram'?C.line:C[FOL_COL[p]];
+const FL={m:{},cur:{},src:{},through:{}};
+
+function folInit(meta,tk){
+  if(meta){
+    const nb=meta.new_follows_by_month||{}, ct=meta.current_total_rounded||{};
+    Object.keys(nb).forEach(k=>{ if(nb[k]&&Object.keys(nb[k]).length){
+      FL.m[k]=nb[k]; FL.src[k]='meta';
+      if(ct[k]!=null) FL.cur[k]=ct[k];
+      FL.through[k]=meta.data_through||''; }});
+  }
+  if(tk&&tk.net_by_month&&Object.keys(tk.net_by_month).length){
+    FL.m.tiktok=tk.net_by_month; FL.src.tiktok='fol';
+    FL.cur.tiktok=tk.current_total; FL.through.tiktok=tk.data_through_month||'';
+  }
+}
+const folHas=p=>!!(FL.m[p]&&Object.keys(FL.m[p]).length);
+const folPlats=()=>['facebook','instagram','tiktok','shopee','lazada'].filter(folHas);
+
+/* เดือน YYYY-MM ที่ช่วงวันที่ด้านบนแตะถึง — ปุ่ม "7 วัน" ที่คร่อม 2 เดือนจะได้ 2 เดือน */
+function folMonths(a,b){
+  const out=[]; let y=+a.slice(0,4), m=+a.slice(5,7);
+  const ey=+b.slice(0,4), em=+b.slice(5,7);
+  while(y<ey||(y===ey&&m<=em)){ out.push(y+'-'+String(m).padStart(2,'0'));
+    if(++m>12){m=1;y++;} }
+  return out;
+}
+/* ช่วงที่เลือก "เต็มเดือนพอดี" ไหม — ถ้าไม่ ต้องกำกับว่าตัวเลขเป็นของทั้งเดือน */
+function folExact(a,b){
+  const last=new Date(Date.UTC(+b.slice(0,4),+b.slice(5,7),0)).getUTCDate();
+  return a.slice(8)==='01' && +b.slice(8)===last;
+}
+function folSum(p,a,b){
+  if(!folHas(p)) return null;
+  const ms=folMonths(a,b).filter(k=>FL.m[p][k]!=null);
+  if(!ms.length) return null;
+  return {v:ms.reduce((s,k)=>s+(FL.m[p][k]||0),0),months:ms};
+}
+function folMonthLabel(ms){
+  const f=k=>TH[+k.slice(5,7)-1];
+  return ms.length===1?f(ms[0]):f(ms[0])+'–'+f(ms[ms.length-1]);
+}
+/* การ์ด "ผู้ติดตาม" — p ว่าง = รวมทุกแพลตฟอร์ม (แท็บภาพรวม) */
+function folCard(p){
+  const ps=p?[p]:folPlats();
+  const avail=ps.filter(folHas);
+  if(!avail.length) return kpi('ผู้ติดตาม',muted('ยังไม่มีข้อมูล'),
+    p?`ยังไม่ได้เก็บผู้ติดตาม${FOL_NAME[p]||''}`:'ยังไม่มีไฟล์ผู้ติดตาม','');
+  const sums=avail.map(k=>({k,s:folSum(k,st.from,st.to)})).filter(x=>x.s);
+  const add=sums.reduce((t,x)=>t+x.s.v,0);
+  const ms=sums.length?sums[0].s.months:[];
+  const cur=avail.filter(k=>FL.cur[k]!=null).reduce((t,k)=>t+FL.cur[k],0);
+  const curTxt=avail.every(k=>FL.cur[k]!=null)?int(cur):int(cur)+'+';
+  const exact=folExact(st.from,st.to);
+  const sub=sums.length
+    ? `+${int(add)} คน (${folMonthLabel(ms)}${exact?'':' · ยอดรายเดือน'})`
+    : 'ไม่มีเดือนที่ตรงกับช่วงที่เลือก';
+  const det=p
+    ? FOL_META[p]+(FL.cur[p]==null?' · ยังไม่มียอดปัจจุบัน':'')
+    : avail.map(k=>{const x=sums.find(y=>y.k===k); return FOL_NAME[k]+' '+(x?'+'+int(x.s.v):'–');}).join(' · ');
+  return kpi('ผู้ติดตาม'+(p?' '+FOL_NAME[p]:''),curTxt,sub,
+    `<span style="color:var(--muted)">${det}</span>`);
+}
+/* หมายเหตุใต้กราฟ/การ์ด — ข้อความเดียวใช้ทุกที่ ห้ามเขียนซ้ำคนละสำนวน */
+function folNote(scope){
+  const inS=p=>!scope||scope.includes(p);
+  const parts=[];
+  if(inS('facebook')||inS('instagram'))
+    parts.push('<b>'+['facebook','instagram'].filter(inS).map(k=>FOL_NAME[k]).join(' / ')+
+      '</b> = ผู้ติดตามใหม่ <b>ยังไม่หักคนเลิกติดตาม</b> '+
+      '(Meta Business Suite ไม่ได้ให้ยอดสุทธิรายเดือน) จึงสูงกว่าการเติบโตจริง');
+  if(inS('tiktok'))
+    parts.push('<b>TikTok</b> = <b>เพิ่มสุทธิ</b> (ยอดปลายเดือน − ยอดต้นเดือน) หักคนเลิกติดตามแล้ว'+
+      (!scope?' — 2 ตัวนี้คนละนิยาม <b>ห้ามเอามาเทียบกันตรง ๆ</b>':''));
+  if(!scope){
+    const miss=['shopee','lazada'].filter(k=>!folHas(k)).map(k=>FOL_NAME[k]);
+    if(miss.length) parts.push(`<b>${miss.join(' / ')}</b> ยังไม่มีข้อมูลผู้ติดตาม`);
+  }
+  parts.push('ตัวเลขเป็น<b>รายเดือน</b> ไม่ขึ้นกับวันที่ในช่วงที่เลือก — '+
+    'ถ้าเลือกเป็นช่วงวัน จะใช้ยอดรายเดือนของเดือนที่ช่วงนั้นครอบคลุม');
+  return '<div class="note">'+parts.join(' · ')+'</div>';
+}
+function folChartCard(){
+  if(!folPlats().length) return '';
+  return `<div class="card"><h2>ผู้ติดตามใหม่รายเดือน</h2>
+    <div class="cw" style="height:220px"><canvas id="cFol"></canvas></div>
+    ${folNote()}</div>`;
+}
+function drawFol(){
+  const el=document.getElementById('cFol'); if(!el) return;
+  const ps=folPlats(); if(!ps.length) return;
+  const keys=[]; for(let i=1;i<=12;i++) keys.push('2026-'+String(i).padStart(2,'0'));
+  const ds=ps.map(p=>({label:FOL_NAME[p]+' ('+FOL_META[p]+')',
+    data:keys.map(k=>FL.m[p][k]==null?null:FL.m[p][k]),
+    backgroundColor:folColor(p),borderRadius:4}));
+  charts.fol=new Chart(el,{type:'bar',data:{labels:keys.map(k=>TH[+k.slice(5,7)-1]),datasets:ds},
+    options:{responsive:true,maintainAspectRatio:false,
+      plugins:{legend:{position:'bottom',labels:{color:C.ink2,boxWidth:10,font:{size:11},
+          usePointStyle:true,pointStyle:'rectRounded'}},
+        tooltip:{...TIP(),callbacks:{label:c=>' '+c.dataset.label+': '+
+          (c.parsed.y==null?'ไม่มีข้อมูล':int(c.parsed.y)+' คน')}}},
+      scales:{x:{grid:{display:false},ticks:{color:C.muted,font:{size:11}}},
+              y:{grid:{color:C.grid},border:{display:false},
+                 ticks:{color:C.muted,font:{size:11},callback:v=>int(v)}}}}});
+}
+/* แท็บ Facebook: ค่าแอด FB ÷ ผู้ติดตามใหม่ FB ของ "เดือนเดียวกัน"
+   ค่าแอดต้องคิดจากทั้งเดือนให้ตรงกับตัวหารเสมอ ไม่งั้นได้ค่าแอด 7 วันหารผู้ติดตามทั้งเดือน */
+function folCostCard(){
+  if(!folHas('facebook')||!fbOn()) return '';
+  const keys=Object.keys(FL.m.facebook).sort();
+  const rows=keys.map(k=>{
+    const y=+k.slice(0,4), m=+k.slice(5,7);
+    const a=k+'-01', b=k+'-'+String(new Date(Date.UTC(y,m,0)).getUTCDate()).padStart(2,'0');
+    const ds=fbDays(a<FB.from?FB.from:a,b>FB.to?FB.to:b);
+    const sp=ds.length?fbTot(a<FB.from?FB.from:a,b>FB.to?FB.to:b).spend:0;
+    const nf=FL.m.facebook[k]||0;
+    return {k,sp,nf,ds:ds.length,full:ds.length>=new Date(Date.UTC(y,m,0)).getUTCDate()};
+  }).filter(r=>r.sp||r.nf);
+  if(!rows.length) return '';
+  const inMo=folMonths(st.from,st.to);
+  const trs=rows.slice().reverse().map(r=>`<tr${inMo.includes(r.k)?' class="tot"':''}>
+    <td>${TH[+r.k.slice(5,7)-1]} 2569</td><td class="num">${r.sp?baht(r.sp):muted('–')}</td>
+    <td class="num">${int(r.nf)}</td>
+    <td class="num">${r.sp&&r.nf?baht2(r.sp/r.nf):muted('–')}</td>
+    <td style="color:var(--muted)">${r.nf?(r.full?'':'ค่าแอดมี '+int(r.ds)+' วัน'):'ไม่มีผู้ติดตามใหม่'}</td></tr>`).join('');
+  const tot=rows.reduce((t,r)=>({sp:t.sp+r.sp,nf:t.nf+r.nf}),{sp:0,nf:0});
+  return `<div class="card"><h2>ค่าแอดต่อผู้ติดตามใหม่ — Facebook</h2>
+    <div class="scroll"><table><thead><tr><th>เดือน</th><th>ค่าโฆษณา FB</th>
+      <th>ผู้ติดตามใหม่</th><th>ค่าแอด ÷ ผู้ติดตามใหม่</th><th>หมายเหตุ</th></tr></thead>
+      <tbody>${trs}<tr class="tot"><td>รวมทั้งปี</td><td class="num">${baht(tot.sp)}</td>
+      <td class="num">${int(tot.nf)}</td>
+      <td class="num">${tot.nf?baht2(tot.sp/tot.nf):muted('–')}</td><td></td></tr></tbody></table></div>
+    <div class="note">แถวที่เน้นคือเดือนที่ช่วงวันที่ด้านบนครอบคลุม · <b>ไม่ใช่ต้นทุนการได้ผู้ติดตาม</b>
+      — แอด Facebook ส่วนใหญ่ยิงเพื่อทักแชทและขายของ ไม่ได้ยิงเพื่อหาผู้ติดตาม
+      ผู้ติดตามใหม่จำนวนมากมาจากคอนเทนต์ปกติ ตัวเลขนี้จึงอ่านว่า
+      "เดือนนั้นลงค่าแอดไปเท่าไหร่ต่อผู้ติดตามใหม่ 1 คน" เท่านั้น ·
+      ผู้ติดตามใหม่ยังไม่หักคนเลิกติดตาม</div></div>`;
+}
+
+/* การ์ดผู้ติดตามของแท็บช่องทาง — Facebook โชว์ IG ด้วย (Meta asset เดียวกัน ไม่มีแท็บของตัวเอง) */
+function folTabCard(ch){
+  const ps={sh:['shopee'],tk:['tiktok'],lz:['lazada'],fb:['facebook','instagram']}[ch]||[];
+  const have=ps.filter(folHas);
+  if(!have.length) return `<div class="card"><h2>ผู้ติดตาม</h2>`+
+    `<div class="note">ยังไม่มีข้อมูลผู้ติดตาม${ps.map(k=>FOL_NAME[k]).join(' / ')} — `+
+    `เพิ่มได้โดยใส่ key <code>${ps[0]||''}</code> ใน <code>data Ads/followers_meta_monthly.json</code> `+
+    `รูปแบบเดียวกับ facebook/instagram</div></div>`;
+  const exact=folExact(st.from,st.to);
+  const cells=have.map(k=>{
+    const sm=folSum(k,st.from,st.to);
+    return `<div><div class="f-l">${FOL_NAME[k]} · ${FOL_META[k]}</div>`+
+      `<div class="f-v num">${FL.cur[k]!=null?int(FL.cur[k]):muted('–')}</div>`+
+      `<div class="f-s num">${sm?'+'+int(sm.v)+' คน ('+folMonthLabel(sm.months)+(exact?'':' · ยอดรายเดือน')+')'
+        :muted('ไม่มีเดือนที่ตรงกับช่วงที่เลือก')}</div></div>`;}).join('');
+  return `<div class="card"><h2>ผู้ติดตาม</h2><div class="fbgrid">${cells}</div>${folNote(have)}</div>`;
+}
+
 /* ---------- boot ---------- */
 const load=f=>fetch(f+'?t='+Date.now(),{cache:'no-store'}).then(r=>{if(!r.ok)throw new Error(f+' '+r.status);return r.json();});
 Promise.all([load('ads_daily.json'),load('ads_periods.json'),
@@ -1642,9 +1816,11 @@ Promise.all([load('ads_daily.json'),load('ads_periods.json'),
              load('ads_detail_fb.json').catch(()=>null),
              load('ads_detail_tk.json').catch(()=>null),
              load('ads_detail_sh.json').catch(()=>null),
-             load('ads_detail_lz.json').catch(()=>null)])
-.then(([d,p,tc,fb,xfb,xtk,xsh,xlz])=>{
-  D=d;P=p;TKC=tc;FB=fb;
+             load('ads_detail_lz.json').catch(()=>null),
+             load('followers_meta_monthly.json').catch(()=>null),
+             load('followers_tiktok_monthly.json').catch(()=>null)])
+.then(([d,p,tc,fb,xfb,xtk,xsh,xlz,fmeta,ftk])=>{
+  D=d;P=p;TKC=tc;FB=fb; folInit(fmeta,ftk);
   DET.fb=xfb;DET.tk=xtk;DET.sh=xsh;DET.lz=xlz;DAYS=Object.keys(d.days).sort();MIN=DAYS[0];MAX=DAYS[DAYS.length-1];
   ['dFrom','dTo'].forEach(id=>{const e=document.getElementById(id);e.min=MIN;e.max=MAX;});
   document.querySelectorAll('#seg button').forEach(b=>b.onclick=()=>setPreset(b.dataset.p));
