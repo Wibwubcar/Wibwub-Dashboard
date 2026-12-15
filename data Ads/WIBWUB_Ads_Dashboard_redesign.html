@@ -221,6 +221,15 @@ tr.fnr td{padding-top:0;border-top:none}
   text-align:left;color:var(--ink);cursor:pointer;width:100%}
 .bitem b{display:block;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .bitem span{color:var(--muted);display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+/* กราฟเส้นผู้ติดตามรายแพลตฟอร์ม — การ์ดเล็กในกริดยืดหด ไม่ใช้ .card ซ้อน .card
+   (.card+.card{margin-top} จะไปบวกกับ gap ของกริด) */
+.folgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px}
+.folm{background:var(--panel2);border:1px solid var(--bd);border-radius:12px;padding:12px;min-width:0}
+.folm .fh{display:flex;align-items:center;gap:8px;font-size:13.5px;margin-bottom:6px}
+.folm .fh b{margin-left:auto;font-size:16px}
+.folm .fd{width:10px;height:10px;border-radius:50%;flex:none}
+.folm .cw{height:150px}
+.folm .fn{font-size:11px;color:var(--muted);margin-top:5px}
 .grid2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px}
 .grid2 .card{margin:0}
 .heat{display:grid;grid-template-columns:72px repeat(3,minmax(0,1fr));gap:4px;font-size:12.5px}
@@ -606,6 +615,7 @@ function renderOv(){
   document.getElementById('main').innerHTML=statusChips()+hero+kpis+`<div class="two">${table}${insHtml}</div>${chart}
      <div style="margin-top:14px">${fbCard}</div><div style="margin-top:14px">${mon}</div>
      <div style="margin-top:14px">${folChartCard()}</div>
+     <div style="margin-top:14px">${folLineCard()}</div>
      <details><summary>ตัวเลขในหน้านี้มาจากไหน</summary><div class="body">
        <p><b>ยอดขายจริง</b> นับ Shopee + TikTok + Lazada + Facebook — 3 ช่องแรกเป็นยอดที่ขายบนแพลตฟอร์มโดยตรง ส่วน <b>Facebook</b> มาจากออเดอร์ใน Shipnity ที่ติดป้ายช่องทาง Facebook (<code>ช่องทางติดต่อ = facebook</code> นับยอดออเดอร์ครั้งเดียวต่อเลขที่ออเดอร์) <b>รวมออเดอร์จากเพจที่ไม่ได้มาจากแอดด้วย</b> จึงอ่านว่า “ยอดที่ช่องทาง Facebook ทำได้” ไม่ใช่ “ยอดที่แอดทำได้” · ยังไม่รวม LINE · Carcare · POS · เว็บไซต์ · เบิกของ จึงน้อยกว่าหน้า “การตลาด vs ยอดขาย” ที่นับครบ 11 ช่องทาง</p>
        <p><b>ค่าแอด ÷ ยอดขาย และ ROAS</b> คิดจากค่าแอด 4 ช่องทางรวม Facebook แล้ว (ตั้งแต่ 23 พ.ย. 69) · ค่าแอด Facebook ของวันที่ยังไม่มียอดขายจริงคู่กัน <b>ไม่ถูกนับ</b> เพื่อไม่ให้สัดส่วนเพี้ยน — เดือน มี.ค. 2569 ไม่มีไฟล์ออเดอร์ให้ย้อน จึงเป็นช่วงเดียวที่ยังไม่มียอด Facebook · AD3 เป็น CPAS ยอดไปลง Shopee ซึ่งนับอยู่ใน Shopee แล้ว ไม่ได้นับซ้ำในฝั่ง Facebook</p>
@@ -624,7 +634,7 @@ function renderOv(){
         return `<tr><td>${thD(d,1)}</td><td class="num">${baht(v.real)}</td><td class="num">${baht(v.ads)}</td><td class="num">${pct(div(v.ads,v.real))}</td></tr>`;}).join('')+'</tbody></table>';
     w.style.display=open?'block':'none'; document.getElementById('btnTbl').textContent=open?'ซ่อนตาราง':'ดูตาราง';};
   stackChart('day','cDay',R.days,R.days.map(d=>dayV(d).ads),R.days.map(d=>dayV(d).real),C.pri,'ยอดขายจริง','ค่าแอด');
-  drawMon(); drawFol();
+  drawMon(); drawFol(); drawFolLine();
 }
 function drawMon(){
   if(!P||!P.months) return;
@@ -1557,7 +1567,8 @@ function v2Tab(ch){
     `<div class="note">ยังไม่มีไฟล์ <code>data Ads/ads_detail_${ch}.json</code> — สร้างด้วย <code>python3 scripts/ads/detail_build.py</code></div></div></div>`;
   if(M.empty) return `<div class="v2" style="${sty}">${v2Kpis(ch)}${folTabNote(ch)}`+
     `<div class="card"><h2>แอดละเอียด</h2><div class="note">ไม่มีข้อมูลแอดละเอียดในช่วงที่เลือก `+
-    `(ไฟล์ครอบคลุม ${thD(M.D2.range.from,1)} – ${thD(M.D2.range.to,1)})</div></div></div>`;
+    `(ไฟล์ครอบคลุม ${thD(M.D2.range.from,1)} – ${thD(M.D2.range.to,1)})</div></div>`+
+    folLineCard(FOL_TAB[ch])+`</div>`;
   if(V2.selCh!==ch){V2.selCh=ch;V2.sel=null;V2.open.clear();V2.more.clear();}
   if(V2.sel==null){
     const first=M.leaves.filter(a=>a.b.t==='stop').sort((x,y)=>(y.t.spend||0)-(x.t.spend||0))[0]||M.leaves[0];
@@ -1570,6 +1581,7 @@ function v2Tab(ch){
     `<section class="grid2">${v2Aud(M)}${v2Place(M)}</section>`+
     v2Top5(M)+
     v2Drill(M)+
+    folLineCard(FOL_TAB[ch])+
     `<details class="dtl"><summary>ข้อจำกัดของข้อมูลช่องทางนี้</summary><div class="pad">`+
     (M.D2.notes||[]).map(n=>'<p>'+esc(n)+'</p>').join('')+'</div></details></div>';
 }
@@ -1637,6 +1649,7 @@ function renderTabBody(ch){
   destroyCharts();
   ({sh:renderSh,tk:renderTk,lz:renderLz,fb:renderFb}[ch])();
   v2Wire(ch);
+  drawFolLine(FOL_TAB[ch]);
 }
 
 /* ======================= ผู้ติดตาม =======================
@@ -1811,6 +1824,78 @@ function folChartCard(){
   return `<div class="card"><h2>ผู้ติดตามใหม่รายเดือน</h2>
     <div class="cw" style="height:220px"><canvas id="cFol"></canvas></div>
     ${folNote()}</div>`;
+}
+/* ---- กราฟเส้น "ยอด ณ สิ้นเดือน" — เล็ก 1 อันต่อแพลตฟอร์ม แกน Y ของใครของมัน ----
+   ตัวเลขทุกจุดมาจาก folAt() ตัวเดียวกับการ์ด KPI จึงไม่มีทางหลุดกัน
+   ps = รายชื่อแพลตฟอร์ม (ไม่ส่ง = ทุกตัว สำหรับแท็บภาพรวม)
+   ปีอ่านจากข้อมูล ไม่พิมพ์ตายตัว ปีหน้าจะได้ไม่ค้างที่ 2569 */
+const folY=v=>v>=1000?(v/1000).toFixed(1)+'K':int(v);
+function folLineCard(ps){
+  const have=(ps||FOL_ORDER).filter(folAny);
+  const yr=(folCurMo()||'').slice(0,4);
+  if(!have.length||!yr) return '';
+  const mk=folSelMo(), mTxt=/^\d{4}-\d{2}$/.test(mk||'')?TH[+mk.slice(5,7)-1]:'—';
+  const cells=have.map(p=>{
+    const note=FL.src[p]==='snap'
+      ? 'มีแค่ยอด ณ วันที่เก็บ'+(folDateTH(FL.since[p])?' · เริ่มนับ '+folDateTH(FL.since[p]):'')
+      : (FL.end[p] ? 'ยอดจริงรายเดือน'
+                   : '≈ ย้อนหลังเป็นค่าประมาณ (เส้นประ) ยังไม่หักคนเลิกติดตาม');
+    return `<div class="folm"><div class="fh"><span class="fd" style="background:${folColor(p)}"></span>`+
+      `${FOL_NAME[p]}<b class="num">${folCur(p)?int(FL.cur[p]):muted('–')}</b></div>`+
+      `<div class="cw"><canvas id="cFolL-${p}"></canvas></div>`+
+      `<div class="fn">${note}</div></div>`;
+  }).join('');
+  return `<div class="card"><h2>ยอดผู้ติดตาม ณ สิ้นเดือน · ม.ค.–ธ.ค. ${+yr+543}</h2>
+    <div class="note" style="margin:2px 0 12px">จุดใหญ่ + ป้ายตัวเลข = เดือนที่เลือกจากปุ่มช่วงวันที่ด้านบน (${mTxt}) ·
+      ตัวเลขหัวกราฟ = ยอดล่าสุด · ชี้ที่จุดเพื่อดูยอดสิ้นเดือนกับผู้ติดตามใหม่ของเดือนนั้น ·
+      <b>แกนแนวตั้งของแต่ละกราฟไม่เท่ากัน</b> ห้ามเทียบความชันข้ามกราฟ</div>
+    <div class="folgrid">${cells}</div></div>`;
+}
+function drawFolLine(ps){
+  const yr=(folCurMo()||'').slice(0,4); if(!yr) return;
+  const keys=[]; for(let i=1;i<=12;i++) keys.push(yr+'-'+String(i).padStart(2,'0'));
+  const si=keys.indexOf(folSelMo());
+  (ps||FOL_ORDER).filter(folAny).forEach(p=>{
+    const el=document.getElementById('cFolL-'+p); if(!el) return;
+    const at=keys.map(k=>folAt(p,k)), data=at.map(a=>a?a.v:null);
+    if(!data.some(v=>v!=null)) return;
+    const col=folColor(p);
+    charts['folL-'+p]=new Chart(el,{type:'line',
+      data:{labels:keys.map(k=>TH[+k.slice(5,7)-1]),datasets:[{
+        data,borderColor:col,backgroundColor:col,borderWidth:2,tension:.25,spanGaps:false,
+        pointRadius:data.map((v,i)=>v==null?0:(i===si?5:2.5)),
+        pointHoverRadius:data.map((v,i)=>v==null?0:(i===si?6:4)),
+        pointBorderWidth:data.map((v,i)=>i===si?2:0),pointBorderColor:C.card,
+        /* เส้นประ = ช่วงที่ปลายทางเป็นค่าประมาณ · ท่อนสุดท้ายที่จบด้วยยอดจริงจึงเป็นเส้นทึบ */
+        segment:{borderDash:cx=>{const b=at[cx.p1DataIndex];
+          return b&&b.approx?[4,3]:undefined;}}}]},
+      options:{responsive:true,maintainAspectRatio:false,
+        plugins:{legend:{display:false},
+          tooltip:{...TIP(),displayColors:false,callbacks:{
+            title:c=>TH[+keys[c[0].dataIndex].slice(5,7)-1]+' '+(+yr+543),
+            label:c=>{const a=at[c.dataIndex], nf=(FL.m[p]||{})[keys[c.dataIndex]];
+              return [(a&&a.approx?'≈':'')+int(c.parsed.y)+' คน',
+                nf==null?'ไม่มีตัวเลขผู้ติดตามใหม่ของเดือนนี้'
+                        :(FOL_META[p]||'เพิ่ม')+' +'+int(nf)+' คน'];}}}},
+        scales:{x:{grid:{display:false},ticks:{color:C.muted,font:{size:10},
+                   autoSkip:false,maxRotation:0,callback:(v,i)=>i%2?'':TH[i]}},
+                y:{grid:{color:C.grid},border:{display:false},
+                   ticks:{color:C.muted,font:{size:10},maxTicksLimit:4,callback:v=>folY(v)}}}},
+      /* ป้ายตัวเลขของเดือนที่เลือก — ไม่มี datalabels plugin ในหน้านี้ วาดเองสั้น ๆ */
+      plugins:[{id:'folSelLabel',afterDatasetsDraw(ch){
+        if(si<0||data[si]==null) return;
+        const m=ch.getDatasetMeta(0).data[si]; if(!m) return;
+        const g=ch.ctx, t=(at[si].approx?'≈':'')+int(data[si]);
+        g.save(); g.font='600 11px '+getComputedStyle(ch.canvas).fontFamily;
+        const w=g.measureText(t).width+12, h=18;
+        const x=Math.min(Math.max(m.x-w/2,ch.chartArea.left),ch.chartArea.right-w);
+        const y=Math.max(m.y-h-7,ch.chartArea.top);
+        g.fillStyle=C.card; g.strokeStyle=col; g.lineWidth=1;
+        if(g.roundRect){g.beginPath(); g.roundRect(x,y,w,h,5); g.fill(); g.stroke();}
+        else{g.fillRect(x,y,w,h); g.strokeRect(x,y,w,h);}
+        g.fillStyle=C.ink; g.textAlign='center'; g.textBaseline='middle';
+        g.fillText(t,x+w/2,y+h/2); g.restore();}}]});
+  });
 }
 function drawFol(){
   const el=document.getElementById('cFol'); if(!el) return;
