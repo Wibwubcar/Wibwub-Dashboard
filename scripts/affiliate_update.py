@@ -187,6 +187,7 @@ def write_vid(dry):
 #        ดัชนี 8 = affiliate_live · ห้ามใช้ 7 (affiliate รวม) · 5 = ไลฟ์ของร้านเอง
 # sessions: นับ "ID ของ LIVE" ไม่ซ้ำ จากไฟล์ Transaction_Analysis_Live_List_<ช่วง>.xlsx
 # ด่าน: GMV ในไฟล์ไลฟ์สตรีม ต้องตรงกับผลรวมดัชนี 8 ช่วงวันเดียวกัน ต่างไม่เกิน 1 บาท
+#       ไฟล์จบก่อน d1 ของ TK ได้ (TikTok ปล่อยช้ากว่า) — เทียบเฉพาะวันที่ไฟล์ครอบคลุม
 DASH = BASE / 'WIBWUB_Dashboard.html'
 LIVE_DIR = BASE / 'Data Affiliate' / 'ไลฟ์สตรีม'
 LL_RE = re.compile(r'^Transaction_Analysis_Live_List_(\d{8})-(\d{8})')
@@ -221,7 +222,10 @@ def read_const_obj(path, name):
 
 
 def tk_live_by_month():
-    """{'2026-11': {'gmv': float, 'd0': 'YYYY-MM-DD', 'd1': ...}} จาก TK_PROD_DATA ดัชนี 8"""
+    """{'2026-11': {'gmv': float, 'd0': 'YYYY-MM-DD', 'd1': ..., 'days': {d: gmv}}}
+
+    จาก TK_PROD_DATA ดัชนี 8 · `days` มีไว้ให้ด่าน AF_LIVE รวมเฉพาะช่วงที่ไฟล์ครอบคลุม
+    """
     tk = read_const_obj(DASH, 'TK_PROD_DATA')
     if not tk or not tk.get('daily'):
         die('อ่าน TK_PROD_DATA ใน WIBWUB_Dashboard.html ไม่ได้')
@@ -236,8 +240,9 @@ def tk_live_by_month():
                     g += float(r[AFF_LIVE_IDX] or 0)
                 except (TypeError, ValueError):
                     pass
-        e = out.setdefault(d[:7], {'gmv': 0.0, 'd0': d, 'd1': d})
+        e = out.setdefault(d[:7], {'gmv': 0.0, 'd0': d, 'd1': d, 'days': {}})
         e['gmv'] += g
+        e['days'][d] = e['days'].get(d, 0.0) + g
         e['d0'] = min(e['d0'], d)
         e['d1'] = max(e['d1'], d)
     return out
@@ -288,25 +293,50 @@ def write_af_live(dry):
         return '%s %d-%d' % (TH_MO[int(k[5:7]) - 1], int(e['d0'][8:]), int(e['d1'][8:]))
 
     # ── ด่าน: เทียบกับไฟล์ไลฟ์สตรีมของช่วงเดียวกัน (ต่างไม่เกิน 1 บาท) ──────
-    want = cur['d0'].replace('-', '') + '-' + cur['d1'].replace('-', '')
-    fp = None
+    # 15 ธ.ค. 69: เดิมบังคับชื่อช่วงไฟล์ "ตรงเป๊ะ" กับ d0-d1 ของ TK_PROD_DATA
+    # แต่สองแหล่งเดินคนละจังหวะ — TK (จาก wibwub-tiktok-product-daily) ถึงเมื่อวาน
+    # ส่วนหน้า Affiliate บางวันให้ export ได้แค่ถึงเมื่อวานซืน พอ TK แซงไป 1 วัน
+    # ก็ตายทุกรอบจนกว่า TikTok จะตามทัน และ TK มีแต่เดินหน้า → ทางตัน
+    # (14 ธ.ค. 69 ล้ม 3 รอบรวด + 15 ธ.ค. รอบ 10:27 อีก 1: ต้องการ 1-13 มีแค่ 1-12)
+    # ตอนนี้รับไฟล์ที่ขึ้นต้นวันเดียวกันและจบ "ไม่เกิน" d1 ของ TK แล้วเทียบ GMV
+    # เฉพาะวันที่ไฟล์ครอบคลุม · asof/gmv ยึดตามช่วงของไฟล์ เพื่อให้ gmv กับ sessions
+    # เป็นช่วงเดียวกันเสมอ (ไม่งั้น gmv 13 วัน แต่ sessions 12 วัน)
+    tk_d1 = cur['d1']
+    d0 = cur['d0'].replace('-', '')
+    d1_max = tk_d1.replace('-', '')
+    cand = {}
     for f in LIVE_DIR.glob('Transaction_Analysis_Live_List_*.xlsx'):
         if f.name.startswith(('~', '.')):
             continue
         m = LL_RE.match(f.name)
-        if m and '%s-%s' % (m.group(1), m.group(2)) == want:
-            if fp is None or f.stat().st_mtime > fp.stat().st_mtime:
-                fp = f
-    if fp is None:
-        die('ไม่พบไฟล์ไลฟ์สตรีมของช่วงเดียวกับ TK_PROD_DATA — ยังไม่เขียน AF_LIVE '
+        if not m or m.group(1) != d0 or not d0 <= m.group(2) <= d1_max:
+            continue
+        o = cand.get(m.group(2))
+        if o is None or f.stat().st_mtime > o.stat().st_mtime:
+            cand[m.group(2)] = f
+    if not cand:
+        die('ไม่พบไฟล์ไลฟ์สตรีมที่ขึ้นต้นช่วงเดียวกับ TK_PROD_DATA — ยังไม่เขียน AF_LIVE '
             '(ต้องโหลดไฟล์ช่วงนี้ก่อน หรือรอ TK_PROD_DATA ตามให้ทัน)',
-            {'ต้องการช่วง': want, 'โฟลเดอร์': str(LIVE_DIR)})
-    sessions, file_gmv = read_live_file(fp)
-    if abs(file_gmv - cur['gmv']) > 1:
-        die('GMV ไลฟ์จากไฟล์ไม่ตรงกับ TK_PROD_DATA ดัชนี 8 — ไม่เขียน AF_LIVE',
-            {'ไฟล์': fp.name, 'จากไฟล์': round(file_gmv, 2),
-             'จาก TK_PROD_DATA': round(cur['gmv'], 2),
-             'ต่าง': round(file_gmv - cur['gmv'], 2)})
+            {'ต้องการ': '%s ถึงไม่เกิน %s' % (d0, d1_max), 'โฟลเดอร์': str(LIVE_DIR)})
+    # ไล่จากไฟล์ที่ครอบคลุมยาวสุดลงมา · ไฟล์ที่ GMV ไม่ตรง (เช่น export ขาดกลางคัน)
+    # ถูกข้ามแล้วรายงานไว้ใน skipped — ไม่เงียบ แต่ก็ไม่ทำให้ทั้งรอบตาย
+    fp = sessions = file_gmv = None
+    cur_d1 = cur_gmv = None
+    skipped = []
+    for k in sorted(cand, reverse=True):
+        f = cand[k]
+        iso = '%s-%s-%s' % (k[:4], k[4:6], k[6:])
+        want_gmv = sum(g for d, g in cur['days'].items() if d <= iso)
+        s, fg = read_live_file(f)
+        if abs(fg - want_gmv) <= 1:
+            fp, sessions, file_gmv, cur_d1, cur_gmv = f, s, fg, iso, want_gmv
+            break
+        skipped.append({'ไฟล์': f.name, 'จากไฟล์': round(fg, 2),
+                        'จาก TK_PROD_DATA': round(want_gmv, 2),
+                        'ต่าง': round(fg - want_gmv, 2)})
+    if fp is None:
+        die('GMV ไลฟ์จากไฟล์ไม่ตรงกับ TK_PROD_DATA ดัชนี 8 — ไม่เขียน AF_LIVE', skipped)
+    cur = dict(cur, d1=cur_d1, gmv=cur_gmv)
 
     blk = ("const AF_LIVE = {asof:'%s', gmv:%d, sessions:%d,\n"
            "                 prev_asof:'%s', prev_gmv:%d};"
@@ -319,10 +349,16 @@ def write_af_live(dry):
     changed = m.group(0) != blk
     if changed and not dry:
         AFF.write_text(t[:m.start()] + blk + t[m.end():], encoding='utf-8')
-    return {'asof': lbl(keys[-1], cur), 'gmv': round(cur['gmv']), 'sessions': sessions,
+    info = {'asof': lbl(keys[-1], cur), 'gmv': round(cur['gmv']), 'sessions': sessions,
             'prev_asof': lbl(keys[-2], prev), 'prev_gmv': round(prev['gmv']),
             'live_file': fp.name, 'gate_diff': round(file_gmv - cur['gmv'], 2),
             'changed': changed}
+    if cur_d1 < tk_d1:
+        # ไฟล์สั้นกว่า TK_PROD_DATA — ปกติ รอ TikTok ปล่อยวันล่าสุดให้ export
+        info['tk_ahead_until'] = tk_d1
+    if skipped:
+        info['skipped'] = skipped
+    return info
 
 
 # ── PRODUCTS[].monthly / .ret — เขียนใหม่จากไฟล์ Product_List เต็มเดือน ──────
