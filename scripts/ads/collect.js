@@ -11,6 +11,13 @@ const ts=d=>Math.floor(new Date(d+'T00:00:00+07:00')/1000);
 const days=[]; for(let d=P.from; d<=P.to; d=nextDay(d)) days.push(d);
 const cap=re=>{ const c=(window.__cap||[]).filter(c=>re.test(c.u)).pop(); if(!c) throw new Error('ยังไม่ได้จับ request '+re+' — ให้หน้าเว็บโหลดข้อมูลก่อน'); return c; };
 async function postJSON(c, body){ const r=await fetch(c.u,{method:'POST',credentials:'include',headers:c.h,body:JSON.stringify(body)}); return r.json(); }
+// ชื่อฟิลด์สถานะที่ post_campaign_list_v2 อาจใช้ (ขอมาทั้งหมด ใช้ตัวแรกที่มีค่า)
+const ST_Q=['secondary_status','opt_status','status','campaign_status'];
+// แปลงค่าดิบเป็น on/off · ค่าที่แปลไม่ออกคืน null = "ไม่ทราบ" ห้ามเดาเป็น off
+const stNorm=v=>{ if(v==null||v==='') return null; const t=String(v).toUpperCase();
+  if(/DELETE|DISABLE|SUSPEND|NOT_DELIVER|CLOSED|FINISH|TIME_DONE|BUDGET_EXCEED|OUT_OF_BUDGET|INACTIVE|PAUSE|OFF$/.test(t)) return 'off';
+  if(/ENABLE|ACTIVE|DELIVER|RUNNING|^ON$/.test(t)) return 'on';
+  return null; };
 const run={
   async sh_real(){ const c=cap(/key-metrics/); const out={};
     for(const d of days){ const u=new URL(c.u,location.origin); u.searchParams.set('start_time',ts(d)); u.searchParams.set('end_time',ts(d)+86400); u.searchParams.set('period','day');
@@ -55,11 +62,20 @@ const run={
         const o=JSON.parse(c.b); o.start_time=a; o.end_time=b; o.page=1; o.page_size=100;
         // ตั้ง filter เองให้เหมือนกันทุกครั้ง (ไม่ขึ้นกับว่าจับ request มาจากแท็บ Product หรือ LIVE) และไม่กรองแคมเปญที่ลบแล้ว
         o.filters=[{field:'external_type',filter_type:0,in_field_values:types},{field:'gmv_roi_mode',in_field_values:['2'],filter_type:10}];
-        o.query_list=Array.from(new Set([...(o.query_list||[]),'campaign_name','cost','onsite_roi2_shopping_sku','onsite_roi2_shopping_value']));
-        const j=await postJSON(c,o); if(j.code!==0) throw new Error(m+' '+k+' code '+j.code+' '+j.msg);
+        const base=Array.from(new Set([...(o.query_list||[]),'campaign_name','cost','onsite_roi2_shopping_sku','onsite_roi2_shopping_value']));
+        o.query_list=base;
+        // สถานะเปิด/ปิดของแคมเปญ: ไม่รู้แน่ว่า API ตัวนี้เรียกฟิลด์ว่าอะไร จึงขอมาหลายชื่อ
+        // แล้วใช้ตัวที่ตอบกลับมา · ถ้าขอแล้ว API ปฏิเสธ ให้ถอยไปใช้ query_list เดิม
+        // ห้ามให้รอบเก็บข้อมูลรายวันล้มเพราะฟิลด์เสริมตัวนี้เด็ดขาด
+        let j=await postJSON(c,{...o,query_list:Array.from(new Set([...base,...ST_Q]))});
+        if(j.code!==0) j=await postJSON(c,o);
+        if(j.code!==0) throw new Error(m+' '+k+' code '+j.code+' '+j.msg);
         if((j.data.pagination||{}).page_count>1) throw new Error(m+' '+k+' มีมากกว่า 100 แคมเปญ (หลายหน้า)');
         const rows=j.data.table_v2.map(r=>Object.fromEntries(r.map(x=>[x.name,x.data])));
-        out[m][k]=rows.map(r=>({name:r.campaign_name,spend:+r.cost||0,orders:+r.onsite_roi2_shopping_sku||0,revenue:+r.onsite_roi2_shopping_value||0})).filter(r=>r.spend>0||r.revenue>0).sort((x,y)=>y.spend-x.spend);
+        out[m][k]=rows.map(r=>{const raw=ST_Q.map(q=>r[q]).find(v=>v!=null&&v!=='');
+          const o2={name:r.campaign_name,spend:+r.cost||0,orders:+r.onsite_roi2_shopping_sku||0,revenue:+r.onsite_roi2_shopping_value||0};
+          const n=stNorm(raw); if(n){o2.st=n; o2.st_raw=String(raw);}
+          return o2;}).filter(r=>r.spend>0||r.revenue>0).sort((x,y)=>y.spend-x.spend);
         out[m][k+'_total']=+((j.data.statistics||{}).cost||0); await sleep(500); } }
     return out; },
   // ── Lazada ───────────────────────────────────────────────────────────────

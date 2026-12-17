@@ -219,9 +219,16 @@ def camp(path):
         for k in ('product','live'):
             s=round(sum(x['spend'] for x in v[k]),2); t=round(float(v.get(k+'_total',s)),2)
             if abs(s-t)>1: sys.exit('%s %s ผลรวมแคมเปญ %.2f ไม่ตรงยอดรวม %.2f'%(m,k,s,t))
+        # แถวแคมเปญส่งต่อทั้งก้อน รวมฟิลด์ st/st_raw (สถานะเปิด/ปิด) ที่ collect.js เก็บมา
+        # ตั้งแต่ 17 ธ.ค. 69 — ไฟล์เดือนเก่าไม่มีฟิลด์นี้ หน้าเว็บจะขึ้น "ไม่ทราบสถานะ" ให้เอง
         new={'from':v['from'],'to':v['to'],'product':v['product'],'live':v['live']}
         if d['months'].get(m)!=new: d['months'][m]=new; changed=True
-        rep.append({'month':m,'to':v['to'],'product_campaigns':len(v['product']),'product_spend':round(sum(x['spend'] for x in v['product']),2),'live_campaigns':len(v['live']),'live_spend':round(sum(x['spend'] for x in v['live']),2)})
+        # นับสถานะที่เก็บมาได้ ให้เห็นในล็อกของรอบเก็บข้อมูลว่า collect.js อ่านฟิลด์สถานะเจอไหม
+        # ถ้า st_none เท่ากับจำนวนแคมเปญทั้งหมดทุกรอบ แปลว่าชื่อฟิลด์ใน ST_Q ยังไม่ตรงกับที่ API คืน
+        stc={'on':0,'off':0,'none':0}
+        for k in ('product','live'):
+            for x in v[k]: stc[x.get('st') or 'none']+=1
+        rep.append({'month':m,'to':v['to'],'product_campaigns':len(v['product']),'product_spend':round(sum(x['spend'] for x in v['product']),2),'live_campaigns':len(v['live']),'live_spend':round(sum(x['spend'] for x in v['live']),2),'st':stc})
     print(json.dumps({'tk_camp':rep,'changed':changed},ensure_ascii=False))
     if not changed: sys.exit(10)
     tmp=TKC+'.tmp'; json.dump(d,open(tmp,'w',encoding='utf-8'),ensure_ascii=False,indent=1); os.replace(tmp,TKC)

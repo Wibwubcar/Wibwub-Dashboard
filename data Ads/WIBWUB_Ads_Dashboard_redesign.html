@@ -125,6 +125,14 @@ tr.go{cursor:pointer} tr.go:hover td{background:var(--hover)}
 .bdg{display:inline-flex;align-items:center;gap:5px;font-size:12px;font-weight:600;border-radius:999px;padding:3px 9px;white-space:nowrap}
 .bdg.red{background:var(--red-bg);color:var(--neg)} .bdg.green{background:var(--green-bg);color:var(--pos)}
 .bdg.yellow{background:var(--warn-bg);color:var(--warn)} .bdg.low{background:var(--low-bg);color:var(--muted)}
+/* จุดสถานะเปิด/ปิดของแคมเปญ — ทึบเขียว = เปิด · ทึบเทา = ปิด · วงกลมโปร่ง = ไม่ทราบ
+   "ไม่ทราบ" ต้องหน้าตาต่างจาก "ปิด" อย่างชัดเจน ห้ามใช้เทาทึบร่วมกัน */
+.stdot{display:inline-flex;align-items:center;gap:5px;font-size:12px;color:var(--ink2);white-space:nowrap;cursor:help}
+.stdot i{width:9px;height:9px;border-radius:50%;flex:none;box-sizing:border-box}
+.stdot.on i{background:var(--pos)}
+.stdot.off i{background:var(--muted)}
+.stdot.unk i{background:none;border:1.5px solid var(--muted)}
+.stdot.unk{color:var(--muted)}
 tr.grp td{background:var(--hover);font-weight:700;font-size:12.5px;border-bottom:1px solid var(--bd);padding:9px 8px}
 tr.grp td .m{font-weight:400;color:var(--muted)}
 .sumline{font-size:13.5px;margin-bottom:12px} .sumline b{font-weight:700}
@@ -748,12 +756,15 @@ function renderTk(){
     const src=TKm.bizAds||{}, list=(src.campaigns||[]).slice().sort((x,y)=>(y.spend||0)-(x.spend||0));
     n=list.length; const shown=st.tkAll?list:list.slice(0,15), mx=Math.max(0.0001,...list.map(c=>c.spend||0));
     const T=src.total;
-    head2='<tr><th>แคมเปญ</th><th>ค่าโฆษณา</th><th>สัดส่วนค่าแอด</th><th>Impressions</th><th>คลิก</th><th>CTR</th><th>CPM</th></tr>';
-    trs=shown.map(c=>`<tr><td class="name" title="${esc(c.name)}">${esc(c.name)}</td><td class="num">${baht(c.spend)}</td>
+    head2='<tr><th>แคมเปญ</th><th>สถานะ</th><th>ค่าโฆษณา</th><th>สัดส่วนค่าแอด</th><th>Impressions</th><th>คลิก</th><th>CTR</th><th>CPM</th></tr>';
+    /* Business Ads มาจากไฟล์ export รายเดือน ไม่มีทั้งสถานะจริงและค่าแอดรายวัน จึงเดาไม่ได้ */
+    const bizSt={k:'unknown',src:'Business Ads มาจากไฟล์สรุปรายเดือน ไม่มีสถานะจริงและไม่มีค่าแอดรายวันให้เดา'};
+    trs=shown.map(c=>`<tr><td class="name" title="${esc(c.name)}">${esc(c.name)}</td>
+      <td>${stDot(bizSt)}</td><td class="num">${baht(c.spend)}</td>
       <td>${barc(c.spend||0,mx,false,v=>pct(div(v,(T&&T.spend)||0)))}</td>
       <td class="num">${int(c.imp)}</td><td class="num">${int(c.clicks)}</td>
       <td class="num">${c.imp?pct2(c.clicks/c.imp*100):'–'}</td><td class="num">${c.imp?baht2(c.spend/c.imp*1000):'–'}</td></tr>`).join('');
-    if(T) tot=`<tr class="tot"><td>รวมทั้งเดือน</td><td class="num">${baht(T.spend)}</td><td class="num">100%</td>
+    if(T) tot=`<tr class="tot"><td>รวมทั้งเดือน</td><td></td><td class="num">${baht(T.spend)}</td><td class="num">100%</td>
       <td class="num">${int(T.imp)}</td><td class="num">${int(T.clicks)}</td><td class="num">${T.imp?pct2(T.clicks/T.imp*100):'–'}</td>
       <td class="num">${T.imp?baht2(T.spend/T.imp*1000):'–'}</td></tr>`;
   } else if(TKC&&TKC.months&&TKC.months[st.tkMonth]){
@@ -762,12 +773,13 @@ function renderTk(){
     const list=(X[key]||[]).slice().sort((x,y)=>(y.spend||0)-(x.spend||0));
     n=list.length; const shown=st.tkAll?list:list.slice(0,15), mx=Math.max(0.0001,...list.map(c=>c.spend||0));
     const T=list.reduce((a,c)=>(a.spend+=c.spend||0,a.revenue+=c.revenue||0,a.orders+=c.orders||0,a),{spend:0,revenue:0,orders:0});
-    head2=`<tr><th>${tab==='gmax'?'แคมเปญ':'ไลฟ์ / แคมเปญ'}</th><th>ค่าโฆษณา</th><th>สัดส่วนค่าแอด</th><th>ยอดขาย (Ads)</th><th>ROAS</th><th>ออเดอร์</th><th>CPA</th></tr>`;
-    trs=shown.map(c=>`<tr><td class="name" title="${esc(c.name)}">${esc(c.name)}</td><td class="num">${baht(c.spend)}</td>
+    head2=`<tr><th>${tab==='gmax'?'แคมเปญ':'ไลฟ์ / แคมเปญ'}</th><th>สถานะ</th><th>ค่าโฆษณา</th><th>สัดส่วนค่าแอด</th><th>ยอดขาย (Ads)</th><th>ROAS</th><th>ออเดอร์</th><th>CPA</th></tr>`;
+    trs=shown.map(c=>`<tr><td class="name" title="${esc(c.name)}">${esc(c.name)}</td>
+      <td>${stDot(tkCampStatus(c))}</td><td class="num">${baht(c.spend)}</td>
       <td>${barc(c.spend||0,mx,false,v=>pct(div(v,T.spend)))}</td>
       <td class="num">${baht(c.revenue)}</td><td class="num">${x2(div(c.revenue,c.spend))}</td>
       <td class="num">${int(c.orders)}</td><td class="num">${c.orders&&c.spend?baht2(c.spend/c.orders):'–'}</td></tr>`).join('');
-    tot=`<tr class="tot"><td>รวม ${thR(X.from,X.to)}</td><td class="num">${baht(T.spend)}</td><td class="num">100%</td>
+    tot=`<tr class="tot"><td>รวม ${thR(X.from,X.to)}</td><td></td><td class="num">${baht(T.spend)}</td><td class="num">100%</td>
       <td class="num">${baht(T.revenue)}</td><td class="num">${x2(div(T.revenue,T.spend))}</td><td class="num">${int(T.orders)}</td>
       <td class="num">${T.orders?baht2(T.spend/T.orders):'–'}</td></tr>`;
   } else {
@@ -775,12 +787,15 @@ function renderTk(){
     const list=((tab==='gmax'?src.campaigns:src.sessions)||[]).slice().sort((x,y)=>(y.spend||0)-(x.spend||0));
     n=list.length; const shown=st.tkAll?list:list.slice(0,15), mx=Math.max(0.0001,...list.map(c=>c.spend||0));
     const T=src.total;
-    head2=`<tr><th>${tab==='gmax'?'แคมเปญ':'ไลฟ์ / แคมเปญ'}</th><th>ค่าโฆษณา</th><th>สัดส่วนค่าแอด</th><th>ยอดขาย (Ads)</th><th>ROAS</th><th>ออเดอร์</th><th>CPA</th></tr>`;
-    trs=shown.map(c=>`<tr><td class="name" title="${esc(c.name)}">${esc(c.name)}</td><td class="num">${baht(c.spend)}</td>
+    head2=`<tr><th>${tab==='gmax'?'แคมเปญ':'ไลฟ์ / แคมเปญ'}</th><th>สถานะ</th><th>ค่าโฆษณา</th><th>สัดส่วนค่าแอด</th><th>ยอดขาย (Ads)</th><th>ROAS</th><th>ออเดอร์</th><th>CPA</th></tr>`;
+    /* ทางถอยเมื่อไม่มีไฟล์ ads_tk_campaigns ของเดือนนั้น — ไฟล์ export รายเดือนไม่มีสถานะ */
+    const oldSt={k:'unknown',src:'เดือนนี้ใช้ไฟล์สรุปรายเดือน ซึ่งไม่มีสถานะแคมเปญ'};
+    trs=shown.map(c=>`<tr><td class="name" title="${esc(c.name)}">${esc(c.name)}</td>
+      <td>${stDot(oldSt)}</td><td class="num">${baht(c.spend)}</td>
       <td>${barc(c.spend||0,mx,false,v=>pct(div(v,(T&&T.spend)||0)))}</td>
       <td class="num">${baht(c.revenue)}</td><td class="num">${x2(c.roi||div(c.revenue,c.spend))}</td>
       <td class="num">${int(c.orders)}</td><td class="num">${c.orders?baht2(c.cpa||c.spend/c.orders):'–'}</td></tr>`).join('');
-    if(T) tot=`<tr class="tot"><td>รวมทั้งเดือน</td><td class="num">${baht(T.spend)}</td><td class="num">100%</td>
+    if(T) tot=`<tr class="tot"><td>รวมทั้งเดือน</td><td></td><td class="num">${baht(T.spend)}</td><td class="num">100%</td>
       <td class="num">${baht(T.revenue)}</td><td class="num">${x2(div(T.revenue,T.spend))}</td><td class="num">${int(T.orders)}</td>
       <td class="num">${T.orders?baht2(T.spend/T.orders):'–'}</td></tr>`;
     if(tab==='gmax'&&!n&&T&&T.spend) empty='เดือนนี้ไฟล์ export มีเฉพาะยอดรวม ไม่มีรายแคมเปญ';
@@ -794,7 +809,9 @@ function renderTk(){
       <span class="sp">${monthSel('tkMonthSel',st.tkMonth)}</span></div>
     <div class="scroll"><table><thead>${head2}</thead><tbody>${trs}${tot}</tbody></table></div>
     ${moreBtn('tkMore',n,st.tkAll)}
-    <p class="note">ค่าแอด TikTok เกือบทั้งหมดอยู่ในตารางนี้ · ยอดรวมรายเดือน ไม่ขึ้นกับช่วงวันที่ด้านบน · เลือกเดือนได้ที่มุมขวา</p></div>`;
+    <p class="note">ค่าแอด TikTok เกือบทั้งหมดอยู่ในตารางนี้ · ยอดรวมรายเดือน ไม่ขึ้นกับช่วงวันที่ด้านบน · เลือกเดือนได้ที่มุมขวา
+      · <b>สถานะ</b> ${stKey('on')} เปิดอยู่ · ${stKey('off')} ปิดแล้ว ·
+      ${stKey('unknown')} ไม่ทราบสถานะ — ชี้ที่จุดเพื่อดูที่มา</p></div>`;
   const bad=badDayNote('tk');
   const chart=`<div class="card"><h2>ยอดขายและค่าแอดรายวัน — TikTok</h2>
     <div class="cw"><canvas id="cTkDay"></canvas></div>
@@ -975,7 +992,9 @@ function renderFb(){
       <td class="num">${c.goal==='none'?muted('–'):int(s.res)}</td>
       <td class="num">${s.res?baht2(s.spend/s.res):muted('–')}</td>
       <td class="num">${int(s.imp)}</td><td class="num">${pct2(ctr(s))}</td>
-      <td class="num">${s.clicks?baht2(cpc(s)):'–'}</td><td style="color:var(--muted)">${esc(c.deliv)}</td></tr>`;}).join('');
+      <td class="num">${s.clicks?baht2(cpc(s)):'–'}</td>
+      <td>${stDot({k:String(c.deliv||'').toLowerCase()==='active'?'on':(c.deliv?'off':'unknown'),
+        src:c.deliv?'สถานะจาก Facebook: '+(DELIVTH[String(c.deliv).toLowerCase()]||c.deliv):'ไฟล์ไม่มีสถานะส่งมอบของแคมเปญนี้'})}</td></tr>`;}).join('');
   const campFall=noDet?`<h3>รายแคมเปญจากรายงานระดับวัน — ${cr.length} แคมเปญที่มียอดในช่วงนี้</h3>
     <p class="note" style="margin-top:0">ช่วงที่เลือกอยู่นอกไฟล์แอดละเอียด จึงใช้ตารางนี้แทนตารางแคมเปญด้านบน</p>
     <div class="scroll" style="max-height:460px"><table><thead><tr><th>แคมเปญ</th><th>บัญชี</th><th>เพจ</th><th>ขั้น Funnel</th><th style="text-align:left">เป้าหมาย</th><th>ค่าโฆษณา</th><th>ผลลัพธ์</th><th>ต้นทุน/ผลลัพธ์</th><th>อิมเพรสชัน</th><th>CTR</th><th>CPC</th><th>สถานะส่งมอบ</th></tr></thead>
@@ -1437,6 +1456,45 @@ function v2Place(M,bare){
    เรียงตามค่าแอดจากมากไปน้อย · กดแถวแคมเปญเพื่อกางดูชุดโฆษณา/รายแอดข้างใน
    หัวข้อกลุ่มเป้าหมาย (tr.obj) ถูกตัดออกเพราะทำให้เรียงตามค่าแอดไม่ได้
    ค่าเฉลี่ยกลุ่มที่เคยอยู่บนหัวข้อนั้น ย้ายไปอยู่หมายเหตุใต้ตาราง ไม่ได้หายไป */
+/* ================= สถานะเปิด/ปิดของแคมเปญ — ใช้ร่วมทุกตาราง ทุกแพลตฟอร์ม =================
+   กติกา: ใช้สถานะจริงจากแพลตฟอร์มก่อนเสมอ ไม่มีค่อยเดาจากค่าแอดวันล่าสุด
+   ถ้าเดาไม่ได้ (ข้อมูลเป็นยอดรวมรายสัปดาห์/รายเดือน) ต้องขึ้น "ไม่ทราบ" ห้ามเดาเป็น "ปิด"
+   ที่มาของทุกจุดเขียนไว้ใน title ให้ชี้ดูได้ว่าเป็นของจริงหรือการเดา */
+const STD={on:{c:'on',l:'เปิดอยู่'},off:{c:'off',l:'ปิดแล้ว'},unknown:{c:'unk',l:'ไม่ทราบสถานะ'}};
+function stDot(s){
+  const m=STD[(s&&s.k)||'unknown']||STD.unknown;
+  return `<span class="stdot ${m.c}" title="${esc(m.l+' — '+((s&&s.src)||'แพลตฟอร์มไม่ให้ข้อมูลสถานะ'))}"><i></i>${m.l}</span>`;
+}
+/* ใช้ในคำอธิบายสีใต้ตาราง — เอาเฉพาะจุด เพราะข้อความอธิบายเขียนต่อท้ายเองอยู่แล้ว */
+const stKey=k=>`<span class="stdot ${STD[k].c}"><i></i></span>`;
+/* Facebook มีสถานะจริงอยู่แล้วใน fb_daily.json (camps[].deliv) จับคู่ด้วยชื่อแคมเปญ
+   ชื่อเดียวกันอาจอยู่หลายบัญชี — ถ้ามีตัวใด active ถือว่าเปิด (ยังมีตัวที่วิ่งอยู่จริง) */
+let FBDELIV=null;
+function fbDeliv(name){
+  if(!FBDELIV){ FBDELIV={}; ((FB&&FB.camps)||[]).forEach(c=>{
+    const v=String(c.deliv||'').toLowerCase().trim(); if(!v) return;
+    if(FBDELIV[c.name]!=='active') FBDELIV[c.name]=v; }); }
+  return FBDELIV[name];
+}
+const DELIVTH={active:'กำลังส่งมอบ (active)',not_delivering:'ไม่ได้ส่งมอบ (not_delivering)',inactive:'ปิดอยู่ (inactive)'};
+/* M = v2Model ของช่องทางนั้น (ใช้ M.live / M.lastD ตอนต้องเดา) */
+function campStatus(ch,M,name){
+  if(ch==='fb'){ const d=fbDeliv(name);
+    if(d) return {k:d==='active'?'on':'off',src:'สถานะจาก Facebook: '+(DELIVTH[d]||d)}; }
+  if(ch==='lz') return {k:'unknown',
+    src:'Lazada ให้ข้อมูลเป็นยอดรวมรายสัปดาห์ ไม่มีค่าแอดรายวันให้เดา และหน้ารายงานที่ดึงอยู่ไม่มีช่องสถานะ'};
+  if(!M||!M.lastD||!M.live) return {k:'unknown',src:'ไม่มีข้อมูลรายวันของช่องทางนี้ให้เดา'};
+  return {k:M.live.has(name)?'on':'off',
+    src:'เดาจากค่าแอดในวันล่าสุดที่มีข้อมูล '+thD(M.lastD,1)+
+        (ch==='fb'?' — ไม่พบแคมเปญนี้ในรายงานระดับวันของ Facebook จึงใช้การเดาแทน':' — แพลตฟอร์มไม่ให้สถานะจริง')};
+}
+/* GMV Max / LIVE GMV Max: ฟิลด์ st มาจาก post_campaign_list_v2 (เก็บโดย collect.js)
+   ไฟล์ที่เก็บไว้ก่อน 17 ธ.ค. 69 ยังไม่มีฟิลด์นี้ ต้องขึ้น "ไม่ทราบ" ไม่ใช่ "ปิด" */
+function tkCampStatus(c){
+  const k=c&&c.st;
+  if(k==='on'||k==='off') return {k,src:'สถานะจาก TikTok Ads'+(c.st_raw?' ('+c.st_raw+')':'')};
+  return {k:'unknown',src:'ไฟล์แคมเปญ TikTok เดือนนี้เก็บก่อนที่จะมีการเก็บสถานะ — จะมีหลังรอบเก็บข้อมูลถัดไป'};
+}
 const LEAFN={fb:'แอด',tk:'แอด',sh:'สินค้า / คีย์เวิร์ด',lz:'สินค้า'};
 const NCOL=ch=>ch==='fb'?11:10;
 function v2Row(ch,cls,name,o,obj,b,attrs,ex){
@@ -1444,8 +1502,7 @@ function v2Row(ch,cls,name,o,obj,b,attrs,ex){
   return `<tr class="${cls}" ${attrs||''}><td>${name}</td>`+
     (ch==='fb'?`<td>${ex?esc(ex.page):''}</td>`:'')+
     `<td>${ex?esc(ex.stage):''}</td>`+
-    `<td>${ex?`<span class="bdg ${ex.on?'green':'low'}">${ex.on?'Running':'Off'}</span>`+
-      (ex.fresh?` <span class="bdg b-cre">ใหม่</span>`:''):''}</td>`+
+    `<td>${ex?stDot(ex.st)+(ex.fresh?` <span class="bdg b-cre">ใหม่</span>`:''):''}</td>`+
     `<td class="num">${baht(o.spend)}</td><td class="num">${o.imp==null?'–':int(o.imp)}</td>`+
     `<td class="num">${pct2(dCtr(o))}</td>`+
     `<td class="num">${res==null?'–':(OBJ[obj].roas?baht(res):int(res))}</td>`+
@@ -1459,11 +1516,15 @@ function v2Tree(M){
   /* เกณฑ์ "ต้องเห็นโดยไม่ต้องกดดูเพิ่ม": 12 อันดับแรกตามค่าแอด + ทุกแคมเปญที่ยัง Running
      + ทุกแคมเปญที่เพิ่งเริ่ม (ป้ายใหม่) — ก่อนหน้านี้ตัดที่ 12 อย่างเดียว
      แคมเปญใหม่ที่ยังใช้เงินน้อยจึงถูกซ่อน ทั้งที่เป็นตัวที่ต้องจับตาที่สุด */
-  const showIdx=new Set();
+  const showIdx=new Set(), stOf={};
+  M.camps.forEach(c=>{stOf[c.name]=campStatus(ch,M,c.name);});
   M.camps.forEach((c,idx)=>{
     const key=c.o+'\u0000'+c.name;
     const selIn=V2.sel!=null&&M.leaves[V2.sel]&&M.leaves[V2.sel].camp===c;
-    if(all||idx<V2LIM||M.live.has(c.name)||M.fresh.has(c.name)||V2.open.has(key)||selIn) showIdx.add(idx);
+    /* "ยังวิ่งอยู่ต้องโชว์เสมอ" ใช้สถานะใหม่เป็นหลัก · ถ้าสถานะไม่ทราบ ถอยไปใช้เกณฑ์เดิม
+       (มีค่าแอดวันล่าสุด) เพื่อไม่ให้แคมเปญที่เคยโชว์อยู่หายไปเพราะแพลตฟอร์มไม่บอกสถานะ */
+    const st2=stOf[c.name], on=st2.k==='on'||(st2.k==='unknown'&&M.live.has(c.name));
+    if(all||idx<V2LIM||on||M.fresh.has(c.name)||V2.open.has(key)||selIn) showIdx.add(idx);
   });
   const hid=n-showIdx.size;
   let h='';
@@ -1480,7 +1541,7 @@ function v2Tree(M){
     /* ตัวคั่นคีย์เป็น \u0000 ซึ่ง HTML parser เปลี่ยนเป็น U+FFFD ถ้าใส่ลง attribute ตรง ๆ
        แล้ว V2.open.has() จะไม่มีวันตรง (แถวกางไม่ได้มาตั้งแต่เดิม) จึงต้อง encode ก่อน */
     h+=v2Row(ch,'lv1'+(op?' open':''),nm,c.t,c.o,c.b,`data-c="${encodeURIComponent(key)}"`,
-      {page:ch==='fb'?fbPage(c.name):'',stage:fnStage(c.name),on:M.live.has(c.name),fresh:M.fresh.has(c.name)});
+      {page:ch==='fb'?fbPage(c.name):'',stage:fnStage(c.name),st:stOf[c.name],fresh:M.fresh.has(c.name)});
     if(op){
       const multi=c.mids.length>1||(c.mids.length===1&&c.leaves.length>1);
       if(multi) c.groups.forEach(G=>{
@@ -1535,8 +1596,12 @@ function v2Camp(M,title){
     (cov?`<div class="note" style="margin-top:0">${esc(cov.replace(/^ · /,''))}</div>`:'')+
     v2Tree(M)+v2AdDetail(M)+
     `<div class="note">เรียงตามค่าแอดจากมากไปน้อย · กดแถวแคมเปญเพื่อกางดูชุดโฆษณาและราย${LEAFN[ch]}ข้างใน`+
-    ` · <b>สถานะ</b> Running = ยังมีค่าแอดในวันล่าสุดที่มีข้อมูลของช่วงนี้ (${thD(M.lastD,1)}) · Off = วันนั้นไม่มีค่าแอด`+
-    ` · ป้าย <b>ใหม่</b> = เริ่มใช้เงินครั้งแรกภายใน 7 วันล่าสุด · แคมเปญที่ Running หรือติดป้ายใหม่จะแสดงเสมอ ไม่ถูกซ่อนไว้หลังปุ่ม "ดูอีก"`+
+    ` · <b>สถานะ</b> ${stKey('on')} เปิดอยู่ / กำลังวิ่ง · ${stKey('off')} ปิดแล้ว / หยุด · `+
+    `${stKey('unknown')} ไม่ทราบสถานะ (แพลตฟอร์มไม่ให้ข้อมูล) — ชี้ที่จุดเพื่อดูว่าสถานะมาจากไหน`+
+    (ch==='fb'?' — Facebook ใช้สถานะส่งมอบจริงจากรายงาน'
+      :ch==='lz'?' — Lazada ไม่มีสถานะจริงและข้อมูลเป็นยอดรวมรายสัปดาห์ จึงไม่เดาให้'
+      :` — ช่องทางนี้ไม่มีสถานะจริง จึงเดาจากค่าแอดในวันล่าสุดที่มีข้อมูล (${thD(M.lastD,1)})`)+
+    ` · ป้าย <b>ใหม่</b> = เริ่มใช้เงินครั้งแรกภายใน 7 วันล่าสุด · แคมเปญที่ยังวิ่งหรือติดป้ายใหม่จะแสดงเสมอ ไม่ถูกซ่อนไว้หลังปุ่ม "ดูอีก"`+
     (ch==='fb'?' · <b>เพจ</b> CPAS = ชื่อขึ้นต้นด้วย CPAS · Garage = แคมเปญของเพจ garage · ที่เหลือ = WIBWUB (เกณฑ์เดียวกับรายงานสไลด์รายสัปดาห์)':'')+
     ` · <b>ขั้น Funnel</b> อ่านจากชื่อแคมเปญ: follow/ = Awareness · eng / มีส่วนร่วม / like-comment = Interest · CPAS = Purchase · ที่เหลือ = Decision`+
     ` · ตัววัดต่างกันตามเป้าหมายของแคมเปญ ห้ามเอาต่างเป้าหมายมาเทียบกันตรง ๆ`+
