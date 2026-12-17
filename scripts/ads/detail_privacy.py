@@ -46,6 +46,33 @@ ALLOW = re.compile(r'^(C-Ads\s+TOP\s+CREATOR|Top\s+[Cc]reator\s+สินค้�
 # รูปแบบที่ mask() สร้าง ต้องไม่ถูกจับเป็นชื่อคนซ้ำ
 MASKED = re.compile(r'ครีเอเตอร์\s*#\d+')
 
+# ชื่อแคมเปญของแบรนด์เอง = ชื่อ "วัตถุประสงค์" ไม่ใช่ชื่อคน -> ปล่อยผ่านไม่ต้องแทนเป็นเลข
+#
+# ทำไมต้องมี (17 ธ.ค. 69): ตั้งแต่ 11 พ.ย. 69 `mask()`/`mask_ad()` แทน **ทุกชื่อ**
+# ยกเว้นชื่อใน `_allow` แคมเปญที่ร้านยิงเอง (เพิ่มผู้ติดตาม / การเข้าถึง / ยอดวิว)
+# จึงกลายเป็น `<วันที่>/ครีเอเตอร์ #NN` ไปด้วย — ข้อมูลไม่ได้หาย แต่ผู้ใช้หาแคมเปญ
+# ของตัวเองในหน้า Ads ไม่เจอ เพราะทุกแถวดูเหมือนงานครีเอเตอร์หมด
+#
+# กติกา: เทียบ**ทั้งท่อน**หลัง `/` ตัวสุดท้าย (ไม่ใช่ substring) กับคำวัตถุประสงค์ล้วน ๆ
+# ชื่อเล่นครีเอเตอร์เป็นคำเฉพาะตัว ไม่ใช่คำพวกนี้ จึงยังถูกแทนเหมือนเดิมทุกชื่อ
+# ถ้าร้านตั้งชื่อแบบอื่นที่ไม่เข้าคำพวกนี้ ให้เติมใน `_allow` ของไฟล์นอก git เหมือนเดิม
+# ⛔ ห้ามเติม "ชื่อเฉพาะ" ลงรายการนี้ — ไฟล์นี้ขึ้นรีโปสาธารณะ ใส่ได้เฉพาะคำทั่วไป
+BRAND = re.compile(
+    r'^(?:'
+    r'followers?|follow|reach|traffic|engagement|profile|visits?|messages?|leads?|'
+    r'conversions?|awareness|interest|purchases?|sales?|brand|boost|promote|retarget(?:ing)?|'
+    r'video\s*views?|vv|views?|live|gmv(?:\s*max)?|shop\s*ads|product\s*ads|c-?ads|'
+    r'top\s*creator|all|test|เพิ่มผู้ติดตาม|ผู้ติดตาม|ยอดวิว|วิว|การเข้าถึง|ไลฟ์|แบรนด์'
+    r')\s*\d*$', re.IGNORECASE)
+
+
+def is_brand(name):
+    """ชื่อนี้เป็นแคมเปญของแบรนด์เอง (ชื่อวัตถุประสงค์) ไม่ใช่ชื่อบุคคลใช่ไหม"""
+    s = re.sub(r'\s+', ' ', str(name or '')).strip()
+    if not s:
+        return False
+    return bool(BRAND.match(s.split('/')[-1].strip()))
+
 
 def _load_map():
     """คืน (ตารางชื่อ->เลข, รายชื่อที่เคลียร์แล้วว่าไม่ใช่คน)
@@ -77,7 +104,7 @@ def is_person(name):
     if not name:
         return False
     s = str(name)
-    if MASKED.search(s) or ALLOW.match(s.strip()):
+    if MASKED.search(s) or ALLOW.match(s.strip()) or is_brand(s):
         return False
     return bool(PERSON_HINT.search(s)) or any(rx.search(s) for rx, _ in HARD)
 
@@ -105,6 +132,9 @@ class Masker:
         # ชื่อที่ตรวจแล้วว่าเป็นแบรนด์/สินค้า ปล่อยไว้ให้อ่านรู้เรื่อง ไม่ต้องแปลงเป็นเลข
         tail = s.split('/')[-1].strip()
         if s in self.allow or tail in self.allow:
+            return s
+        # ชื่อวัตถุประสงค์ของแบรนด์เอง (Follower / Reach / Video view ฯลฯ) — ไม่ใช่ชื่อคน
+        if is_brand(s):
             return s
         return self._assign(s)
 
@@ -198,7 +228,10 @@ def names(paths):
      ถ้า commit ไป ชื่อก็ขึ้นเว็บสาธารณะผ่านทางซอร์สโค้ดแทน — ผู้ใช้จับได้ก่อน)
     """
     m, allow = _load_map()
-    real = sorted([n for n in m if n not in allow], key=len, reverse=True)
+    # ชื่อวัตถุประสงค์ของแบรนด์ที่เคยถูกออกเลขไว้ก่อน 17 ธ.ค. 69 ยังค้างในตารางจับคู่
+    # ถ้ายังนับเป็น "ชื่อจริง" ด่านนี้จะตีกลับไฟล์ที่ตั้งใจให้ชื่อผ่าน -> commit ไม่ได้เลย
+    real = sorted([n for n in m if n not in allow and not is_brand(n)],
+                  key=len, reverse=True)
     hits = []
     for p in paths:
         fp = Path(p) if Path(p).is_absolute() else BASE / p
