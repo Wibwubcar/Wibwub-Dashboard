@@ -787,12 +787,14 @@ function renderTk(){
   }
   const cols=(head2.match(/<th/g)||[]).length;
   if(!trs) trs=`<tr><td colspan="${cols}" style="text-align:center;padding:18px;color:var(--muted)">${empty}</td></tr>`;
-  const camp=`<h3>แคมเปญรายเดือนจากไฟล์ export / API</h3>
-    <div class="ch"><div class="seg sm" id="segTkCamp"><button data-t="gmax">GMV Max</button><button data-t="glive">LIVE GMV Max</button><button data-t="biz">Business Ads</button></div>
+  /* GMV Max คือค่าแอด TikTok เกือบทั้งหมด จึงเป็นตารางหลักของแท็บนี้ (ผู้ใช้สั่ง 17 ธ.ค. 69)
+     ส่วน C-Ads (ads_detail_tk) เป็นตารางถัดไป */
+  const camp=`<div class="card"><div class="ch"><h2>แคมเปญ GMV Max / LIVE — TikTok</h2>
+      <div class="seg sm" id="segTkCamp"><button data-t="gmax">GMV Max</button><button data-t="glive">LIVE GMV Max</button><button data-t="biz">Business Ads</button></div>
       <span class="sp">${monthSel('tkMonthSel',st.tkMonth)}</span></div>
     <div class="scroll"><table><thead>${head2}</thead><tbody>${trs}${tot}</tbody></table></div>
     ${moreBtn('tkMore',n,st.tkAll)}
-    <p class="note">ยอดรวมรายเดือน ไม่ขึ้นกับช่วงวันที่ด้านบน</p>`;
+    <p class="note">ค่าแอด TikTok เกือบทั้งหมดอยู่ในตารางนี้ · ยอดรวมรายเดือน ไม่ขึ้นกับช่วงวันที่ด้านบน · เลือกเดือนได้ที่มุมขวา</p></div>`;
   const bad=badDayNote('tk');
   const chart=`<div class="card"><h2>ยอดขายและค่าแอดรายวัน — TikTok</h2>
     <div class="cw"><canvas id="cTkDay"></canvas></div>
@@ -805,20 +807,20 @@ function renderTk(){
     return `<tr><td>${thD(d)}</td><td class="num">${int(v.tkR)}</td><td class="num">${int(v.tkO)}</td>
       <td class="num">${int(v.tkGp)}</td><td class="num">${int(v.tkGl)}</td><td class="num">${int(v.tkSp)}</td><td class="num">${int(v.tkSl)}</td>
       <td class="num">${int(v.tkS)}</td><td class="num">${pct(div(v.tkS,v.tkR))}</td><td class="num">${x2(div(v.tkR,v.tkS))}</td></tr>`;}).join('');
-  const fold=camp+
-    `<h3>แยกตามประเภทโฆษณา (${thR(st.from,st.to)})</h3>
+  const fold=`<h3>แยกตามประเภทโฆษณา (${thR(st.from,st.to)})</h3>
     <div class="scroll"><table><thead><tr><th>ประเภท</th><th>ค่าโฆษณา</th><th>สัดส่วน</th><th>ยอดจาก Ads</th><th>ROAS</th><th>ออเดอร์</th><th>ต้นทุน/ออเดอร์</th></tr></thead>
       <tbody>${types}<tr class="tot"><td>รวม</td><td class="num">${baht(t.spend)}</td><td class="num">100%</td>
         <td class="num">${baht(t.gmv)}</td><td class="num">${x2(div(t.gmv,t.spend))}</td><td class="num">${int(t.adsOrd)}</td>
         <td class="num">${t.adsOrd?baht2(t.spend/t.adsOrd):'–'}</td></tr></tbody></table></div>
-    <p class="note">ตัวเลขรายวันเป็น GMV Max เท่านั้น (Product + LIVE) — ยังไม่รวม Business Ads (C-Ads) ซึ่งมีเฉพาะยอดรายเดือน ดูได้ในตารางแคมเปญรายเดือนแท็บ Business Ads</p>
+    <p class="note">ตัวเลขรายวันเป็น GMV Max เท่านั้น (Product + LIVE) — ยังไม่รวม Business Ads (C-Ads) ซึ่งมีเฉพาะยอดรายเดือน ดูได้ในตารางแคมเปญ GMV Max / LIVE แท็บ Business Ads</p>
     <h3>ตารางรายวัน</h3>
     <div class="scroll"><table><thead><tr><th>วันที่</th><th>ยอดขายจริง</th><th>ออเดอร์</th><th>GMV Max Product</th><th>GMV Max LIVE</th><th>ค่าแอด Product</th><th>ค่าแอด LIVE</th><th>ค่าแอดรวม</th><th>÷ยอดจริง</th><th>ROAS จริง</th></tr></thead>
       <tbody>${dayRows}<tr class="tot"><td>รวม ${R.n} วัน</td><td class="num">${int(t.real)}</td><td class="num">${int(t.ord)}</td>
         <td class="num">${int(t.t.product.g)}</td><td class="num">${int(t.t.live.g)}</td><td class="num">${int(t.t.product.s)}</td>
         <td class="num">${int(t.t.live.s)}</td><td class="num">${int(t.spend)}</td><td class="num">${pct(ratio)}</td>
         <td class="num">${x2(div(t.real,t.spend))}</td></tr></tbody></table></div>`;
-  document.getElementById('main').innerHTML=statusChips()+v2Tab('tk',{head:head,chart:chart,fold:fold});
+  document.getElementById('main').innerHTML=statusChips()+
+    v2Tab('tk',{head:head,chart:chart,fold:fold,main:camp,campTitle:'ตารางแคมเปญ Business Ads (C-Ads)'});
   document.querySelectorAll('#segTkCamp button').forEach(b=>{b.classList.toggle('on',b.dataset.t===tab);
     b.onclick=()=>{st.tkCamp=b.dataset.t;st.tkAll=false;render();};});
   const sel=document.getElementById('tkMonthSel'); if(sel) sel.onchange=()=>{st.tkMonth=sel.value;st.tkAll=false;render();};
@@ -1153,6 +1155,15 @@ function v2Model(ch){
      ต้องคิดจาก "วันล่าสุดที่มีข้อมูลจริง" ไม่ใช่ st.to เพราะไฟล์อาจสั้นกว่าช่วง */
   const lastD=rows.reduce((m,r)=>r.d>m?r.d:m,rows[0].d);
   const live=new Set(rows.filter(r=>r.d===lastD&&(r.spend||0)>0).map(r=>r.c));
+  /* ป้าย "ใหม่": แคมเปญที่เริ่มใช้เงินภายใน 7 วันล่าสุด
+     ต้องเช็คว่าวันแรกของมันช้ากว่าวันแรกของช่วงด้วย ไม่งั้นพอเลือกช่วง 7 วัน
+     แคมเปญเก่าทุกตัวจะกลายเป็น "ใหม่" หมด เพราะวันแรกที่เห็นคือวันต้นช่วง */
+  const firstD={}; rows.forEach(r=>{ if(!(r.spend>0)) return;
+    if(firstD[r.c]==null||r.d<firstD[r.c]) firstD[r.c]=r.d; });
+  const minD=rows.reduce((m,r)=>r.d<m?r.d:m,rows[0].d);
+  const d7=new Date(lastD+'T00:00:00'); d7.setDate(d7.getDate()-6);
+  const limD=d7.getFullYear()+'-'+String(d7.getMonth()+1).padStart(2,'0')+'-'+String(d7.getDate()).padStart(2,'0');
+  const fresh=new Set(Object.keys(firstD).filter(c=>firstD[c]>minD&&firstD[c]>=limD));
   const camps=dGroup(top,r=>r.c).map(c=>({name:c.k,t:c,o:objOf(ch,c.k)}));
   const leaves=[];
   camps.forEach(C=>{
@@ -1171,7 +1182,7 @@ function v2Model(ch){
     const t=dBlank(); L.forEach(a=>dAdd(t,a.t)); bench[k]=objVal(k,t);});
   leaves.forEach(a=>{a.b=v2Badge(a,bench[a.o],chCtr);});
   camps.forEach(C=>{C.b=C.leaves.reduce((m,a)=>BRANK[a.b.t]>BRANK[m?m.t:'none']?a.b:m,null)||{t:'none',l:'—',why:''};});
-  return {ch,D2,rows,top,tot,chCtr,camps,leaves,bench,lastD,live,
+  return {ch,D2,rows,top,tot,chCtr,camps,leaves,bench,lastD,live,fresh,firstD,
           objs:OBJORD.filter(o=>camps.some(c=>c.o===o))};
 }
 
@@ -1224,11 +1235,16 @@ function v2Kpis(ch){
   }
   const o=R[ch], p=PR&&PR[ch], K={sh:['shS','shR'],tk:['tkS','tkR'],lz:['lzS','lzR']}[ch];
   const ser=i=>R.days.map(d=>dayV(d)[K[i]]||0);
+  /* บรรทัดย่อยของการ์ด (จำนวนออเดอร์ · ROAS ตามแพลตฟอร์ม · ขอบเขตค่าแอด)
+     เคยมีในหน้าเดิมและหายไปตอนยุบหน้า 17 ธ.ค. 69 — ใส่กลับคู่กับ % เทียบช่วงก่อน */
+  const SPL={sh:'Sponsored รวมทุกแคมเปญ',tk:'GMV Max เท่านั้น ยังไม่รวม Business Ads',lz:'โฆษณา Lazada ทุกประเภท'}[ch];
   return wrap(
-    v2card('money','ค่าแอด',baht(o.spend),delta(o.spend,p&&p.spend,1)+tail,ser(0))+
-    v2card('res','ยอดขายจริง',baht(o.real),delta(o.real,p&&p.real)+tail,ser(1))+
+    v2card('money',ch==='tk'?'ค่าโฆษณา (GMV Max)':'ค่าแอด',baht(o.spend),
+      SPL+' · '+delta(o.spend,p&&p.spend,1)+tail,ser(0))+
+    v2card('res','ยอดขายจริง',baht(o.real),
+      int(o.ord)+' ออเดอร์ · '+delta(o.real,p&&p.real)+tail,ser(1))+
     v2card('roas','ROAS จากยอดจริง',x2(div(o.real,o.spend)),
-      delta(div(o.real,o.spend),p&&div(p.real,p.spend))+tail,null)+
+      (o.gmv?'ตามแพลตฟอร์ม '+x2(div(o.gmv,o.spend))+' · ':'')+delta(div(o.real,o.spend),p&&div(p.real,p.spend))+tail,null)+
     v2card('cost','ค่าแอด ÷ ยอดขาย',pct(div(o.spend,o.real)),
       deltaPt(div(o.spend,o.real),p&&div(p.spend,p.real))+tail,null)+
     folV2card(ch));
@@ -1336,6 +1352,7 @@ function v2Must(ch,M){
   return `<div class="card sumbox"><div class="ch"><h2>ต้องจัดการ</h2>`+
     `<span class="note sp" style="margin:0">กดชื่อในบอร์ดเพื่อเลื่อนไปดูรายละเอียดในตารางแคมเปญ</span></div>`+
     `<ol class="next">${list.slice(0,5).map(t=>`<li><span>${t}</span></li>`).join('')}</ol>`+
+    (list.length>5?`<div class="note">อื่น ๆ: ${list.slice(5).join(' · ')}</div>`:'')+
     `<div class="board" style="margin-top:12px">${board}</div>`+
     `<div class="note adv">เป็นคำแนะนำจากตัวเลข ทีมการตลาดเป็นผู้ตัดสินใจ</div></div>`;
 }
@@ -1427,7 +1444,8 @@ function v2Row(ch,cls,name,o,obj,b,attrs,ex){
   return `<tr class="${cls}" ${attrs||''}><td>${name}</td>`+
     (ch==='fb'?`<td>${ex?esc(ex.page):''}</td>`:'')+
     `<td>${ex?esc(ex.stage):''}</td>`+
-    `<td>${ex?`<span class="bdg ${ex.on?'green':'low'}">${ex.on?'Running':'Off'}</span>`:''}</td>`+
+    `<td>${ex?`<span class="bdg ${ex.on?'green':'low'}">${ex.on?'Running':'Off'}</span>`+
+      (ex.fresh?` <span class="bdg b-cre">ใหม่</span>`:''):''}</td>`+
     `<td class="num">${baht(o.spend)}</td><td class="num">${o.imp==null?'–':int(o.imp)}</td>`+
     `<td class="num">${pct2(dCtr(o))}</td>`+
     `<td class="num">${res==null?'–':(OBJ[obj].roas?baht(res):int(res))}</td>`+
@@ -1438,11 +1456,20 @@ function v2Row(ch,cls,name,o,obj,b,attrs,ex){
 const V2LIM=12;
 function v2Tree(M){
   const ch=M.ch, n=M.camps.length, all=V2.more.has('_all');
+  /* เกณฑ์ "ต้องเห็นโดยไม่ต้องกดดูเพิ่ม": 12 อันดับแรกตามค่าแอด + ทุกแคมเปญที่ยัง Running
+     + ทุกแคมเปญที่เพิ่งเริ่ม (ป้ายใหม่) — ก่อนหน้านี้ตัดที่ 12 อย่างเดียว
+     แคมเปญใหม่ที่ยังใช้เงินน้อยจึงถูกซ่อน ทั้งที่เป็นตัวที่ต้องจับตาที่สุด */
+  const showIdx=new Set();
+  M.camps.forEach((c,idx)=>{
+    const key=c.o+'\u0000'+c.name;
+    const selIn=V2.sel!=null&&M.leaves[V2.sel]&&M.leaves[V2.sel].camp===c;
+    if(all||idx<V2LIM||M.live.has(c.name)||M.fresh.has(c.name)||V2.open.has(key)||selIn) showIdx.add(idx);
+  });
+  const hid=n-showIdx.size;
   let h='';
   M.camps.forEach((c,idx)=>{
     const key=c.o+'\u0000'+c.name, op=V2.open.has(key);
-    const selIn=V2.sel!=null&&M.leaves[V2.sel]&&M.leaves[V2.sel].camp===c;
-    if(!all&&idx>=V2LIM&&!op&&!selIn) return;
+    if(!showIdx.has(idx)) return;
     /* ตัวย่อในวงกลม: เอาคำที่ยาวที่สุดในชื่อแคมเปญ ไม่ใช่ตัวแรกของชื่อ
        เพราะชื่อขึ้นต้นด้วยรหัส/วันที่เหมือนกันหมด ("i/u/24.06.25/...") จะได้ตัวซ้ำทุกแถว */
     const tok=(String(c.name).match(/[A-Za-zก-๙]{2,}/g)||[]).filter(t=>!/^(re|th|de)$/i.test(t))
@@ -1453,7 +1480,7 @@ function v2Tree(M){
     /* ตัวคั่นคีย์เป็น \u0000 ซึ่ง HTML parser เปลี่ยนเป็น U+FFFD ถ้าใส่ลง attribute ตรง ๆ
        แล้ว V2.open.has() จะไม่มีวันตรง (แถวกางไม่ได้มาตั้งแต่เดิม) จึงต้อง encode ก่อน */
     h+=v2Row(ch,'lv1'+(op?' open':''),nm,c.t,c.o,c.b,`data-c="${encodeURIComponent(key)}"`,
-      {page:ch==='fb'?fbPage(c.name):'',stage:fnStage(c.name),on:M.live.has(c.name)});
+      {page:ch==='fb'?fbPage(c.name):'',stage:fnStage(c.name),on:M.live.has(c.name),fresh:M.fresh.has(c.name)});
     if(op){
       const multi=c.mids.length>1||(c.mids.length===1&&c.leaves.length>1);
       if(multi) c.groups.forEach(G=>{
@@ -1464,8 +1491,8 @@ function v2Tree(M){
         h+=v2Row(ch,'lv3'+(V2.sel===a.i?' sel':''),LEAFN[ch]+': '+esc(a.name),a.t,a.o,a.b,`data-ad="${a.i}"`,null);});
     }
   });
-  if(n>V2LIM) h+=`<tr><td colspan="${NCOL(ch)}"><button class="link" data-more="_all">`+
-    `${all?'ย่อกลับ':'ดูอีก '+(n-V2LIM)+' แคมเปญ'}</button></td></tr>`;
+  if(hid>0||all) h+=`<tr><td colspan="${NCOL(ch)}"><button class="link" data-more="_all">`+
+    `${all?'ย่อกลับ':'ดูอีก '+hid+' แคมเปญ (ค่าแอดน้อยและหยุดแล้ว)'}</button></td></tr>`;
   return `<div class="scroll"><table id="v2tbl"><thead><tr><th>แคมเปญ / ชุดโฆษณา / ${LEAFN[ch]}</th>`+
     (ch==='fb'?'<th>เพจ</th>':'')+
     `<th>ขั้น Funnel</th><th>สถานะ</th><th>ค่าแอด</th><th>เห็น</th><th>CTR</th><th>ผลลัพธ์</th><th>ตัววัด</th><th>ความถี่</th><th>คำแนะนำ</th>`+
@@ -1499,16 +1526,17 @@ function v2AdDetail(M){
     (f?`<div class="note">ความกว้างแท่งใช้สเกลรากที่สอง เพื่อให้ขั้นท้ายที่ตัวเลขเล็กยังมองเห็น</div>`:'')+
     `</div><div>${half}</div></div>`;
 }
-function v2Camp(M){
+function v2Camp(M,title){
   const cov=v2Cover(M), ch=M.ch;
   const bn=M.objs.filter(o=>Number.isFinite(M.bench[o]))
     .map(o=>esc(OBJ[o].lab)+' ('+esc(OBJ[o].met)+') '+objFmt(o,M.bench[o])).join(' · ');
-  return `<div class="card" id="v2drill"><div class="ch"><h2>ตารางแคมเปญ — ${int(M.camps.length)} แคมเปญ`+
+  return `<div class="card" id="v2drill"><div class="ch"><h2>${esc(title||'ตารางแคมเปญ')} — ${int(M.camps.length)} แคมเปญ`+
     `<span class="asof">ข้อมูลถึงวันที่ ${thD(M.D2.data_asof,1)}</span></h2></div>`+
     (cov?`<div class="note" style="margin-top:0">${esc(cov.replace(/^ · /,''))}</div>`:'')+
     v2Tree(M)+v2AdDetail(M)+
     `<div class="note">เรียงตามค่าแอดจากมากไปน้อย · กดแถวแคมเปญเพื่อกางดูชุดโฆษณาและราย${LEAFN[ch]}ข้างใน`+
     ` · <b>สถานะ</b> Running = ยังมีค่าแอดในวันล่าสุดที่มีข้อมูลของช่วงนี้ (${thD(M.lastD,1)}) · Off = วันนั้นไม่มีค่าแอด`+
+    ` · ป้าย <b>ใหม่</b> = เริ่มใช้เงินครั้งแรกภายใน 7 วันล่าสุด · แคมเปญที่ Running หรือติดป้ายใหม่จะแสดงเสมอ ไม่ถูกซ่อนไว้หลังปุ่ม "ดูอีก"`+
     (ch==='fb'?' · <b>เพจ</b> CPAS = ชื่อขึ้นต้นด้วย CPAS · Garage = แคมเปญของเพจ garage · ที่เหลือ = WIBWUB (เกณฑ์เดียวกับรายงานสไลด์รายสัปดาห์)':'')+
     ` · <b>ขั้น Funnel</b> อ่านจากชื่อแคมเปญ: follow/ = Awareness · eng / มีส่วนร่วม / like-comment = Interest · CPAS = Purchase · ที่เหลือ = Decision`+
     ` · ตัววัดต่างกันตามเป้าหมายของแคมเปญ ห้ามเอาต่างเป้าหมายมาเทียบกันตรง ๆ`+
@@ -1525,7 +1553,7 @@ function v2Tab(ch,LG){
   const sty=`--acc:${ACC[ch]};--acc-soft:${ACCS[ch]};--acc-ink:${ACCI[ch]}`;
   const tail=(LG.chart||'')+
     (LG.fold?foldCard('ดูตารางรายวัน / รายเดือน',LG.fold,'fold-'+ch):'')+
-    (LG.fol||'')+folLineCard(FOL_TAB[ch]);
+    (LG.main||'')+(LG.fol||'')+folLineCard(FOL_TAB[ch]);
   if(!M) return `<div class="v2" style="${sty}">`+v2Kpis(ch)+folTabNote(ch)+(LG.head||'')+
     `<div class="card"><h2>แอดละเอียด</h2>`+
     `<div class="note">ยังไม่มีไฟล์ <code>data Ads/ads_detail_${ch}.json</code> — สร้างด้วย <code>python3 scripts/ads/detail_build.py</code></div></div>`+
@@ -1543,7 +1571,7 @@ function v2Tab(ch,LG){
     v2Kpis(ch)+folTabNote(ch)+(LG.head||'')+
     (LG.chart||'')+
     (LG.fold?foldCard('ดูตารางรายวัน / รายเดือน',LG.fold,'fold-'+ch):'')+
-    v2Camp(M)+(LG.extra||'')+
+    (LG.main||'')+v2Camp(M,LG.campTitle)+(LG.extra||'')+
     `<section class="grid2">${v2Funnel(M)}${v2Aud(M)}</section>`+
     foldCard('ตำแหน่งที่โฆษณาแสดง',v2Place(M,true),'place-'+ch)+
     (LG.fol||'')+folLineCard(FOL_TAB[ch])+
@@ -1612,6 +1640,8 @@ function ovMust(ins){
     :'';
   return `<div class="card"><div class="ch"><h2>ต้องจัดการ</h2></div>`+
     `<div class="ins">`+list.slice(0,5).map((t,i)=>`<div class="it"><div class="n">${i+1}</div><div class="tx">${t}</div></div>`).join('')+`</div>`+
+    /* เกิน 5 ข้อไม่ทิ้ง — ต่อท้ายเป็นบรรทัดเดียว ไม่งั้นข้อสังเกตรายช่องทางหายเงียบ ๆ */
+    (list.length>5?`<div class="note">อื่น ๆ: ${list.slice(5).join(' · ')}</div>`:'')+
     tbl+`<div class="note adv">เป็นคำแนะนำจากตัวเลข ทีมการตลาดเป็นผู้ตัดสินใจ</div></div>`;
 }
 /* ---------- ส่วนที่พับไว้ ----------
