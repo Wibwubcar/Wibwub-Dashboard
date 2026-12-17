@@ -427,6 +427,17 @@ function fbSum(src,dates,keys){ const o={}; keys.forEach(k=>o[k]=0);
   dates.forEach(d=>{ const a=src[d]; if(a) keys.forEach((k,i)=>o[k]+=a[i]||0); }); return o; }
 function fbTot(a,b){ return fbSum(FB.days,fbDays(a,b),FB.keys); }
 function fbAcc(k,a,b){ return fbSum((FB.acc_days||{})[k]||{},fbDays(a,b),FB.keys); }
+/* ROAS Facebook (17 ธ.ค. 69 — ผู้ใช้สั่ง: ไม่เอา ROAS CPAS ที่ Meta นับ)
+   = ยอดขาย Shipnity ที่ติดแท็กช่องทาง Facebook (ads_daily.json คีย์ fb_real)
+   ÷ ค่าแอด Facebook ไม่รวม AD3 (CPAS ยอดไปลง Shopee ซึ่งนับในฝั่ง Shopee แล้ว)
+   นับเฉพาะวันที่มีทั้ง fb_real และค่าแอด FB คู่กัน ไม่งั้นสัดส่วนเพี้ยน */
+function fbShip(a,b){
+  const ds=fbDays(a,b).filter(d=>D.days[d]&&D.days[d].fb_real);
+  let g=0,o=0,s=0;
+  ds.forEach(d=>{ g+=D.days[d].fb_real.gmv||0; o+=D.days[d].fb_real.orders||0; });
+  Object.keys(FB.acc_days||{}).filter(k=>k!=='AD3').forEach(k=>{ s+=fbSum(FB.acc_days[k],ds,FB.keys).spend||0; });
+  return {gmv:g,ord:o,spend:s,n:ds.length,roas:s?g/s:NaN};
+}
 /* แคมเปญเดียว -> null ถ้าไม่มีวันไหนอยู่ในช่วง (ห้ามคืน 0 จะโชว์แถวเปล่า) */
 function fbCamp(c,a,b){ const ds=Object.keys(c.dd||{}).filter(d=>d>=a&&d<=b);
   if(!ds.length) return null; const o=fbSum(c.dd,ds,FB.camp_keys); o._n=ds.length; return o; }
@@ -601,8 +612,9 @@ function renderOv(){
       <div><div class="f-l">ค่าโฆษณา</div><div class="f-v num">${baht(R.fb.spend)}</div><div class="f-s num">${delta(R.fb.spend,PR&&PR.fb.spend,1)}</div></div>
       <div><div class="f-l">คนทักแชท</div><div class="f-v num">${int(R.fb.msg)}</div><div class="f-s num">${R.fb.msg?baht2(R.fb.spend/R.fb.msg)+' ต่อแชท':'–'}</div></div>
       <div><div class="f-l">ยอดซื้อที่ FB นับ</div><div class="f-v num">${int(R.fb.purch+R.fb.omni)}</div><div class="f-s num">บนเพจ ${int(R.fb.purch)} · CPAS ${int(R.fb.omni)}</div></div>
-      <div><div class="f-l">ROAS แคตตาล็อก (AD3)</div><div class="f-v num">${R.fb.oval&&R.fb.ad3Spend?x2(div(R.fb.oval,R.fb.ad3Spend)):'ไม่มีในไฟล์'}</div>
-        <div class="f-s num">${R.fb.oval?'มูลค่า '+baht(R.fb.oval)+' ÷ ค่าแอด AD3 '+baht(R.fb.ad3Spend||0):'ต้อง export ใหม่ให้มีคอลัมน์มูลค่า'}</div></div>
+      ${(()=>{const S=fbShip(st.from,st.to);
+        return `<div><div class="f-l">ROAS (ยอดขาย Shipnity แท็ก FB)</div><div class="f-v num">${S.n&&S.spend?x2(S.roas):'–'}</div>
+        <div class="f-s num">${S.n?'ยอด FB '+baht(S.gmv)+' ÷ ค่าแอด (ไม่รวม CPAS) '+baht(S.spend):'ยังไม่มียอดขายคู่กัน'}</div></div>`;})()}
     </div></div>`;
   const chart=`<div class="card"><div class="ch"><h2>ยอดขายและค่าแอดรายวัน</h2>
       <button id="btnTbl" class="link sp">ดูตาราง</button></div>
@@ -1085,17 +1097,19 @@ function dHalves(rows){
 const OBJ={
   msg :{res:'msg',    lab:'ข้อความ',               met:'ต้นทุนต่อแชท',     unit:'แชท'},
   buy :{res:'orders', lab:'ยอดซื้อบนเพจ',          met:'ต้นทุนต่อการซื้อ', unit:'ยอดซื้อ'},
-  cpas:{res:'revenue',lab:'ยอดขาย CPAS (Shopee)',  met:'ROAS',             unit:'ยอดซื้อ', roas:true},
+  cpas:{res:'orders', lab:'ยอดขาย CPAS (Shopee)',  met:'ต้นทุนต่อการซื้อ', unit:'ยอดซื้อ'},   /* 17 ธ.ค. 69: ไม่โชว์ ROAS CPAS */
+  eng :{res:null,     lab:'การมีส่วนร่วม / ผู้ติดตาม',met:'–',               unit:'ผลลัพธ์'},
   plat:{res:'revenue',lab:'ยอดขายบนแพลตฟอร์ม',     met:'ROAS',             unit:'ยอดซื้อ', roas:true},
   lead:{res:'msg',    lab:'ลูกค้าเป้าหมาย',        met:'ต้นทุนต่อ lead',   unit:'lead'},
   none:{res:null,     lab:'ไม่ระบุเป้าหมายในรายงาน',met:'–',               unit:'ผลลัพธ์'}
 };
-const OBJORD=['msg','buy','cpas','plat','lead','none'];
+const OBJORD=['msg','buy','cpas','plat','lead','eng','none'];
 let FBGOAL=null;
 function fbGoalMap(){
   if(FBGOAL) return FBGOAL;
   FBGOAL={};
-  const M={msg:'msg',purchase:'buy',omni:'cpas',lead:'lead',none:'none'};
+  const M={msg:'msg',purchase:'buy',omni:'cpas',lead:'lead',none:'none',
+           engage:'eng',pvisit:'eng',igvisit:'eng',thruplay:'eng'};
   if(fbOn()&&FB.camps) FB.camps.forEach(c=>{FBGOAL[c.name]=M[c.goal]||'none';});
   return FBGOAL;
 }
@@ -1221,8 +1235,9 @@ function v2Kpis(ch){
       v2card('cost','ต้นทุนต่อแชท',T.msg?baht2(T.spend/T.msg):'–',
         delta(div(T.spend,T.msg),Pv&&div(Pv.spend,Pv.msg),1)+tail,
         ds.map(d=>{const r=FB.days[d];return r[gi('msg')]?r[gi('spend')]/r[gi('msg')]:0;}))+
-      v2card('roas','ROAS (CPAS + บนเพจ)',rev?x2(div(rev,T.spend)):muted('ไม่มีในไฟล์'),
-        rev?(delta(div(rev,T.spend),Pv&&div(prev,Pv.spend))+tail):'ต้อง export ใหม่ให้มีคอลัมน์มูลค่าการซื้อ',null)+
+      (()=>{const S=fbShip(st.from,st.to), SP=PR?fbShip(PA,PB):null;
+        return v2card('roas','ROAS (ยอดขาย Shipnity แท็ก FB)',S.n&&S.spend?x2(S.roas):muted('ยังไม่มียอดขายคู่กัน'),
+          S.n?('ยอด FB '+baht(S.gmv)+' ÷ ค่าแอด (ไม่รวม CPAS) '+baht(S.spend)+' · '+delta(S.roas,SP&&SP.n?SP.roas:NaN)+tail):'ไม่มียอดขาย Facebook ใน Shipnity ช่วงนี้',null);})()+
       folV2card('fb'));
   }
   const o=R[ch], p=PR&&PR[ch], K={sh:['shS','shR'],tk:['tkS','tkR'],lz:['lzS','lzR']}[ch];
@@ -1424,7 +1439,7 @@ function v2Aud(M){
   const flat=[];ages.forEach((a,i)=>gens.forEach((g,j)=>{const t=grid[i][j];
     if((t.imp||0)>=1000) flat.push([esc(a)+' '+(GLAB[String(g).toLowerCase()]||g),dCtr(t),t.spend||0]);}));
   flat.sort((x,y)=>y[1]-x[1]);
-  const hasRoas=arr.some(r=>r.revenue!=null);
+  const hasRoas=M.ch!=='fb'&&arr.some(r=>r.revenue!=null);   /* FB: ไม่เอา ROAS CPAS */
   return `<div class="card"><div class="ch"><h2>กลุ่มผู้ชม อายุ × เพศ</h2>`+
     `<div class="seg sm sp" id="segAud" role="group" aria-label="ตัวชี้วัด">`+
     `<button data-m="spend"${met==='spend'?' class="on"':''}>ค่าแอด</button>`+
