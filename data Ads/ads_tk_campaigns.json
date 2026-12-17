@@ -557,93 +557,93 @@
   },
   "dec": {
    "from": "2026-12-01",
-   "to": "2026-12-15",
+   "to": "2026-12-16",
    "product": [
     {
      "name": "19.10.26/Banyakart",
-     "spend": 172167.78,
-     "orders": 2482,
-     "revenue": 608691.36
+     "spend": 191575.06,
+     "orders": 2770,
+     "revenue": 678114.63
     },
     {
      "name": "05.10.26/Interior",
-     "spend": 146770.74,
-     "orders": 1816,
-     "revenue": 475878.67
+     "spend": 156462.97,
+     "orders": 1955,
+     "revenue": 507840.78
     },
     {
      "name": "23.11.26/Refresh wipe",
-     "spend": 126657.72,
-     "orders": 3969,
-     "revenue": 493353.78
+     "spend": 132035.83,
+     "orders": 4171,
+     "revenue": 517373.74
     },
     {
      "name": "17.08.26/Sugar",
-     "spend": 107288.49,
-     "orders": 1343,
-     "revenue": 514674.89
+     "spend": 112882.15,
+     "orders": 1420,
+     "revenue": 542562.94
     },
     {
      "name": "17.08.26/Interior wipe",
-     "spend": 55685.65,
-     "orders": 1815,
-     "revenue": 243243.11
+     "spend": 58705.49,
+     "orders": 1919,
+     "revenue": 257166.25
     },
     {
      "name": "26.10.26/wool dust",
-     "spend": 27465.84,
-     "orders": 284,
-     "revenue": 156571.84
+     "spend": 29136.69,
+     "orders": 301,
+     "revenue": 166317.67
     },
     {
      "name": "18.08.26/AllProduct",
-     "spend": 22522.39,
-     "orders": 373,
-     "revenue": 163573.84
+     "spend": 24230.24,
+     "orders": 402,
+     "revenue": 176017.66
     },
     {
      "name": "21.09.26/Reflex",
-     "spend": 18059.58,
-     "orders": 167,
-     "revenue": 103602
+     "spend": 20566.05,
+     "orders": 191,
+     "revenue": 117433.87
     },
     {
      "name": "16.06.26/Xglass.Spot.Visible",
-     "spend": 13358.08,
-     "orders": 183,
-     "revenue": 72447.11
+     "spend": 14285.5,
+     "orders": 196,
+     "revenue": 77295.06
     },
     {
      "name": "12.11.26/Cleaner",
-     "spend": 12257.37,
-     "orders": 261,
-     "revenue": 52337.28
+     "spend": 13849.49,
+     "orders": 297,
+     "revenue": 59500.01
     },
     {
      "name": "12.11.26/mind-waterless",
-     "spend": 9774.48,
-     "orders": 93,
-     "revenue": 50656
+     "spend": 10088.67,
+     "orders": 94,
+     "revenue": 51305.99
     },
     {
      "name": "12.11.26/Shampoo",
-     "spend": 5542.83,
-     "orders": 84,
-     "revenue": 30908.61
+     "spend": 5706.98,
+     "orders": 85,
+     "revenue": 31288.61
     },
     {
      "name": "04.12.26/SugarWax",
-     "spend": 2432.26,
-     "orders": 26,
-     "revenue": 13044.3
+     "spend": 3000.64,
+     "orders": 31,
+     "revenue": 16753.07
     }
    ],
    "live": [
     {
      "name": "12.12.26/Live all Admin",
      "spend": 980.68,
-     "orders": 131,
-     "revenue": 45987.41
+     "orders": 132,
+     "revenue": 46357.41
     }
    ]
   }
