@@ -319,8 +319,21 @@ const RX={
   FIX_ROAS:0.8,      // 🟡 ปรับ (ROAS): CTR ดี แต่ ROAS ต่ำกว่าเฉลี่ยเท่านี้
   UP_X:0.7,          // 🟢 เพิ่มงบ: ต้นทุนถูกกว่าค่าเฉลี่ยกลุ่มเท่านี้
   UP_ROAS:1.3,       // 🟢 เพิ่มงบ (ROAS): ROAS สูงกว่าค่าเฉลี่ยกลุ่มเท่านี้
-  TODO_MIN:100       // กล่อง "ต้องจัดการก่อน" ข้ามรายการที่ใช้เงินต่ำกว่านี้
+  TODO_MIN:100       // กล่อง "ต้องจัดการ" ข้ามรายการที่ใช้เงินต่ำกว่านี้
 };
+
+/* ===== คอลัมน์ "เพจ" / "ขั้น Funnel" ของตารางแคมเปญ (17 ธ.ค. 69) =====
+   เกณฑ์เพจของ Facebook ใช้ชุดเดียวกับรายงานสไลด์รายสัปดาห์ ห้ามแก้ข้างเดียว
+   CPAS = ชื่อขึ้นต้นด้วย CPAS · Garage = เข้าเกณฑ์ RE_GARAGE · ที่เหลือ = WIBWUB */
+const RE_GARAGE=/xg&spot|24\.06\.26|car detailing|23\.09\.26\/Reflex|b\/u\/26\.11\.26|garage/i;
+function fbPage(n){const s=String(n||'').trim();
+  if(/^cpas/i.test(s)) return 'CPAS';
+  return RE_GARAGE.test(s)?'Garage':'WIBWUB';}
+/* ขั้น Funnel อ่านจากอนุสัญญาการตั้งชื่อแคมเปญของทีม — ลำดับการเช็กห้ามสลับ */
+const RE_STAGE=[[/follow\//i,'Awareness'],[/eng|มีส่วนร่วม|like-comment/i,'Interest'],[/cpas/i,'Purchase']];
+function fnStage(n){const s=String(n||'');
+  for(let i=0;i<RE_STAGE.length;i++) if(RE_STAGE[i][0].test(s)) return RE_STAGE[i][1];
+  return 'Decision';}
 
 const TH=['ม.ค.','ก.พ.','มี.ค.','เม.ย.','พ.ค.','มิ.ย.','ก.ค.','ส.ค.','ก.ย.','ต.ค.','พ.ย.','ธ.ค.'];
 const THF=['มกราคม','กุมภาพันธ์','มีนาคม','เมษายน','พฤษภาคม','มิถุนายน','กรกฎาคม','สิงหาคม','กันยายน','ตุลาคม','พฤศจิกายน','ธันวาคม'];
@@ -345,7 +358,7 @@ const muted=s=>'<span style="color:var(--muted)">'+s+'</span>';
 
 let D=null,P=null,TKC=null,FB=null,DAYS=[],MIN='',MAX='';
 const charts={};
-const st={preset:'thisMonth',from:'',to:'',view:'overview',shMonth:'',tkMonth:'',tkCamp:'gmax',shAll:false,tkAll:false};
+const st={preset:'thisMonth',from:'',to:'',view:'overview',shMonth:'',tkMonth:'',tkCamp:'gmax',shAll:false,tkAll:false,fold:{}};
 let R=null,PR=null,NN=0,PA='',PB='';
 
 /* ---------- รวมตัวเลขตามช่วง ----------
@@ -530,12 +543,10 @@ function render(){
   PR=(PA>=MIN)?sum(PA,PB):null;
   document.querySelectorAll('#tabs button').forEach(t=>t.classList.toggle('on',t.dataset.v===st.view));
   document.getElementById('sub').textContent=`ช่วงที่เลือก ${thR(a,b)} (${NN} วัน)`+(PR?` · เทียบกับ ${thR(PA,PB)}`:'');
-  if(st.view==='overview'){
-    destroyCharts(); renderOv();
-    const h=dTodo();                     // กล่อง "ต้องจัดการก่อน" รวมทุกช่องทาง
-    if(h){ const m=document.getElementById('main'); m.insertAdjacentHTML('beforeend',h);
-      m.querySelectorAll('[data-go]').forEach(el=>el.onclick=()=>setView(el.dataset.go)); }
-  } else renderTabBody(CHOF[st.view]);
+  /* 17 ธ.ค. 69: กล่อง "ต้องจัดการ" ย้ายขึ้นไปอยู่บนสุดในตัว renderOv แล้ว
+     จึงไม่ต้องต่อท้ายด้วย insertAdjacentHTML เหมือนกล่อง "ต้องจัดการก่อน" ของเดิม */
+  if(st.view==='overview'){ destroyCharts(); renderOv(); }
+  else renderTabBody(CHOF[st.view]);
 }
 function statusChips(){
   const cov=D.coverage||{};
@@ -549,9 +560,11 @@ function oneLine(txt,legs){
   return `<div class="card hero one"><div class="big">${txt}</div>`+
     (legs?`<div class="leg">${legs.map(s=>'<span>'+s+'</span>').join('')}</div>`:'')+'</div>';
 }
-function dayTableHtml(id){ return `<div class="scroll" id="${id}"></div>`; }
 
-/* ======================= ภาพรวม ======================= */
+/* ======================= ภาพรวม =======================
+   ลำดับหน้า 17 ธ.ค. 69 (ผู้ใช้สั่ง): ต้องจัดการ -> สรุป/การ์ด -> เทียบความคุ้มทุกแพลตฟอร์ม
+   -> กราฟรายวัน -> ตารางรายวัน/แนวโน้มรายเดือน (พับ) -> ผู้ติดตาม -> หมายเหตุ (พับ)
+   กล่อง "สิ่งที่ควรรู้ช่วงนี้" กับ "ต้องจัดการก่อน" ยุบเป็นกล่องเดียวชื่อ "ต้องจัดการ" บนสุด */
 function renderOv(){
   const roas=div(R.real,R.spendR), ratio=div(R.spendR,R.real);
   const pratio=PR?div(PR.spendR,PR.real):NaN;
@@ -591,6 +604,7 @@ function renderOv(){
     <tbody>${trs}</tbody></table></div>
     <div class="note">แถบเป็นสีส้มเมื่อค่าแอดเกิน 25% ของยอดขาย · กดแถวเพื่อไปแท็บของแพลตฟอร์มนั้น
     · ${fbNote}</div></div>`;
+  /* ข้อสังเกตที่เหลือหลังย้ายเรื่อง "ค่าแอด Shopee ขาดกี่วัน" ไปเป็นข้อแรกของกล่อง "ต้องจัดการ" */
   const ins=[];
   if(rows.length){ const w1=rows.slice().sort((x,y)=>div(y.o.spend,y.o.real)-div(x.o.spend,x.o.real))[0];
     ins.push(`<b>${w1.n}</b> ใช้ค่าแอดหนักสุดเทียบยอดขาย <b>${pct(div(w1.o.spend,w1.o.real))}</b> (ROAS ${x2(div(w1.o.real,w1.o.spend))})`);}
@@ -599,12 +613,6 @@ function renderOv(){
   if(PR){ let best=null; rows.forEach(r=>{const p=PR[r.k].real; if(!p) return; const g=(r.o.real-p)/p;
       if(!best||Math.abs(g)>Math.abs(best.g)) best={n:r.n,g};});
     if(best) ins.push(`<b>${best.n}</b> ยอดขาย${best.g>0?'เพิ่มขึ้น':'ลดลง'} <b>${(Math.abs(best.g)*100).toFixed(1)}%</b> เทียบช่วงก่อนหน้า`);}
-  const miss=R.n-R.sh.adsDays;
-  if(miss>0){const gap=R.days.filter(d=>!D.days[d].sh_ads);
-    ins.push(`ค่าแอด Shopee ไม่มีข้อมูล <b>${int(miss)}</b> วัน (${thD(gap[0],1)}${gap.length>1?' – '+thD(gap[gap.length-1],1):''}) วันที่ขาด<b>ไม่ถูกนับเป็น 0</b>`);}
-  const insHtml=`<div class="card"><h2>สิ่งที่ควรรู้ช่วงนี้</h2><div class="ins">`+
-    ins.slice(0,4).map((t,i)=>`<div class="it"><div class="n">${i+1}</div><div class="tx">${t}</div></div>`).join('')+`</div></div>`;
-  const rev=R.fb.oval+R.fb.pval;
   const fbCard=`<div class="card"><div class="ch">
       <h2><span class="pf"><i style="background:${C.fb};width:10px;height:10px;border-radius:3px"></i>Facebook Ads</span></h2>
       <button class="link sp" data-go="facebook">ดูแยก 5 บัญชี →</button></div>
@@ -616,37 +624,28 @@ function renderOv(){
         return `<div><div class="f-l">ROAS (ยอดขาย Shipnity แท็ก FB)</div><div class="f-v num">${S.n&&S.spend?x2(S.roas):'–'}</div>
         <div class="f-s num">${S.n?'ยอด FB '+baht(S.gmv)+' ÷ ค่าแอด (ไม่รวม CPAS) '+baht(S.spend):'ยังไม่มียอดขายคู่กัน'}</div></div>`;})()}
     </div></div>`;
-  const chart=`<div class="card"><div class="ch"><h2>ยอดขายและค่าแอดรายวัน</h2>
-      <button id="btnTbl" class="link sp">ดูตาราง</button></div>
+  const bad=badDayNote('all');
+  const chart=`<div class="card"><h2>ยอดขายและค่าแอดรายวัน</h2>
     <div class="cw"><canvas id="cDay"></canvas></div>
-    <div class="note">ความสูงของแท่ง = ยอดขายจริง (รวม Facebook) · ส่วนสีเข้มด้านล่าง = ค่าแอด (รวม Facebook)</div>
-    <div id="tblWrap" style="display:none;margin-top:14px" class="scroll"></div></div>`;
-  const mon=`<div class="card"><h2>แนวโน้มรายเดือน</h2>
-    <div class="cw" style="height:220px"><canvas id="cMon"></canvas></div>
-    <div class="note">ตัวเลขจากไฟล์รายงานรายเดือนของแต่ละแพลตฟอร์ม ไม่ขึ้นกับช่วงวันที่ด้านบน</div></div>`;
-  document.getElementById('main').innerHTML=statusChips()+hero+kpis+`<div class="two">${table}${insHtml}</div>${chart}
-     <div style="margin-top:14px">${fbCard}</div><div style="margin-top:14px">${mon}</div>
-     <div style="margin-top:14px">${folChartCard()}</div>
-     <div style="margin-top:14px">${folLineCard()}</div>
-     <details><summary>ตัวเลขในหน้านี้มาจากไหน</summary><div class="body">
-       <p><b>ยอดขายจริง</b> นับ Shopee + TikTok + Lazada + Facebook — 3 ช่องแรกเป็นยอดที่ขายบนแพลตฟอร์มโดยตรง ส่วน <b>Facebook</b> มาจากออเดอร์ใน Shipnity ที่ติดป้ายช่องทาง Facebook (<code>ช่องทางติดต่อ = facebook</code> นับยอดออเดอร์ครั้งเดียวต่อเลขที่ออเดอร์) <b>รวมออเดอร์จากเพจที่ไม่ได้มาจากแอดด้วย</b> จึงอ่านว่า “ยอดที่ช่องทาง Facebook ทำได้” ไม่ใช่ “ยอดที่แอดทำได้” · ยังไม่รวม LINE · Carcare · POS · เว็บไซต์ · เบิกของ จึงน้อยกว่าหน้า “การตลาด vs ยอดขาย” ที่นับครบ 11 ช่องทาง</p>
-       <p><b>ค่าแอด ÷ ยอดขาย และ ROAS</b> คิดจากค่าแอด 4 ช่องทางรวม Facebook แล้ว (ตั้งแต่ 23 พ.ย. 69) · ค่าแอด Facebook ของวันที่ยังไม่มียอดขายจริงคู่กัน <b>ไม่ถูกนับ</b> เพื่อไม่ให้สัดส่วนเพี้ยน — เดือน มี.ค. 2569 ไม่มีไฟล์ออเดอร์ให้ย้อน จึงเป็นช่วงเดียวที่ยังไม่มียอด Facebook · AD3 เป็น CPAS ยอดไปลง Shopee ซึ่งนับอยู่ใน Shopee แล้ว ไม่ได้นับซ้ำในฝั่ง Facebook</p>
-       <p><b>ยอดจาก Ads ของแพลตฟอร์ม</b> มักสูงกว่ายอดขายจริง เพราะแพลตฟอร์มนับออเดอร์ให้โฆษณาถ้าลูกค้าเคยเห็นหรือคลิกภายในช่วงเวลาหนึ่ง ออเดอร์เดียวอาจถูกนับให้หลายแคมเปญ และนับก่อนหักยกเลิก/คืนเงิน จึงควรดู “ค่าแอด ÷ ยอดขายจริง” เป็นหลัก</p>
-       <p><b>ค่าแอด Shopee</b> ย้อนดูได้ประมาณ 185 วัน วันที่เก่ากว่านั้นไม่มีข้อมูลและ<b>ไม่ถูกนับเป็น 0</b></p>
-       <p><b>Facebook</b> มาจาก <code>data Ads/facebook/daily/FBD_*.csv</code> → <code>scripts/ads/fb_daily.py</code> → <code>facebook/fb_daily.json</code> ชุดเดียวกับที่หน้า “การตลาด vs ยอดขาย” ใช้ · ROAS คิดจาก Σมูลค่าการซื้อ ÷ Σค่าโฆษณา · ROAS ของบัญชีที่ยิงเพื่อทักแชทนับเฉพาะยอดที่ Facebook ตามรอยได้เอง ไม่รวมยอดที่ปิดการขายในแชทแล้วไปลงที่ Shipnity</p>
-       <p><b>ค่าธรรมเนียมแพลตฟอร์ม · ต้นทุนรวม · ROAS หลังหักค่าธรรมเนียม</b> ย้ายไปอยู่หน้า “การตลาด vs ยอดขาย” ทั้งหมดแล้ว เพื่อไม่ให้ข้อมูลชุดเดียวกันโชว์ 2 ที่</p>
-       <p style="color:var(--muted)" id="srcNote"></p>
-     </div></details>`;
-  document.getElementById('srcNote').textContent=(D.source_note||'')+' '+((P&&P.note)||'');
+    <div class="note">ความสูงของแท่ง = ยอดขายจริง (รวม Facebook) · ส่วนสีเข้มด้านล่าง = ค่าแอด (รวม Facebook)${bad?' · '+esc(bad):''}</div></div>`;
+  const fold=`<h3>ตารางรายวัน</h3>`+
+    `<div class="scroll"><table><thead><tr><th>วันที่</th><th>ยอดขายจริง</th><th>ค่าแอด</th><th>÷ยอดขาย</th></tr></thead><tbody>`+
+    R.days.slice().reverse().map(d=>{const v=dayV(d);
+      return `<tr><td>${thD(d,1)}</td><td class="num">${baht(v.real)}</td><td class="num">${baht(v.ads)}</td><td class="num">${pct(div(v.ads,v.real))}</td></tr>`;}).join('')+
+    `</tbody></table></div>`+
+    `<h3>แนวโน้มรายเดือน</h3><div class="cw" style="height:220px"><canvas id="cMon"></canvas></div>`+
+    `<p class="note">ตัวเลขจากไฟล์รายงานรายเดือนของแต่ละแพลตฟอร์ม ไม่ขึ้นกับช่วงวันที่ด้านบน</p>`;
+  document.getElementById('main').innerHTML=statusChips()+ovMust(ins)+hero+kpis+table+
+     `<div style="margin-top:14px">${fbCard}</div>${chart}`+
+     foldCard('ดูตารางรายวัน / รายเดือน',fold,'fold-ov')+
+     `<div style="margin-top:14px">${folChartCard()}</div>`+
+     `<div style="margin-top:14px">${folLineCard()}</div>`+
+     notesSection(null);
+  const sn=document.getElementById('srcNote');
+  if(sn) sn.textContent=(D.source_note||'')+' '+((P&&P.note)||'');
   document.querySelectorAll('#tPf tr.go,[data-go]').forEach(el=>el.onclick=()=>setView(el.dataset.go));
-  document.getElementById('btnTbl').onclick=()=>{const w=document.getElementById('tblWrap');
-    const open=w.style.display==='none';
-    if(open&&!w.innerHTML) w.innerHTML=`<table><thead><tr><th>วันที่</th><th>ยอดขายจริง</th><th>ค่าแอด</th><th>÷ยอดขาย</th></tr></thead><tbody>`+
-      R.days.slice().reverse().map(d=>{const v=dayV(d);
-        return `<tr><td>${thD(d,1)}</td><td class="num">${baht(v.real)}</td><td class="num">${baht(v.ads)}</td><td class="num">${pct(div(v.ads,v.real))}</td></tr>`;}).join('')+'</tbody></table>';
-    w.style.display=open?'block':'none'; document.getElementById('btnTbl').textContent=open?'ซ่อนตาราง':'ดูตาราง';};
   stackChart('day','cDay',R.days,R.days.map(d=>dayV(d).ads),R.days.map(d=>dayV(d).real),C.pri,'ยอดขายจริง','ค่าแอด');
-  drawMon(); drawFol(); drawFolLine();
+  drawMon(); drawFol(); drawFolLine(); wireFolds();
 }
 function drawMon(){
   if(!P||!P.months) return;
@@ -675,11 +674,6 @@ function renderSh(){
     `Shopee: ค่าแอด <b>${baht(s.spend)}</b> กับยอดขายจริง <b>${baht(s.real)}</b> — ใช้ค่าแอดไป <b>${pct(ratio)}</b> ของยอดขาย (ROAS <b>${x2(div(s.real,s.spend))}</b>)`,
     [`ยอดที่ Shopee นับให้โฆษณา broad ${baht(s.broad)}`,`direct ${baht(s.direct)}`,
      `${int(s.ord)} ออเดอร์จริง · ${int(s.adsOrd)} ออเดอร์จาก Ads`, missNote].filter(Boolean));
-  const kpis=`<div class="kpis">
-    ${kpi('ยอดขายจริง',baht(s.real),int(s.ord)+' ออเดอร์',delta(s.real,p&&p.real))}
-    ${kpi('ค่าโฆษณา',baht(s.spend),'ทุกประเภทโฆษณา',delta(s.spend,p&&p.spend,1))}
-    ${kpi('ค่าแอด ÷ ยอดขาย',pct(ratio),'',deltaPt(ratio,p&&div(p.spend,p.real)))}
-    ${kpi('ROAS จากยอดจริง',x2(div(s.real,s.spend)),'ตามแพลตฟอร์ม (broad) '+x2(div(s.broad,s.spend)),delta(div(s.real,s.spend),p&&div(p.real,p.spend)))}</div>`;
   if(!st.shMonth) st.shMonth=defMonth();
   const M=(P.months||{})[st.shMonth]||{}, S=M.shopee||{};
   const list=(S.campaigns||[]).slice().sort((x,y)=>(y.spend||0)-(x.spend||0));
@@ -693,8 +687,10 @@ function renderSh(){
       <td class="num">${int(c.imp)}</td><td class="num">${int(c.clicks)}</td>
       <td class="num">${c.ctr!=null?pct2(+c.ctr):'–'}</td></tr>`).join('')
     || `<tr><td colspan="10" style="text-align:center;padding:18px;color:var(--muted)">ไม่มีข้อมูลแคมเปญในเดือนนี้</td></tr>`;
-  const camp=`<div class="card"><div class="ch"><h2>แคมเปญ Shopee</h2>
-      <span class="note" style="margin:0">ตามไฟล์ export รายเดือน ไม่ขึ้นกับช่วงวันที่ด้านบน</span>
+  /* ตารางแคมเปญรายเดือนจากไฟล์ export — ย้ายเข้าส่วนพับ 17 ธ.ค. 69
+     (ตารางแคมเปญตัวจริงของหน้านี้คือตารางเดียวที่อ่านจาก ads_detail_sh.json) */
+  const camp=`<h3>แคมเปญรายเดือนจากไฟล์ export</h3>
+    <div class="ch"><span class="note" style="margin:0">ยอดรวมทั้งเดือน ไม่ขึ้นกับช่วงวันที่ด้านบน</span>
       <span class="sp">${monthSel('shMonthSel',st.shMonth)}</span></div>
     <div class="scroll"><table>
       <thead><tr><th>แคมเปญ</th><th>ค่าโฆษณา</th><th>สัดส่วนค่าแอด</th><th>ยอดขาย (Ads)</th><th>ROAS</th><th>ออเดอร์</th><th>CPA</th><th>Impressions</th><th>คลิก</th><th>CTR</th></tr></thead>
@@ -702,10 +698,11 @@ function renderSh(){
         <td class="num">${baht(S.revenue)}</td><td class="num">${x2(div(S.revenue,S.spend))}</td><td class="num">${int(S.orders)}</td>
         <td class="num">${S.orders?baht2(S.spend/S.orders):'–'}</td><td class="num">${int(S.imp)}</td><td class="num">${int(S.clicks)}</td>
         <td class="num">${S.imp?pct2(S.clicks/S.imp*100):'–'}</td></tr></tbody></table></div>
-    ${moreBtn('shMore',list.length,st.shAll)}</div>`;
+    ${moreBtn('shMore',list.length,st.shAll)}`;
+  const bad=badDayNote('sh');
   const chart=`<div class="card"><h2>ยอดขายและค่าแอดรายวัน — Shopee</h2>
     <div class="cw"><canvas id="cShDay"></canvas></div>
-    <div class="note">ความสูงของแท่ง = ยอดขายจริงของ Shopee · ส่วนสีเข้มด้านล่าง = ค่าแอด Shopee · วันที่ไม่มีข้อมูลค่าแอดจะไม่มีส่วนสีเข้ม (ไม่ได้แปลว่าไม่ได้ลงโฆษณา)</div></div>`;
+    <div class="note">ความสูงของแท่ง = ยอดขายจริงของ Shopee · ส่วนสีเข้มด้านล่าง = ค่าแอด Shopee · วันที่ไม่มีข้อมูลค่าแอดจะไม่มีส่วนสีเข้ม (ไม่ได้แปลว่าไม่ได้ลงโฆษณา)${bad?' · '+esc(bad):''}</div></div>`;
   const types=[['โฆษณาสินค้า','product'],['โฆษณาคำค้นหา/ร้านค้า','search'],['Live','live']].map(([n,k])=>{const x=s.t[k];
     return `<tr><td>${n}</td><td class="num">${baht(x.s)}</td><td class="num">${pct(div(x.s,s.spend),0)}</td>
       <td class="num">${baht(x.b)}</td><td class="num">${baht(x.d)}</td><td class="num">${x2(div(x.b,x.s))}</td>
@@ -716,8 +713,8 @@ function renderSh(){
     return `<tr><td>${thD(d)}</td><td class="num">${int(v.shR)}</td><td class="num">${int(v.shO)}</td><td class="num">${int(v.shB)}</td>
       <td class="num">${int(v.shD)}</td><td class="num">${int(v.shSp)}</td><td class="num">${int(v.shSs)}</td><td class="num">${int(v.shSl)}</td>
       <td class="num">${int(v.shS)}</td><td class="num">${pct(div(v.shS,v.shR))}</td><td class="num">${x2(div(v.shR,v.shS))}</td></tr>`;}).join('');
-  const det=`<details><summary>รายละเอียดและหมายเหตุ — Shopee</summary><div class="body">
-    <h3>แยกตามประเภทโฆษณา (${thR(st.from,st.to)})</h3>
+  const fold=camp+
+    `<h3>แยกตามประเภทโฆษณา (${thR(st.from,st.to)})</h3>
     <div class="scroll"><table><thead><tr><th>ประเภท</th><th>ค่าโฆษณา</th><th>สัดส่วน</th><th>ยอด broad</th><th>ยอด direct</th><th>ROAS</th><th>ออเดอร์</th><th>ต้นทุน/ออเดอร์</th></tr></thead>
       <tbody>${types}<tr class="tot"><td>รวม</td><td class="num">${baht(s.spend)}</td><td class="num">100%</td>
         <td class="num">${baht(s.broad)}</td><td class="num">${baht(s.direct)}</td><td class="num">${x2(div(s.broad,s.spend))}</td>
@@ -728,17 +725,13 @@ function renderSh(){
       <tbody>${dayRows}<tr class="tot"><td>รวม ${R.n} วัน${s.adsDays<R.n?' (ค่าแอด '+s.adsDays+' วัน)':''}</td>
         <td class="num">${int(s.real)}</td><td class="num">${int(s.ord)}</td><td class="num">${int(s.broad)}</td><td class="num">${int(s.direct)}</td>
         <td class="num">${int(s.t.product.s)}</td><td class="num">${int(s.t.search.s)}</td><td class="num">${int(s.t.live.s)}</td>
-        <td class="num">${int(s.spend)}</td><td class="num">${pct(ratio)}</td><td class="num">${x2(div(s.real,s.spend))}</td></tr></tbody></table></div>
-    <h3>หมายเหตุ</h3>
-    <p><b>ค่าแอด Shopee ย้อนดูได้ประมาณ 185 วัน</b> วันที่เก่ากว่านั้นไม่มีข้อมูลและ<b>ไม่ถูกนับเป็น 0</b> ค่าแอดรวม · % ต่อยอดขาย · ROAS จึงคิดจากวันที่มีข้อมูลเท่านั้น ส่วนยอดขายจริงและออเดอร์ครบทุกวัน</p>
-    <p><b>ยอดจาก Ads สูงกว่ายอดขายจริงได้</b> เพราะ Shopee นับออเดอร์ให้โฆษณาถ้าลูกค้าเคยเห็นหรือคลิกภายในช่วงเวลาหนึ่ง (broad นับกว้างที่สุด · direct นับเฉพาะสินค้าที่คลิกโดยตรง) ออเดอร์เดียวอาจถูกนับให้หลายแคมเปญ และนับก่อนหักยกเลิก/คืนเงิน</p>
-    <p><b>ตารางแคมเปญเป็นยอดรวมทั้งเดือน</b> จากไฟล์ export ไม่ได้ตัดตามช่วงวันที่ด้านบน จึงเทียบกับการ์ดด้านบนตรง ๆ ไม่ได้</p>
-    </div></details>`;
-  document.getElementById('main').innerHTML=statusChips()+v2Tab('sh')+v2Legacy('Shopee',head+camp+'<div style="margin-top:14px">'+chart+'</div>'+det);
-  const sel=document.getElementById('shMonthSel'); sel.onchange=()=>{st.shMonth=sel.value;st.shAll=false;render();};
+        <td class="num">${int(s.spend)}</td><td class="num">${pct(ratio)}</td><td class="num">${x2(div(s.real,s.spend))}</td></tr></tbody></table></div>`;
+  document.getElementById('main').innerHTML=statusChips()+v2Tab('sh',{head:head,chart:chart,fold:fold});
+  const sel=document.getElementById('shMonthSel'); if(sel) sel.onchange=()=>{st.shMonth=sel.value;st.shAll=false;render();};
   const mb=document.getElementById('shMore'); if(mb) mb.onclick=()=>{st.shAll=!st.shAll;render();};
   stackChart('shDay','cShDay',R.days,R.days.map(d=>dayV(d).shS),R.days.map(d=>dayV(d).shR),C.sh,'ยอดขายจริง','ค่าแอด');
 }
+
 
 /* ======================= TikTok ======================= */
 function renderTk(){
@@ -747,11 +740,6 @@ function renderTk(){
     `TikTok: ค่าแอด GMV Max <b>${baht(t.spend)}</b> กับยอดขายจริง <b>${baht(t.real)}</b> — ใช้ค่าแอดไป <b>${pct(ratio)}</b> ของยอดขาย (ROAS <b>${x2(div(t.real,t.spend))}</b>)`,
     [`ยอดที่ TikTok นับให้ GMV Max ${baht(t.gmv)}`,`${int(t.ord)} ออเดอร์จริง · ${int(t.adsOrd)} ออเดอร์จาก Ads`,
      'ยังไม่รวม Business Ads (มีแต่ยอดรายเดือน)']);
-  const kpis=`<div class="kpis">
-    ${kpi('ยอดขายจริง',baht(t.real),int(t.ord)+' ออเดอร์',delta(t.real,p&&p.real))}
-    ${kpi('ค่าโฆษณา (GMV Max)',baht(t.spend),'ยังไม่รวม Business Ads',delta(t.spend,p&&p.spend,1))}
-    ${kpi('ค่าแอด ÷ ยอดขาย',pct(ratio),'',deltaPt(ratio,p&&div(p.spend,p.real)))}
-    ${kpi('ROAS จากยอดจริง',x2(div(t.real,t.spend)),'ตามแพลตฟอร์ม '+x2(div(t.gmv,t.spend)),delta(div(t.real,t.spend),p&&div(p.real,p.spend)))}</div>`;
   if(!st.tkMonth) st.tkMonth=defMonth();
   const M=(P.months||{})[st.tkMonth]||{}, TKm=M.tiktok||{}, tab=st.tkCamp;
   let head2,trs,tot='',n=0,empty='ไม่มีข้อมูลแคมเปญในเดือนนี้';
@@ -798,15 +786,16 @@ function renderTk(){
   }
   const cols=(head2.match(/<th/g)||[]).length;
   if(!trs) trs=`<tr><td colspan="${cols}" style="text-align:center;padding:18px;color:var(--muted)">${empty}</td></tr>`;
-  const camp=`<div class="card"><div class="ch"><h2>แคมเปญ TikTok</h2>
-      <div class="seg sm" id="segTkCamp"><button data-t="gmax">GMV Max</button><button data-t="glive">LIVE GMV Max</button><button data-t="biz">Business Ads</button></div>
+  const camp=`<h3>แคมเปญรายเดือนจากไฟล์ export / API</h3>
+    <div class="ch"><div class="seg sm" id="segTkCamp"><button data-t="gmax">GMV Max</button><button data-t="glive">LIVE GMV Max</button><button data-t="biz">Business Ads</button></div>
       <span class="sp">${monthSel('tkMonthSel',st.tkMonth)}</span></div>
     <div class="scroll"><table><thead>${head2}</thead><tbody>${trs}${tot}</tbody></table></div>
     ${moreBtn('tkMore',n,st.tkAll)}
-    <div class="note">ตามไฟล์ export / API รายเดือน ไม่ขึ้นกับช่วงวันที่ด้านบน</div></div>`;
+    <p class="note">ยอดรวมรายเดือน ไม่ขึ้นกับช่วงวันที่ด้านบน</p>`;
+  const bad=badDayNote('tk');
   const chart=`<div class="card"><h2>ยอดขายและค่าแอดรายวัน — TikTok</h2>
     <div class="cw"><canvas id="cTkDay"></canvas></div>
-    <div class="note">ความสูงของแท่ง = ยอดขายจริงของ TikTok · ส่วนสีเข้มด้านล่าง = ค่าแอด GMV Max (Product + LIVE)</div></div>`;
+    <div class="note">ความสูงของแท่ง = ยอดขายจริงของ TikTok · ส่วนสีเข้มด้านล่าง = ค่าแอด GMV Max (Product + LIVE)${bad?' · '+esc(bad):''}</div></div>`;
   const types=[['Product GMV Max','product'],['LIVE GMV Max','live']].map(([nm,k])=>{const x=t.t[k];
     return `<tr><td>${nm}</td><td class="num">${baht(x.s)}</td><td class="num">${pct(div(x.s,t.spend),0)}</td>
       <td class="num">${baht(x.g)}</td><td class="num">${x2(div(x.g,x.s))}</td><td class="num">${int(x.o)}</td>
@@ -815,31 +804,27 @@ function renderTk(){
     return `<tr><td>${thD(d)}</td><td class="num">${int(v.tkR)}</td><td class="num">${int(v.tkO)}</td>
       <td class="num">${int(v.tkGp)}</td><td class="num">${int(v.tkGl)}</td><td class="num">${int(v.tkSp)}</td><td class="num">${int(v.tkSl)}</td>
       <td class="num">${int(v.tkS)}</td><td class="num">${pct(div(v.tkS,v.tkR))}</td><td class="num">${x2(div(v.tkR,v.tkS))}</td></tr>`;}).join('');
-  const det=`<details><summary>รายละเอียดและหมายเหตุ — TikTok</summary><div class="body">
-    <h3>แยกตามประเภทโฆษณา (${thR(st.from,st.to)})</h3>
+  const fold=camp+
+    `<h3>แยกตามประเภทโฆษณา (${thR(st.from,st.to)})</h3>
     <div class="scroll"><table><thead><tr><th>ประเภท</th><th>ค่าโฆษณา</th><th>สัดส่วน</th><th>ยอดจาก Ads</th><th>ROAS</th><th>ออเดอร์</th><th>ต้นทุน/ออเดอร์</th></tr></thead>
       <tbody>${types}<tr class="tot"><td>รวม</td><td class="num">${baht(t.spend)}</td><td class="num">100%</td>
         <td class="num">${baht(t.gmv)}</td><td class="num">${x2(div(t.gmv,t.spend))}</td><td class="num">${int(t.adsOrd)}</td>
         <td class="num">${t.adsOrd?baht2(t.spend/t.adsOrd):'–'}</td></tr></tbody></table></div>
-    <p class="note">ตัวเลขรายวันเป็น GMV Max เท่านั้น (Product + LIVE) — ยังไม่รวม Business Ads (C-Ads) ซึ่งมีเฉพาะยอดรายเดือน ดูได้ในตารางแคมเปญแท็บ Business Ads</p>
+    <p class="note">ตัวเลขรายวันเป็น GMV Max เท่านั้น (Product + LIVE) — ยังไม่รวม Business Ads (C-Ads) ซึ่งมีเฉพาะยอดรายเดือน ดูได้ในตารางแคมเปญรายเดือนแท็บ Business Ads</p>
     <h3>ตารางรายวัน</h3>
     <div class="scroll"><table><thead><tr><th>วันที่</th><th>ยอดขายจริง</th><th>ออเดอร์</th><th>GMV Max Product</th><th>GMV Max LIVE</th><th>ค่าแอด Product</th><th>ค่าแอด LIVE</th><th>ค่าแอดรวม</th><th>÷ยอดจริง</th><th>ROAS จริง</th></tr></thead>
       <tbody>${dayRows}<tr class="tot"><td>รวม ${R.n} วัน</td><td class="num">${int(t.real)}</td><td class="num">${int(t.ord)}</td>
         <td class="num">${int(t.t.product.g)}</td><td class="num">${int(t.t.live.g)}</td><td class="num">${int(t.t.product.s)}</td>
         <td class="num">${int(t.t.live.s)}</td><td class="num">${int(t.spend)}</td><td class="num">${pct(ratio)}</td>
-        <td class="num">${x2(div(t.real,t.spend))}</td></tr></tbody></table></div>
-    <h3>หมายเหตุ</h3>
-    <p><b>ค่าโฆษณารายวันของ TikTok เป็น GMV Max เท่านั้น</b> (Product + LIVE) ยังไม่รวม Business Ads ซึ่งมีเฉพาะยอดรวมรายเดือน — การ์ด “ค่าโฆษณา” ด้านบนจึงต่ำกว่าค่าโฆษณา TikTok ทั้งหมดจริง</p>
-    <p><b>รายแคมเปญ GMV Max / LIVE</b> ดึงจาก API (<code>ads_tk_campaigns.json</code>) ครบทุกแคมเปญรวมที่ถูกลบแล้ว · เดือนที่ยังไม่มีไฟล์ API จะถอยไปใช้ไฟล์ export รายเดือนซึ่งบางเดือนมีแต่ยอดรวม</p>
-    <p><b>ยอดจาก GMV Max สูงกว่ายอดขายจริงได้</b> เพราะ TikTok นับ attribution เอง และนับก่อนหักยกเลิก/คืนเงิน จึงควรดู “ค่าแอด ÷ ยอดขายจริง” เป็นหลัก</p>
-    </div></details>`;
-  document.getElementById('main').innerHTML=statusChips()+v2Tab('tk')+v2Legacy('TikTok',head+camp+'<div style="margin-top:14px">'+chart+'</div>'+det);
+        <td class="num">${x2(div(t.real,t.spend))}</td></tr></tbody></table></div>`;
+  document.getElementById('main').innerHTML=statusChips()+v2Tab('tk',{head:head,chart:chart,fold:fold});
   document.querySelectorAll('#segTkCamp button').forEach(b=>{b.classList.toggle('on',b.dataset.t===tab);
     b.onclick=()=>{st.tkCamp=b.dataset.t;st.tkAll=false;render();};});
-  const sel=document.getElementById('tkMonthSel'); sel.onchange=()=>{st.tkMonth=sel.value;st.tkAll=false;render();};
+  const sel=document.getElementById('tkMonthSel'); if(sel) sel.onchange=()=>{st.tkMonth=sel.value;st.tkAll=false;render();};
   const mb=document.getElementById('tkMore'); if(mb) mb.onclick=()=>{st.tkAll=!st.tkAll;render();};
   stackChart('tkDay','cTkDay',R.days,R.days.map(d=>dayV(d).tkS),R.days.map(d=>dayV(d).tkR),C.tk,'ยอดขายจริง','ค่าแอด');
 }
+
 
 /* ======================= Lazada ======================= */
 function renderLz(){
@@ -852,12 +837,7 @@ function renderLz(){
     `Lazada: ค่าแอด <b>${baht(z.spend)}</b> กับยอดขายจริง <b>${baht(z.real)}</b> — ใช้ค่าแอดไป <b>${pct(ratio)}</b> ของยอดขาย (ROAS <b>${x2(div(z.real,z.spend))}</b>)`,
     [`ยอดที่ Lazada นับให้โฆษณา ${baht(z.gmv)}`,`${int(z.ord)} ออเดอร์จริง · ${int(z.adsOrd)} ออเดอร์จาก Ads`,
      `มีข้อมูล ${int(z.days)} วันในช่วงนี้`]);
-  const kpis=`<div class="kpis">
-    ${kpi('ยอดขายจริง',baht(z.real),int(z.ord)+' ออเดอร์',delta(z.real,p&&p.real))}
-    ${kpi('ค่าโฆษณา',baht(z.spend),'Sponsored รวมทุกแคมเปญ',delta(z.spend,p&&p.spend,1))}
-    ${kpi('ค่าแอด ÷ ยอดขาย',pct(ratio),'',deltaPt(ratio,p&&div(p.spend,p.real)))}
-    ${kpi('ROAS จากยอดจริง',x2(div(z.real,z.spend)),'ตามแพลตฟอร์ม '+x2(div(z.gmv,z.spend)),delta(div(z.real,z.spend),p&&div(p.real,p.spend)))}</div>`;
-  /* Lazada ไม่มีรายแคมเปญในไฟล์ จึงสรุปเป็นรายเดือนแทน (รวมเองจากรายวัน) */
+  /* Lazada ไม่มีรายแคมเปญในไฟล์รายวัน จึงสรุปเป็นรายเดือนแทน (รวมเองจากรายวัน) */
   const by={}; R.days.forEach(d=>{const v=dayV(d); if(!v.hasLz) return; const m=d.slice(0,7);
     const o=by[m]||(by[m]={real:0,ord:0,spend:0,gmv:0,imp:0,clicks:0,n:0});
     o.real+=v.lzR; o.ord+=v.lzO; o.spend+=v.lzS; o.gmv+=v.lzG; o.imp+=v.lzI; o.clicks+=v.lzC; o.n++;});
@@ -868,34 +848,32 @@ function renderLz(){
       <td>${barc(rt,mx,rt>0.25)}</td><td class="num">${x2(div(o.real,o.spend))}</td>
       <td class="num">${baht(o.gmv)}</td><td class="num">${int(o.imp)}</td><td class="num">${int(o.clicks)}</td>
       <td class="num">${o.imp?pct2(o.clicks/o.imp*100):'–'}</td></tr>`;}).join('');
-  const camp=`<div class="card"><div class="ch"><h2>สรุปรายเดือน — Lazada</h2>
-      <span class="note" style="margin:0">ไฟล์ Lazada ไม่มีรายละเอียดรายแคมเปญ (ต่างจาก Shopee/TikTok) จึงสรุปเป็นรายเดือนจากข้อมูลรายวันในช่วงที่เลือก</span></div>
+  const camp=`<h3>สรุปรายเดือน</h3>
+    <p class="note" style="margin-top:0">ไฟล์รายวันของ Lazada ไม่มีรายละเอียดรายแคมเปญ (ต่างจาก Shopee/TikTok) จึงสรุปเป็นรายเดือนจากข้อมูลรายวันในช่วงที่เลือก</p>
     <div class="scroll"><table><thead><tr><th>เดือน</th><th>ยอดขายจริง</th><th>ค่าโฆษณา</th><th>ค่าแอด ÷ ยอดขาย</th><th>ROAS จริง</th><th>ยอดจาก Ads</th><th>Impression</th><th>คลิก</th><th>CTR</th></tr></thead>
       <tbody>${trs}<tr class="tot"><td>รวม ${z.days} วัน</td><td class="num">${baht(z.real)}</td><td class="num">${baht(z.spend)}</td>
         <td class="num">${pct(ratio)}</td><td class="num">${x2(div(z.real,z.spend))}</td><td class="num">${baht(z.gmv)}</td>
         <td class="num">${int(z.imp)}</td><td class="num">${int(z.clicks)}</td><td class="num">${z.imp?pct2(z.clicks/z.imp*100):'–'}</td></tr></tbody></table></div>
-    <div class="note">แถบเป็นสีส้มเมื่อค่าแอดเกิน 25% ของยอดขาย</div></div>`;
+    <p class="note">แถบเป็นสีส้มเมื่อค่าแอดเกิน 25% ของยอดขาย</p>`;
+  const bad=badDayNote('lz');
   const chart=`<div class="card"><h2>ยอดขายและค่าแอดรายวัน — Lazada</h2>
     <div class="cw"><canvas id="cLzDay"></canvas></div>
-    <div class="note">ความสูงของแท่ง = ยอดขายจริงของ Lazada · ส่วนสีเข้มด้านล่าง = ค่าแอด Sponsored</div></div>`;
+    <div class="note">ความสูงของแท่ง = ยอดขายจริงของ Lazada · ส่วนสีเข้มด้านล่าง = ค่าแอด Sponsored${bad?' · '+esc(bad):''}</div></div>`;
   const lzDays=R.days.filter(d=>dayV(d).hasLz);
   const dayRows=lzDays.slice().reverse().map(d=>{const v=dayV(d);
     return `<tr><td>${thD(d)}</td><td class="num">${int(v.lzR)}</td><td class="num">${int(v.lzO)}</td><td class="num">${int(v.lzS)}</td>
       <td class="num">${pct(div(v.lzS,v.lzR))}</td><td class="num">${int(v.lzG)}</td><td class="num">${x2(div(v.lzR,v.lzS))}</td>
       <td class="num">${int(v.lzI)}</td><td class="num">${int(v.lzC)}</td></tr>`;}).join('');
-  const det=`<details><summary>รายละเอียดและหมายเหตุ — Lazada</summary><div class="body">
-    <h3>ตารางรายวัน (${thR(st.from,st.to)})</h3>
+  const fold=camp+
+    `<h3>ตารางรายวัน (${thR(st.from,st.to)})</h3>
     <div class="scroll"><table><thead><tr><th>วันที่</th><th>ยอดขายจริง</th><th>ออเดอร์</th><th>ค่าโฆษณา</th><th>÷ยอดจริง</th><th>ยอดจาก Ads</th><th>ROAS จริง</th><th>Impression</th><th>คลิก</th></tr></thead>
       <tbody>${dayRows}<tr class="tot"><td>รวม ${z.days} วัน</td><td class="num">${int(z.real)}</td><td class="num">${int(z.ord)}</td>
         <td class="num">${int(z.spend)}</td><td class="num">${pct(ratio)}</td><td class="num">${int(z.gmv)}</td>
-        <td class="num">${x2(div(z.real,z.spend))}</td><td class="num">${int(z.imp)}</td><td class="num">${int(z.clicks)}</td></tr></tbody></table></div>
-    <h3>หมายเหตุ</h3>
-    <p><b>ข้อมูล Lazada เริ่มเก็บ 1 ก.ย. 2569</b> วันก่อนหน้านั้นไม่มีคีย์ในไฟล์และ<b>ไม่ถูกนับเป็น 0</b></p>
-    <p><b>ค่าโฆษณาเป็น Sponsored Product/Affiliate รวมทุกแคมเปญ</b> ยังไม่มีรายละเอียดรายแคมเปญเหมือน Shopee/TikTok · ยอดจาก Ads นับแบบ attribution ของ Lazada จึงควรดู “ค่าแอด ÷ ยอดขายจริง” และ “ROAS จากยอดจริง” เป็นหลักเช่นเดียวกับแพลตฟอร์มอื่น</p>
-    </div></details>`;
-  document.getElementById('main').innerHTML=statusChips()+v2Tab('lz')+v2Legacy('Lazada',head+camp+'<div style="margin-top:14px">'+chart+'</div>'+det);
+        <td class="num">${x2(div(z.real,z.spend))}</td><td class="num">${int(z.imp)}</td><td class="num">${int(z.clicks)}</td></tr></tbody></table></div>`;
+  document.getElementById('main').innerHTML=statusChips()+v2Tab('lz',{head:head,chart:chart,fold:fold});
   stackChart('lzDay','cLzDay',lzDays,lzDays.map(d=>dayV(d).lzS),lzDays.map(d=>dayV(d).lzR),C.lz,'ยอดขายจริง','ค่าแอด');
 }
+
 
 /* ======================= Facebook =======================
    ตัวเลขทุกตัวมาจาก facebook/fb_daily.json ห้ามพิมพ์ทับลงใน HTML
@@ -920,11 +898,6 @@ function renderFb(){
     [`${FB.accounts.length} บัญชี · ${dates.length} วันที่มีข้อมูล`,
      `อิมเพรสชัน ${int(T.imp)} · คลิก ${int(T.clicks)}`,
      missN>0?`<span style="color:var(--hero-warn)">ช่วงที่เลือกกว้างกว่าไฟล์ ${int(missN)} วัน — วันที่ขาดไม่ถูกนับเป็น 0</span>`:''].filter(Boolean));
-  const kpis=`<div class="kpis">
-    ${kpi('ค่าโฆษณา',baht2(T.spend),'อิมเพรสชัน '+int(T.imp)+' · คลิก '+int(T.clicks),delta(T.spend,Pv&&Pv.spend,1))}
-    ${kpi('แชท',int(T.msg),'การสนทนาที่เริ่มขึ้น · รวมทุกบัญชี',delta(T.msg,Pv&&Pv.msg))}
-    ${kpi('ยอดซื้อ',int(T.purch+T.omni),'บนเพจ '+int(T.purch)+' · CPAS ที่ Shopee '+int(T.omni)+(T.lead?' · lead '+int(T.lead):''),delta(T.purch+T.omni,Pv&&(Pv.purch+Pv.omni)))}
-    ${kpi('มูลค่าการซื้อ',rev?baht(rev):muted('ไม่มีในไฟล์'),rev?('ROAS '+x2(div(rev,T.spend))+' · CPAS '+baht(T.omni_val||0)+' · บนเพจ '+baht(T.pval||0)):'ต้อง export ใหม่ให้มีคอลัมน์มูลค่าการซื้อ',rev?delta(rev,Pv&&(Pv.omni_val+Pv.pval)):'')}</div>`;
   /* ── ตารางแยกบัญชี: 1 แถวต่อ (บัญชี × เป้าหมาย) + แถวรวมของบัญชี ── */
   const rows=[]; let cpasNote=false,noGoalNote=false,msgNote=false;
   const mxSpend=Math.max(0.0001,...FB.accounts.map(a=>fbAcc(a.key,st.from,st.to).spend||0));
@@ -977,9 +950,10 @@ function renderFb(){
   const kS=FB.keys.indexOf('spend'), kO=FB.keys.indexOf('omni_val'), kP=FB.keys.indexOf('pval');
   const dSpend=dates.map(d=>FB.days[d][kS]||0);
   const dRev=dates.map(d=>(FB.days[d][kO]||0)+(FB.days[d][kP]||0));
+  const bad=badDayNote('fb');
   const chart=`<div class="card"><h2>มูลค่าการซื้อและค่าแอดรายวัน — Facebook</h2>
     <div class="cw"><canvas id="cFbDay"></canvas></div>
-    <div class="note">${rev?'ความสูงของแท่ง = มูลค่าการซื้อที่ Facebook นับได้ (CPAS + บนเพจ) · ส่วนสีเข้มด้านล่าง = ค่าแอด':'ไฟล์ชุดนี้ไม่มีคอลัมน์มูลค่าการซื้อ กราฟจึงแสดงค่าแอดรายวันเท่านั้น'} · ยอดที่ปิดการขายกันในแชทแล้วไปลง Shipnity ไม่อยู่ในกราฟนี้</div></div>`;
+    <div class="note">${rev?'ความสูงของแท่ง = มูลค่าการซื้อที่ Facebook นับได้ (CPAS + บนเพจ) · ส่วนสีเข้มด้านล่าง = ค่าแอด':'ไฟล์ชุดนี้ไม่มีคอลัมน์มูลค่าการซื้อ กราฟจึงแสดงค่าแอดรายวันเท่านั้น'} · ยอดที่ปิดการขายกันในแชทแล้วไปลง Shipnity ไม่อยู่ในกราฟนี้${bad?' · '+esc(bad):''}</div></div>`;
   const notes=['<b>ความถี่</b> โชว์เฉพาะแถวรวมของบัญชี เพราะ reach บวกข้ามวันไม่ได้ (คนเดิมถูกนับซ้ำ) ค่าที่เห็นคือ <b>ความถี่เฉลี่ยรายวัน</b> = Σอิมเพรสชัน ÷ Σreach รายวัน จึงไม่อยู่ในกราฟรายสัปดาห์'];
   if(msgNote) notes.push('<b>ROAS ของบัญชีที่ยิงเพื่อทักแชท</b> (WibWub AD 1 / AD 1) นับเฉพาะยอดที่ Facebook ตามรอยได้เอง <b>ไม่รวมยอดที่ปิดการขายกันในแชทแล้วไปลงที่ Shipnity</b> ตัวเลขจริงจึงสูงกว่าที่เห็นบนหน้านี้ — ห้ามเอาไปตัดสินว่าแคมเปญทักแชทไม่คุ้ม');
   if(cpasNote) notes.push('<b>AD3 เป็น CPAS</b> — ยอดซื้อเกิดที่ Shopee ไม่ใช่ที่เพจ ห้ามเอาไปเทียบกับยอดช่องทาง Facebook ใน Shipnity');
@@ -987,43 +961,46 @@ function renderFb(){
     ? '<b>ROAS</b> คิดจาก <b>Σมูลค่าการซื้อ ÷ Σค่าโฆษณา</b> ของช่วงที่เลือก (ถ่วงน้ำหนักจริง) มูลค่ามาจากคอลัมน์ “ค่าคอนเวอร์ชั่นการซื้อสำหรับรายการที่แชร์” (CPAS) และ “ค่าคอนเวอร์ชั่นการซื้อ” (บนเพจ) · แคมเปญที่ยังไม่มีมูลค่าในไฟล์จะถอยไปใช้ค่าเฉลี่ย ROAS รายวันแทน'
     : '<b>ROAS</b> ไฟล์ชุดนี้ยังไม่มีคอลัมน์มูลค่าการซื้อ (เพิ่มใน URL ตอน 28 ต.ค. 69) ค่าที่เห็นจึงเป็นค่าเฉลี่ยของ ROAS รายวันซึ่งถ่วงน้ำหนักไม่ได้ · ต้อง export ใหม่จึงจะได้ตัวเลขที่ถูก');
   if(noGoalNote) notes.push('แคมเปญที่ขึ้น “ไม่มีผลลัพธ์ในรายงาน” คือแคมเปญที่คอลัมน์ “ตัวระบุผลลัพธ์” ว่างทุกวัน <b>และ</b>ไม่มีการซื้อสินค้าที่แชร์ในไฟล์ — มีค่าโฆษณาแต่ไม่มีผลลัพธ์ให้นับจริง ๆ (แคมเปญ CPAS ที่ตัวระบุว่างแต่มีการซื้อ ถูกนับเป็น “ยอดขาย CPAS” ให้แล้ว)');
+  /* ตาราง "รายแคมเปญ" เดิม (อ่านจาก fb_daily.json) ถูกยุบเข้าตารางแคมเปญตัวเดียวของหน้านี้แล้ว
+     เหลือไว้เป็นทางถอยเฉพาะช่วงที่ไฟล์แอดละเอียดยังไม่ครอบคลุม ไม่งั้นข้อมูลจะหายไปทั้งก้อน */
+  const Mfb=v2Model('fb'), noDet=!Mfb||Mfb.empty;
   const cr=FB.camps.map(c=>({c,s:fbCamp(c,st.from,st.to)})).filter(x=>x.s).sort((a,b)=>b.s.spend-a.s.spend);
   const campRows=cr.map(({c,s})=>{const accL=(FB.accounts.find(a=>a.key===c.acc)||{}).label||c.acc;
     return `<tr><td class="name" title="${esc(c.name)}">${esc(c.name)}</td><td>${esc(accL)}</td>
+      <td>${esc(fbPage(c.name))}</td><td>${esc(fnStage(c.name))}</td>
       <td style="text-align:left">${esc(c.goal_label)}</td><td class="num">${baht(s.spend)}</td>
       <td class="num">${c.goal==='none'?muted('–'):int(s.res)}</td>
       <td class="num">${s.res?baht2(s.spend/s.res):muted('–')}</td>
       <td class="num">${int(s.imp)}</td><td class="num">${pct2(ctr(s))}</td>
       <td class="num">${s.clicks?baht2(cpc(s)):'–'}</td><td style="color:var(--muted)">${esc(c.deliv)}</td></tr>`;}).join('');
-  const det=`<details><summary>รายละเอียดและหมายเหตุ — Facebook</summary><div class="body">
-    <h3>รายสัปดาห์</h3>
+  const campFall=noDet?`<h3>รายแคมเปญจากรายงานระดับวัน — ${cr.length} แคมเปญที่มียอดในช่วงนี้</h3>
+    <p class="note" style="margin-top:0">ช่วงที่เลือกอยู่นอกไฟล์แอดละเอียด จึงใช้ตารางนี้แทนตารางแคมเปญด้านบน</p>
+    <div class="scroll" style="max-height:460px"><table><thead><tr><th>แคมเปญ</th><th>บัญชี</th><th>เพจ</th><th>ขั้น Funnel</th><th style="text-align:left">เป้าหมาย</th><th>ค่าโฆษณา</th><th>ผลลัพธ์</th><th>ต้นทุน/ผลลัพธ์</th><th>อิมเพรสชัน</th><th>CTR</th><th>CPC</th><th>สถานะส่งมอบ</th></tr></thead>
+      <tbody>${campRows}</tbody></table></div>`:'';
+  const wkBlock=`<h3>รายสัปดาห์</h3>
     <p class="note" style="margin-top:0">สัปดาห์เริ่มวันจันทร์ · อัตราส่วนคิดจากผลรวมของสัปดาห์ ไม่ใช่เฉลี่ยค่ารายวัน · * = สัปดาห์ไม่เต็ม</p>
     <div class="wk">
       <div><div style="font-size:12.5px;font-weight:600;margin-bottom:6px">ค่าโฆษณา</div><div class="cw"><canvas id="cFbSpend"></canvas></div></div>
       <div><div style="font-size:12.5px;font-weight:600;margin-bottom:6px">CPM</div><div class="cw"><canvas id="cFbCpm"></canvas></div></div>
       <div><div style="font-size:12.5px;font-weight:600;margin-bottom:6px">CTR</div><div class="cw"><canvas id="cFbCtr"></canvas></div></div>
       <div><div style="font-size:12.5px;font-weight:600;margin-bottom:6px">CPC</div><div class="cw"><canvas id="cFbCpc"></canvas></div></div>
-    </div>
-    <h3>รายแคมเปญ — ${cr.length} แคมเปญที่มียอดในช่วงนี้</h3>
-    <div class="scroll" style="max-height:460px"><table><thead><tr><th>แคมเปญ</th><th>บัญชี</th><th style="text-align:left">เป้าหมาย</th><th>ค่าโฆษณา</th><th>ผลลัพธ์</th><th>ต้นทุน/ผลลัพธ์</th><th>อิมเพรสชัน</th><th>CTR</th><th>CPC</th><th>สถานะ</th></tr></thead>
-      <tbody>${campRows}</tbody></table></div>
-    <h3>หมายเหตุ</h3>
-    ${notes.map(n=>'<p>• '+n+'</p>').join('')}
-    <p><b>ที่มาของตัวเลข:</b> ไฟล์ <code>data Ads/facebook/daily/FBD_*.csv</code> ${FB.accounts.length} บัญชี → <code>scripts/ads/fb_daily.py</code> → <code>facebook/fb_daily.json</code> (สร้างเมื่อ ${esc(String(FB.generated||'').slice(0,16).replace('T',' '))}) ชุดเดียวกับที่หน้า <b>“การตลาด vs ยอดขาย”</b> ใช้เป็นค่าโฆษณา Facebook รายวัน — ตัวเลข 2 หน้าจึงตรงกันโดยโครงสร้าง</p>
-    <p><b>คลิก</b> ไม่มีคอลัมน์นับในรายงาน ถอดจาก CTR(ทั้งหมด) ÷ 100 × อิมเพรสชัน (ตรวจแล้วเป็นจำนวนเต็มพอดีทุกแถว)</p>
-    </div></details>`;
-  main.innerHTML=statusChips()+v2Tab('fb')+`<div style="margin-top:14px">${folCostCard()}</div>`+v2Legacy('Facebook',head+accTable+'<div style="margin-top:14px">'+chart+'</div>'+det);
+    </div>`;
+  const fbNotes=notes.map(n=>'<p>• '+n+'</p>').join('')+
+    `<p><b>ที่มาของตัวเลข:</b> ไฟล์ <code>data Ads/facebook/daily/FBD_*.csv</code> ${FB.accounts.length} บัญชี → <code>scripts/ads/fb_daily.py</code> → <code>facebook/fb_daily.json</code> (สร้างเมื่อ ${esc(String(FB.generated||'').slice(0,16).replace('T',' '))}) ชุดเดียวกับที่หน้า <b>“การตลาด vs ยอดขาย”</b> ใช้เป็นค่าโฆษณา Facebook รายวัน — ตัวเลข 2 หน้าจึงตรงกันโดยโครงสร้าง</p>`+
+    `<p><b>คลิก</b> ไม่มีคอลัมน์นับในรายงาน ถอดจาก CTR(ทั้งหมด) ÷ 100 × อิมเพรสชัน (ตรวจแล้วเป็นจำนวนเต็มพอดีทุกแถว)</p>`;
+  main.innerHTML=statusChips()+v2Tab('fb',{head:head,chart:chart,fold:wkBlock+campFall,
+    extra:accTable,fol:`<div style="margin-top:14px">${folCostCard()}</div>`,notes:fbNotes});
   if(rev) stackChart('fbDay','cFbDay',dates,dSpend,dRev,C.fb,'มูลค่าการซื้อ','ค่าแอด');
   else lineChart('fbDay','cFbDay',dates.map(d=>thD(d)),dSpend,C.fb,baht,'bar');
-  /* กราฟรายสัปดาห์อยู่ใน <details> — วาดได้เลย Chart.js จัดการขนาดเมื่อเปิดพับ */
+  /* กราฟรายสัปดาห์อยู่ใน <details> ที่พับไว้ — Chart.js วัดขนาด canvas ที่ซ่อนได้ 0x0
+     วาดไว้ก่อนได้ แต่ต้อง resize ตอนกาง ซึ่ง wireFolds() ทำให้แล้ว */
   const wk=fbWeeks(dates), labels=wk.map(x=>x.label+(x.days<7?' *':''));
   lineChart('fbSpend','cFbSpend',labels,wk.map(x=>+x.spend.toFixed(2)),C.fb,baht,'bar');
   lineChart('fbCpm','cFbCpm',labels,wk.map(x=>+x.cpm.toFixed(2)),C.line,baht2);
   lineChart('fbCtr','cFbCtr',labels,wk.map(x=>+x.ctr.toFixed(3)),'#D97706',pct2);
   lineChart('fbCpc','cFbCpc',labels,wk.map(x=>+x.cpc.toFixed(2)),'#C5221F',baht2);
-  const all=document.querySelectorAll('details'), dt=all[all.length-1];
-  if(dt) dt.addEventListener('toggle',()=>{ ['fbSpend','fbCpm','fbCtr','fbCpc'].forEach(k=>{ if(charts[k]) charts[k].resize(); }); });
 }
+
 /* สัปดาห์เริ่มวันจันทร์ · อัตราส่วนคิดจากผลรวมของสัปดาห์เสมอ ไม่ใช่เฉลี่ยค่ารายวัน */
 function fbWeeks(dates){
   const wk=new Map();
@@ -1171,6 +1148,10 @@ function v2Model(ch){
   const D2=DET[ch]; if(!D2) return null;
   const rows=dRows(ch); if(!rows.length) return {D2,empty:true};
   const top=dTop(ch,rows), tot=dAvg(top).tot, chCtr=dCtr(tot);
+  /* คอลัมน์ "สถานะ": Running = ยังมีค่าแอดในวันล่าสุดที่มีข้อมูลของช่วงที่เลือก
+     ต้องคิดจาก "วันล่าสุดที่มีข้อมูลจริง" ไม่ใช่ st.to เพราะไฟล์อาจสั้นกว่าช่วง */
+  const lastD=rows.reduce((m,r)=>r.d>m?r.d:m,rows[0].d);
+  const live=new Set(rows.filter(r=>r.d===lastD&&(r.spend||0)>0).map(r=>r.c));
   const camps=dGroup(top,r=>r.c).map(c=>({name:c.k,t:c,o:objOf(ch,c.k)}));
   const leaves=[];
   camps.forEach(C=>{
@@ -1189,7 +1170,7 @@ function v2Model(ch){
     const t=dBlank(); L.forEach(a=>dAdd(t,a.t)); bench[k]=objVal(k,t);});
   leaves.forEach(a=>{a.b=v2Badge(a,bench[a.o],chCtr);});
   camps.forEach(C=>{C.b=C.leaves.reduce((m,a)=>BRANK[a.b.t]>BRANK[m?m.t:'none']?a.b:m,null)||{t:'none',l:'—',why:''};});
-  return {ch,D2,rows,top,tot,chCtr,camps,leaves,bench,
+  return {ch,D2,rows,top,tot,chCtr,camps,leaves,bench,lastD,live,
           objs:OBJORD.filter(o=>camps.some(c=>c.o===o))};
 }
 
@@ -1252,51 +1233,33 @@ function v2Kpis(ch){
     folV2card(ch));
 }
 
-/* ---------- บล็อก 2.1: กราฟแนวโน้ม (เส้นผลลัพธ์ + พื้นที่ค่าแอด) ---------- */
-function v2Trend(ch){
-  let days,res,sp,resLab,costOf,costFmt,costLab;
+/* ---------- หมายเหตุ "วันที่แพงผิดปกติ" ----------
+   17 ธ.ค. 69: กราฟ "แนวโน้มผลลัพธ์" (SVG) ถูกยุบรวมกับกราฟ "ยอดขายและค่าแอดรายวัน"
+   เพราะเป็นข้อมูลชุดเดียวกัน เหลือกราฟรายวันอันเดียวต่อแพลตฟอร์มตามที่ผู้ใช้สั่ง
+   ข้อสรุปที่กราฟนั้นมีแต่กราฟรายวันไม่มี คือ "วันไหนค่าแอดต่อผลลัพธ์แพงผิดปกติ"
+   จึงยกมาเป็นหมายเหตุใต้กราฟแทน ไม่ได้ตัดข้อมูลทิ้ง */
+function badDayNote(ch){
+  let days,res,sp,costLab,costFmt;
   if(ch==='fb'){
     if(!fbOn()) return '';
     days=fbDays(st.from,st.to); const gi=k=>FB.keys.indexOf(k);
     res=days.map(d=>FB.days[d][gi('msg')]||0); sp=days.map(d=>FB.days[d][gi('spend')]||0);
-    resLab='ทักแชท'; costLab='ต้นทุนต่อแชท'; costOf=i=>res[i]?sp[i]/res[i]:NaN; costFmt=v=>baht2(v);
+    costLab='ต้นทุนต่อแชท'; costFmt=v=>baht2(v);
   }else{
-    const K={sh:['shS','shR'],tk:['tkS','tkR'],lz:['lzS','lzR']}[ch];
+    const K=ch==='all'?['ads','real']:{sh:['shS','shR'],tk:['tkS','tkR'],lz:['lzS','lzR']}[ch];
     days=R.days; sp=days.map(d=>dayV(d)[K[0]]||0); res=days.map(d=>dayV(d)[K[1]]||0);
-    resLab='ยอดขายจริง'; costLab='ค่าแอด ÷ ยอดขาย'; costOf=i=>res[i]?sp[i]/res[i]:NaN;
-    costFmt=v=>pct(v);
+    costLab='ค่าแอด ÷ ยอดขาย'; costFmt=v=>pct(v);
   }
-  if(days.length<2) return `<div class="card"><h2>แนวโน้มผลลัพธ์</h2><div class="note">ช่วงที่เลือกสั้นเกินกว่าจะวาดแนวโน้ม</div></div>`;
-  const W=600,H=360,pl=46,pr=50,pt=14,pb=30,n=days.length,step=(W-pl-pr)/(n-1);
-  const rmax=Math.max(1,...res), smax=Math.max(1,...sp);
-  const X=i=>pl+i*step, Yr=v=>pt+(1-v/rmax)*(H-pt-pb), Ys=v=>pt+(1-v/smax)*(H-pt-pb);
-  let g='';
-  for(let i=0;i<=4;i++){const y=pt+(H-pt-pb)*i/4;
-    g+=`<line x1="${pl}" x2="${W-pr}" y1="${y}" y2="${y}" stroke="var(--bd)"/>`+
-       `<text x="${pl-6}" y="${y+4}" text-anchor="end" font-size="12" fill="var(--muted)">${yTick(Math.round(rmax*(1-i/4)))}</text>`+
-       `<text x="${W-pr+6}" y="${y+4}" font-size="12" fill="var(--muted)">฿${yTick(Math.round(smax*(1-i/4)))}</text>`;}
-  const area=`<polygon points="${pl},${H-pb} ${sp.map((v,i)=>X(i)+','+Ys(v)).join(' ')} ${X(n-1)},${H-pb}" fill="var(--acc)" fill-opacity=".18"/>`;
-  const line=`<polyline points="${res.map((v,i)=>X(i)+','+Yr(v)).join(' ')}" fill="none" stroke="var(--acc)" stroke-width="2.6" stroke-linejoin="round"/>`;
-  const costs=days.map((d,i)=>costOf(i)).filter(Number.isFinite);
-  const avg=costs.length?sp.reduce((a,b)=>a+b,0)/res.reduce((a,b)=>a+b,0):NaN;
-  let dots='',lab='',bad=[];
-  days.forEach((d,i)=>{const c=costOf(i), isBad=Number.isFinite(c)&&Number.isFinite(avg)&&c>=avg*1.1;
-    if(isBad) bad.push([d,c]);
-    dots+=`<circle cx="${X(i)}" cy="${Yr(res[i])}" r="${isBad?6:3.5}" fill="${isBad?'var(--card)':'var(--acc)'}" `+
-      `stroke="${isBad?'var(--neg)':'var(--acc)'}" stroke-width="2"><title>${thD(d)} ${resLab} ${int(res[i])} · ค่าแอด ${baht(sp[i])} · ${costLab} ${costFmt(c)}</title></circle>`;
-    if(n<=14||i%Math.ceil(n/10)===0)
-      lab+=`<text x="${X(i)}" y="${H-9}" text-anchor="middle" font-size="12" fill="var(--muted)">${thD(d)}</text>`;});
-  const note=bad.length
-    ?`วันที่${costLab}สูงกว่าค่าเฉลี่ยของช่วง: `+bad.slice(0,4).map(b=>`${thD(b[0])} (${costFmt(b[1])})`).join(' · ')+(bad.length>4?` และอีก ${bad.length-4} วัน`:'')
+  if(days.length<2) return '';
+  /* ค่าเฉลี่ยของช่วง = ผลรวมค่าแอด ÷ ผลรวมผลลัพธ์ (ไม่ใช่ค่าเฉลี่ยของอัตราส่วนรายวัน) */
+  const avg=div(sp.reduce((a,b)=>a+b,0),res.reduce((a,b)=>a+b,0));
+  const bad=[];
+  days.forEach((d,i)=>{const c=res[i]?sp[i]/res[i]:NaN;
+    if(Number.isFinite(c)&&Number.isFinite(avg)&&c>=avg*1.1) bad.push([d,c]);});
+  return bad.length
+    ?`วันที่${costLab}สูงกว่าค่าเฉลี่ยของช่วงเกิน 10%: `+bad.slice(0,4).map(b=>thD(b[0])+' ('+costFmt(b[1])+')').join(' · ')+(bad.length>4?' และอีก '+(bad.length-4)+' วัน':'')
     :`ไม่มีวันที่${costLab}สูงผิดปกติในช่วงนี้`;
-  return `<div class="card"><div class="ch"><h2>แนวโน้มผลลัพธ์</h2></div>`+
-    `<div class="legend"><span><i style="background:var(--acc)"></i>${resLab}</span>`+
-    `<span><i style="background:var(--acc);opacity:.3"></i>ค่าแอด</span>`+
-    `<span><i style="background:var(--neg);border-radius:50%"></i>${costLab}สูงผิดปกติ</span></div>`+
-    `<div class="trendsvg"><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="กราฟ${resLab}และค่าแอดรายวัน">${g}${area}${line}${dots}${lab}</svg></div>`+
-    `<div class="note">${esc(note)} · เส้น = ${resLab} (แกนซ้าย) · พื้นที่ = ค่าแอด (แกนขวา)</div></div>`;
 }
-
 /* ---------- บล็อก 2.2: Funnel ทรงกรวย (เฉพาะขั้นที่ช่องทางนั้นมีข้อมูลจริง) ---------- */
 const FSTEP=[['imp','เห็นแอด'],['clicks','คลิก'],['msg','ทักแชท'],['view','ดูสินค้า'],
              ['atc','ใส่ตะกร้า'],['checkout','เริ่มชำระเงิน'],['orders','ซื้อ']];
@@ -1341,57 +1304,40 @@ function v2Funnel(M){
     v2Cover(M)+'</div></div>';
 }
 
-/* ---------- บล็อก 2.3: สรุป + ข้อเสนอแนะ 3 ข้อ ---------- */
-function v2Sum(ch,M){
+/* ---------- กล่องเดียว "ต้องจัดการ" ของแท็บช่องทาง ----------
+   17 ธ.ค. 69 ผู้ใช้สั่งให้ยุบ 5 กล่อง (สิ่งที่ควรรู้ช่วงนี้ / สรุป N วันนี้ /
+   ข้อเสนอแนะถัดไป / ต้องทำอะไรต่อ / ต้องจัดการก่อน) เหลือกล่องเดียวบนสุดของทุกแท็บ
+   · ประโยคสรุปของ "สรุป N วันนี้" ถูกตัดทิ้งเพราะซ้ำกับการ์ด KPI และบรรทัดสรุปใต้การ์ด
+   · บอร์ด 4 ป้ายยังอยู่ในกล่องนี้ เพราะเป็นข้อมูลรายแอด ไม่ใช่ข้อความซ้ำ
+   · ป้ายเรียงตามความรุนแรง หยุด -> เปลี่ยนชิ้นงาน -> ปรับ -> เพิ่มงบ */
+const BCOL=[['stop','หยุด','เปลืองเงิน ได้ผลน้อย'],['cre','เปลี่ยนชิ้นงาน','CTR ตกแรงในช่วงหลัง'],
+            ['fix','ปรับ','มีจุดต้องแก้ แต่ยังไปต่อได้'],['up','เพิ่มงบ','ผลดีกว่าค่าเฉลี่ยกลุ่มชัดเจน']];
+function v2Must(ch,M){
   const L=M.leaves, by=t=>L.filter(a=>a.b.t===t).sort((x,y)=>(y.t.spend||0)-(x.t.spend||0));
   const stop=by('stop'),up=by('up'),fix=by('fix'),cre=by('cre');
-  const tx=[];
-  if(ch==='fb'&&fbOn()){
-    const T=fbTot(st.from,st.to), pds=PR?fbDays(PA,PB):[], Pv=pds.length?fbSum(FB.days,pds,FB.keys):null;
-    const c=div(T.spend,T.msg), pc=Pv?div(Pv.spend,Pv.msg):NaN;
-    tx.push(`${NN} วันนี้ใช้ค่าแอด ${baht(T.spend)} ได้แชท ${int(T.msg)} ครั้ง ต้นทุนต่อแชท ${baht2(c)}`);
-    if(Number.isFinite(pc)&&pc) tx.push(`${c>pc?'แพงขึ้น':'ถูกลง'} ${(Math.abs(c/pc-1)*100).toFixed(1)}% เทียบช่วงก่อนหน้า`);
-  }else{
-    const o=R[ch], p=PR&&PR[ch], rt=div(o.spend,o.real);
-    tx.push(`${NN} วันนี้ใช้ค่าแอด ${baht(o.spend)} กับยอดขายจริง ${baht(o.real)} คิดเป็น ${pct(rt)} ของยอดขาย (ROAS ${x2(div(o.real,o.spend))})`);
-    if(p&&p.real&&p.spend){const prt=div(p.spend,p.real),dd=(rt-prt)*100;
-      tx.push(Math.abs(dd)<0.05?'สัดส่วนค่าแอดเท่าเดิมกับช่วงก่อนหน้า'
-        :`สัดส่วนค่าแอด${dd>0?'สูงขึ้น':'ลดลง'} ${Math.abs(dd).toFixed(1)} จุด เทียบช่วงก่อนหน้า`);}
-  }
-  const n=o=>o.length;
-  if(n(stop)||n(fix)||n(cre))
-    tx.push(`ในช่วงนี้มีรายการที่ควรดู ${n(stop)+n(fix)+n(cre)} รายการ (หยุด ${n(stop)} · ปรับ ${n(fix)} · เปลี่ยนชิ้นงาน ${n(cre)})`);
-  const next=[];
-  if(n(stop)) next.push(`พิจารณาหยุด ${n(stop)} รายการในกลุ่ม "หยุด" ใช้เงินรวม ${baht(stop.reduce((a,x)=>a+(x.t.spend||0),0))} เริ่มจาก ${stop[0].name}`);
-  if(n(up))   next.push(`เพิ่มงบให้ ${up[0].name} — ${up[0].b.why}`);
-  if(n(fix))  next.push(`ปรับ ${fix[0].name} — ${fix[0].b.why}`);
-  if(n(cre))  next.push(`เปลี่ยนชิ้นงานของ ${cre[0].name} — ${cre[0].b.why}`);
-  if(!next.length) next.push('ยังไม่มีรายการที่เข้าเกณฑ์ต้องจัดการในช่วงนี้');
-  return `<div class="card sumbox"><div class="ch"><h2>สรุป ${NN} วันนี้</h2></div>`+
-    `<p class="sumtext">${esc(tx.join(' · '))}</p>`+
-    `<h3 style="font-size:13.5px;margin-bottom:6px">ข้อเสนอแนะถัดไป</h3>`+
-    `<ol class="next">${next.slice(0,3).map(t=>`<li><span>${esc(t)}</span></li>`).join('')}</ol>`+
-    `<div class="note adv">เป็นคำแนะนำจากตัวเลข ทีมการตลาดเป็นผู้ตัดสินใจ</div></div>`;
-}
-
-/* ---------- บล็อก 3: บอร์ด 4 ป้าย ---------- */
-const BCOL=[['up','เพิ่มงบ','ผลดีกว่าค่าเฉลี่ยกลุ่มชัดเจน'],['fix','ปรับ','มีจุดต้องแก้ แต่ยังไปต่อได้'],
-            ['cre','เปลี่ยนชิ้นงาน','CTR ตกแรงในช่วงหลัง'],['stop','หยุด','เปลืองเงิน ได้ผลน้อย']];
-function v2Board(M){
-  const body=BCOL.map(([k,n,w])=>{
-    const L=M.leaves.filter(a=>a.b.t===k).sort((x,y)=>(y.t.spend||0)-(x.t.spend||0));
-    const s=L.reduce((a,x)=>a+(x.t.spend||0),0);
-    return `<div class="bcol ${k}"><h3><span>${n} · ${L.length}</span><span class="num">${baht(s)}</span></h3>`+
+  const sum=A=>A.reduce((a,x)=>a+(x.t.spend||0),0);
+  const items=[];
+  if(stop.length) items.push(`<b>พิจารณาหยุด ${int(stop.length)} รายการ</b> ใช้เงินรวม ${baht(sum(stop))} — เริ่มจาก ${esc(stop[0].name)} (${esc(stop[0].b.why)})`);
+  if(cre.length)  items.push(`<b>เปลี่ยนชิ้นงานของ ${esc(cre[0].name)}</b> — ${esc(cre[0].b.why)}${cre.length>1?' · อีก '+int(cre.length-1)+' รายการในบอร์ดด้านล่าง':''}`);
+  if(fix.length)  items.push(`<b>ปรับ ${esc(fix[0].name)}</b> — ${esc(fix[0].b.why)}${fix.length>1?' · อีก '+int(fix.length-1)+' รายการในบอร์ดด้านล่าง':''}`);
+  if(up.length)   items.push(`<b>เพิ่มงบให้ ${esc(up[0].name)}</b> — ${esc(up[0].b.why)}`);
+  if(stop.length+fix.length+cre.length)
+    items.push(`รวมรายการที่ควรดูในช่วงนี้ <b>${int(stop.length+fix.length+cre.length)}</b> รายการ (หยุด ${int(stop.length)} · ปรับ ${int(fix.length)} · เปลี่ยนชิ้นงาน ${int(cre.length)})`);
+  if(!items.length) items.push('ยังไม่มีรายการที่เข้าเกณฑ์ต้องจัดการในช่วงนี้');
+  const list=[]; items.forEach(t=>{ if(list.indexOf(t)<0) list.push(t); });
+  const board=BCOL.map(([k,n,w])=>{
+    const A=M.leaves.filter(a=>a.b.t===k).sort((x,y)=>(y.t.spend||0)-(x.t.spend||0));
+    return `<div class="bcol ${k}"><h3><span>${n} · ${A.length}</span><span class="num">${baht(sum(A))}</span></h3>`+
       `<div class="why3">${w}</div>`+
-      (L.slice(0,4).map(a=>`<button class="bitem" data-ad="${a.i}"><b>${esc(a.name)}</b>`+
+      (A.slice(0,4).map(a=>`<button class="bitem" data-ad="${a.i}"><b>${esc(a.name)}</b>`+
         `<span>${esc(a.camp.name)} · ${esc(a.b.why)}</span></button>`).join('')||'<div class="why3">ไม่มีในช่วงนี้</div>')+
-      (L.length>4?`<div class="why3">และอีก ${L.length-4} รายการ (ดูในตารางด้านล่าง)</div>`:'')+'</div>';}).join('');
-  return `<div class="card"><div class="ch"><h2>ต้องทำอะไรต่อ</h2>`+
-    `<span class="note sp" style="margin:0">กดชื่อเพื่อเลื่อนไปดูรายละเอียดด้านล่าง</span></div>`+
-    `<div class="board">${body}</div>`+
+      (A.length>4?`<div class="why3">และอีก ${A.length-4} รายการ (ดูในตารางแคมเปญด้านล่าง)</div>`:'')+'</div>';}).join('');
+  return `<div class="card sumbox"><div class="ch"><h2>ต้องจัดการ</h2>`+
+    `<span class="note sp" style="margin:0">กดชื่อในบอร์ดเพื่อเลื่อนไปดูรายละเอียดในตารางแคมเปญ</span></div>`+
+    `<ol class="next">${list.slice(0,5).map(t=>`<li><span>${t}</span></li>`).join('')}</ol>`+
+    `<div class="board" style="margin-top:12px">${board}</div>`+
     `<div class="note adv">เป็นคำแนะนำจากตัวเลข ทีมการตลาดเป็นผู้ตัดสินใจ</div></div>`;
 }
-
 /* ---------- บล็อก 4: กลุ่มผู้ชม (ตารางความร้อน) + ตำแหน่ง (แท่ง) ----------
    ชั้นกลุ่มผู้ชม/ตำแหน่งเก็บเป็น **ถังรายสัปดาห์** (6 พ.ย. 69) เพราะถ้าเก็บรายวัน
    62 วัน ไฟล์ Facebook จะโต ~18 MB และหน้านี้โหลดไฟล์ทั้ง 4 ช่องทางพร้อมกัน
@@ -1449,49 +1395,38 @@ function v2Aud(M){
     `<div class="note">สีเข้ม = ค่ามาก${met==='ctr'?' · ช่องที่เห็นน้อยกว่า 300 ครั้งไม่คำนวณ CTR':''}${dGrainNote(arr)}`+
     (flat.length?` · CTR สูงสุด (เฉพาะช่องที่เห็นเกิน 1,000 ครั้ง): ${flat[0][0]} ${pct2(flat[0][1])}`:'')+'</div></div>';
 }
-function v2Place(M){
+/* bare=true -> คืนเนื้อในอย่างเดียว ไม่มี .card ครอบ (ใช้ตอนอยู่ใน <details>)
+   17 ธ.ค. 69: ผู้ใช้สั่งให้ "ตำแหน่งที่โฆษณาแสดง" พับไว้ */
+function v2Place(M,bare){
   const arr=dBuckets(M.D2.placement);
-  if(!arr.length) return `<div class="card"><h2>ตำแหน่งที่โฆษณาแสดง</h2>`+
-    `<div class="note">ช่องทางนี้ไม่มีข้อมูลตำแหน่งในรายงาน</div></div>`;
+  const wrap=h=>bare?h:`<div class="card">${h}</div>`;
+  if(!arr.length) return wrap(`<h2>ตำแหน่งที่โฆษณาแสดง</h2>`+
+    `<div class="note">ช่องทางนี้ไม่มีข้อมูลตำแหน่งในรายงาน</div>`);
   const g=dGroup(arr,r=>r.p||'–').slice(0,8), mx=Math.max(1,...g.map(o=>o.spend||0));
   const best=g.filter(o=>(o.imp||0)>2000).sort((a,b)=>dCtr(b)-dCtr(a))[0];
-  return `<div class="card"><div class="ch"><h2>ตำแหน่งที่โฆษณาแสดง</h2>`+
-    `<span class="note sp" style="margin:0">8 อันดับแรกตามค่าแอด</span></div>`+
+  return wrap((bare?`<div class="note" style="margin:0 0 10px">8 อันดับแรกตามค่าแอด</div>`
+    :`<div class="ch"><h2>ตำแหน่งที่โฆษณาแสดง</h2><span class="note sp" style="margin:0">8 อันดับแรกตามค่าแอด</span></div>`)+
     g.map(o=>`<div class="hb"><span class="nm" title="${esc(o.k)}">${esc(String(o.k).replace(/ \/ ในแอพ$/,''))}</span>`+
       `<div><div class="bar2" style="width:${Math.max(1,(o.spend||0)/mx*100).toFixed(1)}%"></div></div>`+
       `<span class="num" style="text-align:right">${baht(o.spend)}</span></div>`).join('')+
-    `<div class="note">${best?`CTR สูงสุดใน 8 อันดับ: ${esc(String(best.k).replace(/ \/ ในแอพ$/,''))} ${pct2(dCtr(best))}`:'ข้อมูลไม่พอเทียบ CTR'}${dGrainNote(arr)}</div></div>`;
+    `<div class="note">${best?`CTR สูงสุดใน 8 อันดับ: ${esc(String(best.k).replace(/ \/ ในแอพ$/,''))} ${pct2(dCtr(best))}`:'ข้อมูลไม่พอเทียบ CTR'}${dGrainNote(arr)}</div>`);
 }
-
-/* ---------- บล็อก 5: ตาราง 5 แคมเปญที่ใช้เงินมากที่สุด ---------- */
-function v2Top5(M){
-  const top=M.camps.slice(0,5);
-  if(!top.length) return '';
-  const rows=top.map(C=>{
-    const a=C.leaves[0], o=C.o, O=OBJ[o], v=objVal(o,C.t), res=objRes(o,C.t);
-    /* ตัวย่อในวงกลม: เอาคำที่ยาวที่สุดในชื่อแคมเปญ ไม่ใช่ตัวแรกของชื่อ
-       เพราะชื่อขึ้นต้นด้วยรหัส/วันที่เหมือนกันหมด ("i/u/24.06.25/...") จะได้ตัวซ้ำทุกแถว */
-    const tok=(String(C.name).match(/[A-Za-zก-๙]{2,}/g)||[]).filter(t=>!/^(re|th|de)$/i.test(t))
-      .sort((x,y)=>y.length-x.length);
-    const ini=(tok[0]||String(C.name)||'W').slice(0,2).toUpperCase();
-    return `<tr class="crow"${a?` data-ad="${a.i}"`:''}><td><span class="thumb">${esc(ini)}</span>`+
-      `<span class="cname"><b title="${esc(C.name)}">${esc(C.name)}</b><span>${esc(O.lab)}</span></span></td>`+
-      `<td class="num">${res==null?muted('–'):(O.roas?baht(res):int(res)+' '+O.unit)}</td>`+
-      `<td class="num">${o==='cpas'&&!C.t.revenue?muted('รอยอด CPAS'):objFmt(o,v)}</td>`+
-      `<td class="num">${baht(C.t.spend)}</td>`+
-      `<td><span class="bdg b-${C.b.t}" title="${esc(C.b.why)}">${C.b.l}</span></td></tr>`;}).join('');
-  return `<div class="card"><div class="ch"><h2>5 แคมเปญที่ใช้เงินมากที่สุด</h2>`+
-    `<span class="note sp" style="margin:0">กดแถวเพื่อดูรายละเอียดด้านล่าง</span></div>`+
-    `<div class="scroll"><table class="ctable"><thead><tr><th>แคมเปญ</th><th>ผลลัพธ์</th>`+
-    `<th>ตัววัดตามเป้าหมาย</th><th>ค่าแอด</th><th>คำแนะนำ</th></tr></thead><tbody>${rows}</tbody></table></div>`+
-    `<div class="note">ตัววัดต่างกันตามเป้าหมายของแคมเปญ — ทักแชทวัดด้วยต้นทุนต่อแชท · ซื้อบนเพจวัดด้วยต้นทุนต่อการซื้อ · CPAS และแพลตฟอร์มวัดด้วย ROAS · ห้ามเอาต่างเป้าหมายมาเทียบกันตรง ๆ</div></div>`;
-}
-
-/* ---------- บล็อก 6: ตารางเจาะชั้น + รายละเอียดแอด ---------- */
+/* ---------- ตารางแคมเปญเดียวต่อแพลตฟอร์ม ----------
+   17 ธ.ค. 69 ผู้ใช้สั่งให้รวม 4 ตารางเป็นตารางเดียว:
+     "5 แคมเปญที่ใช้เงินมากที่สุด" (เดิมโชว์ซ้ำกับตารางเจาะชั้น)
+     "รายแคมเปญ" ของ Facebook (เดิมอยู่ใน <details> อ่านจาก fb_daily.json)
+     "เจาะลึกรายแคมเปญ" (ตารางเจาะชั้น) และ "แอดละเอียด"
+   เรียงตามค่าแอดจากมากไปน้อย · กดแถวแคมเปญเพื่อกางดูชุดโฆษณา/รายแอดข้างใน
+   หัวข้อกลุ่มเป้าหมาย (tr.obj) ถูกตัดออกเพราะทำให้เรียงตามค่าแอดไม่ได้
+   ค่าเฉลี่ยกลุ่มที่เคยอยู่บนหัวข้อนั้น ย้ายไปอยู่หมายเหตุใต้ตาราง ไม่ได้หายไป */
 const LEAFN={fb:'แอด',tk:'แอด',sh:'สินค้า / คีย์เวิร์ด',lz:'สินค้า'};
-function v2Row(cls,name,o,obj,b,attrs){
+const NCOL=ch=>ch==='fb'?11:10;
+function v2Row(ch,cls,name,o,obj,b,attrs,ex){
   const v=objVal(obj,o), res=objRes(obj,o);
   return `<tr class="${cls}" ${attrs||''}><td>${name}</td>`+
+    (ch==='fb'?`<td>${ex?esc(ex.page):''}</td>`:'')+
+    `<td>${ex?esc(ex.stage):''}</td>`+
+    `<td>${ex?`<span class="bdg ${ex.on?'green':'low'}">${ex.on?'Running':'Off'}</span>`:''}</td>`+
     `<td class="num">${baht(o.spend)}</td><td class="num">${o.imp==null?'–':int(o.imp)}</td>`+
     `<td class="num">${pct2(dCtr(o))}</td>`+
     `<td class="num">${res==null?'–':(OBJ[obj].roas?baht(res):int(res))}</td>`+
@@ -1499,35 +1434,40 @@ function v2Row(cls,name,o,obj,b,attrs){
     `<td class="num">${Number.isFinite(dFreq(o))?dFreq(o).toFixed(2):'–'}</td>`+
     `<td>${b?`<span class="bdg b-${b.t}" title="${esc(b.why)}">${b.l}</span>`:''}</td></tr>`;
 }
-const V2LIM=8;
+const V2LIM=12;
 function v2Tree(M){
-  const ch=M.ch;let h='';
-  M.objs.forEach(o=>{
-    const C=M.camps.filter(c=>c.o===o); if(!C.length) return;
-    const s=C.reduce((a,c)=>a+(c.t.spend||0),0), O=OBJ[o];
-    h+=`<tr class="obj"><td colspan="8">${esc(O.lab)} · ${C.length} แคมเปญ · ${baht(s)} · วัดด้วย ${esc(O.met)}`+
-       (Number.isFinite(M.bench[o])?` · ค่าเฉลี่ยกลุ่ม ${objFmt(o,M.bench[o])}`:'')+`</td></tr>`;
-    const all=V2.more.has(o);
-    C.forEach((c,idx)=>{
-      const key=o+'\u0000'+c.name, op=V2.open.has(key);
-      const selIn=V2.sel!=null&&M.leaves[V2.sel]&&M.leaves[V2.sel].camp===c;
-      if(!all&&idx>=V2LIM&&!op&&!selIn) return;
-      h+=v2Row('lv1'+(op?' open':''),`<span class="car">▸</span>${esc(c.name)}`,c.t,o,c.b,`data-c="${esc(key)}"`);
-      if(op){
-        const multi=c.mids.length>1||(c.mids.length===1&&c.leaves.length>1);
-        if(multi) c.groups.forEach(G=>{
-          h+=v2Row('lv2','ชุดโฆษณา: '+esc(G.k||'—'),G,o,null,'');
-          c.leaves.filter(a=>a.g===G.k).forEach(a=>{
-            h+=v2Row('lv3'+(V2.sel===a.i?' sel':''),LEAFN[ch]+': '+esc(a.name),a.t,o,a.b,`data-ad="${a.i}"`);});});
-        else c.leaves.forEach(a=>{
-          h+=v2Row('lv3'+(V2.sel===a.i?' sel':''),LEAFN[ch]+': '+esc(a.name),a.t,o,a.b,`data-ad="${a.i}"`);});
-      }
-    });
-    if(C.length>V2LIM) h+=`<tr><td colspan="8"><button class="link" data-more="${esc(o)}">`+
-      `${all?'ย่อกลับ':'ดูอีก '+(C.length-V2LIM)+' แคมเปญ'}</button></td></tr>`;
+  const ch=M.ch, n=M.camps.length, all=V2.more.has('_all');
+  let h='';
+  M.camps.forEach((c,idx)=>{
+    const key=c.o+'\u0000'+c.name, op=V2.open.has(key);
+    const selIn=V2.sel!=null&&M.leaves[V2.sel]&&M.leaves[V2.sel].camp===c;
+    if(!all&&idx>=V2LIM&&!op&&!selIn) return;
+    /* ตัวย่อในวงกลม: เอาคำที่ยาวที่สุดในชื่อแคมเปญ ไม่ใช่ตัวแรกของชื่อ
+       เพราะชื่อขึ้นต้นด้วยรหัส/วันที่เหมือนกันหมด ("i/u/24.06.25/...") จะได้ตัวซ้ำทุกแถว */
+    const tok=(String(c.name).match(/[A-Za-zก-๙]{2,}/g)||[]).filter(t=>!/^(re|th|de)$/i.test(t))
+      .sort((x,y)=>y.length-x.length);
+    const ini=(tok[0]||String(c.name)||'W').slice(0,2).toUpperCase();
+    const nm=`<span class="car">▸</span><span class="thumb">${esc(ini)}</span>`+
+      `<span class="cname"><b title="${esc(c.name)}">${esc(c.name)}</b><span>${esc(OBJ[c.o].lab)}</span></span>`;
+    /* ตัวคั่นคีย์เป็น \u0000 ซึ่ง HTML parser เปลี่ยนเป็น U+FFFD ถ้าใส่ลง attribute ตรง ๆ
+       แล้ว V2.open.has() จะไม่มีวันตรง (แถวกางไม่ได้มาตั้งแต่เดิม) จึงต้อง encode ก่อน */
+    h+=v2Row(ch,'lv1'+(op?' open':''),nm,c.t,c.o,c.b,`data-c="${encodeURIComponent(key)}"`,
+      {page:ch==='fb'?fbPage(c.name):'',stage:fnStage(c.name),on:M.live.has(c.name)});
+    if(op){
+      const multi=c.mids.length>1||(c.mids.length===1&&c.leaves.length>1);
+      if(multi) c.groups.forEach(G=>{
+        h+=v2Row(ch,'lv2','ชุดโฆษณา: '+esc(G.k||'—'),G,c.o,null,'',null);
+        c.leaves.filter(a=>a.g===G.k).forEach(a=>{
+          h+=v2Row(ch,'lv3'+(V2.sel===a.i?' sel':''),LEAFN[ch]+': '+esc(a.name),a.t,a.o,a.b,`data-ad="${a.i}"`,null);});});
+      else c.leaves.forEach(a=>{
+        h+=v2Row(ch,'lv3'+(V2.sel===a.i?' sel':''),LEAFN[ch]+': '+esc(a.name),a.t,a.o,a.b,`data-ad="${a.i}"`,null);});
+    }
   });
+  if(n>V2LIM) h+=`<tr><td colspan="${NCOL(ch)}"><button class="link" data-more="_all">`+
+    `${all?'ย่อกลับ':'ดูอีก '+(n-V2LIM)+' แคมเปญ'}</button></td></tr>`;
   return `<div class="scroll"><table id="v2tbl"><thead><tr><th>แคมเปญ / ชุดโฆษณา / ${LEAFN[ch]}</th>`+
-    `<th>ค่าแอด</th><th>เห็น</th><th>CTR</th><th>ผลลัพธ์</th><th>ตัววัด</th><th>ความถี่</th><th>คำแนะนำ</th>`+
+    (ch==='fb'?'<th>เพจ</th>':'')+
+    `<th>ขั้น Funnel</th><th>สถานะ</th><th>ค่าแอด</th><th>เห็น</th><th>CTR</th><th>ผลลัพธ์</th><th>ตัววัด</th><th>ความถี่</th><th>คำแนะนำ</th>`+
     `</tr></thead><tbody>${h}</tbody></table></div>`;
 }
 function v2AdDetail(M){
@@ -1558,47 +1498,56 @@ function v2AdDetail(M){
     (f?`<div class="note">ความกว้างแท่งใช้สเกลรากที่สอง เพื่อให้ขั้นท้ายที่ตัวเลขเล็กยังมองเห็น</div>`:'')+
     `</div><div>${half}</div></div>`;
 }
-function v2Drill(M){
-  const cov=v2Cover(M);
-  return `<div class="card" id="v2drill"><div class="ch"><h2>เจาะลึกรายแคมเปญ `+
+function v2Camp(M){
+  const cov=v2Cover(M), ch=M.ch;
+  const bn=M.objs.filter(o=>Number.isFinite(M.bench[o]))
+    .map(o=>esc(OBJ[o].lab)+' ('+esc(OBJ[o].met)+') '+objFmt(o,M.bench[o])).join(' · ');
+  return `<div class="card" id="v2drill"><div class="ch"><h2>ตารางแคมเปญ — ${int(M.camps.length)} แคมเปญ`+
     `<span class="asof">ข้อมูลถึงวันที่ ${thD(M.D2.data_asof,1)}</span></h2></div>`+
     (cov?`<div class="note" style="margin-top:0">${esc(cov.replace(/^ · /,''))}</div>`:'')+
     v2Tree(M)+v2AdDetail(M)+
-    `<details class="dtl" style="margin-top:12px"><summary>เกณฑ์ป้ายคิดยังไง</summary><div class="pad">`+
-    `<p>แบ่งกลุ่มตาม<b>เป้าหมายของแคมเปญ</b> แล้วเทียบกันเฉพาะในกลุ่มเดียวกัน · ทุกข้อนับเฉพาะรายการที่ใช้เงินเกิน ${baht(RX.MIN_SPEND)} ในช่วงที่เลือก</p>`+
-    `<p>🔴 <b>หยุด</b> = ใช้เกิน ${baht(RX.NORES_SPEND)} แล้วยังไม่มีผลลัพธ์ หรือต้นทุนต่อผลลัพธ์แพงกว่าค่าเฉลี่ยกลุ่มตั้งแต่ ${RX.STOP_X} เท่า (กลุ่มที่วัดด้วย ROAS ใช้ ROAS ต่ำกว่าค่าเฉลี่ยเกินครึ่ง)</p>`+
-    `<p>🔵 <b>เปลี่ยนชิ้นงาน</b> = CTR ช่วงหลังต่ำกว่าช่วงแรกเกิน ${(RX.CRE_DROP*100).toFixed(0)}%</p>`+
-    `<p>🟡 <b>ปรับ</b> = CTR ดีกว่าค่าเฉลี่ยช่องทาง แต่ปลายทางไม่ดี (ต้นทุนแพงกว่าเฉลี่ย ${RX.FIX_X} เท่า หรือ ROAS ต่ำกว่า ${(RX.FIX_ROAS*100).toFixed(0)}% ของเฉลี่ย)</p>`+
-    `<p>🟢 <b>เพิ่มงบ</b> = ต้นทุนถูกกว่าค่าเฉลี่ยกลุ่มตั้งแต่ ${((1-RX.UP_X)*100).toFixed(0)}% หรือ ROAS สูงกว่าค่าเฉลี่ยตั้งแต่ ${((RX.UP_ROAS-1)*100).toFixed(0)}%</p>`+
-    `<p><b>แคมเปญ CPAS</b> ขึ้น "รอยอด CPAS" เพราะรายงานละเอียดยังไม่มีคอลัมน์มูลค่าการซื้อที่แชร์ — ต้องเพิ่มคอลัมน์นี้ตอน export จึงจะติดป้ายได้</p>`+
-    `</div></details></div>`;
+    `<div class="note">เรียงตามค่าแอดจากมากไปน้อย · กดแถวแคมเปญเพื่อกางดูชุดโฆษณาและราย${LEAFN[ch]}ข้างใน`+
+    ` · <b>สถานะ</b> Running = ยังมีค่าแอดในวันล่าสุดที่มีข้อมูลของช่วงนี้ (${thD(M.lastD,1)}) · Off = วันนั้นไม่มีค่าแอด`+
+    (ch==='fb'?' · <b>เพจ</b> CPAS = ชื่อขึ้นต้นด้วย CPAS · Garage = แคมเปญของเพจ garage · ที่เหลือ = WIBWUB (เกณฑ์เดียวกับรายงานสไลด์รายสัปดาห์)':'')+
+    ` · <b>ขั้น Funnel</b> อ่านจากชื่อแคมเปญ: follow/ = Awareness · eng / มีส่วนร่วม / like-comment = Interest · CPAS = Purchase · ที่เหลือ = Decision`+
+    ` · ตัววัดต่างกันตามเป้าหมายของแคมเปญ ห้ามเอาต่างเป้าหมายมาเทียบกันตรง ๆ`+
+    (bn?` · ค่าเฉลี่ยกลุ่มที่ใช้เทียบ: ${bn}`:'')+`</div></div>`;
 }
-
-/* ---------- ประกอบแท็บช่องทาง (ลำดับตามแบบ ห้ามสลับ) ---------- */
-function v2Tab(ch){
+/* ---------- ประกอบแท็บช่องทาง ----------
+   ลำดับใหม่ 17 ธ.ค. 69 (ผู้ใช้สั่ง): ต้องจัดการ -> การ์ด/สรุป -> กราฟรายวัน
+   -> ตารางรายวัน/รายเดือน (พับ) -> ตารางแคมเปญ -> Funnel + กลุ่มผู้ชม
+   -> ตำแหน่ง (พับ) -> ผู้ติดตาม -> หมายเหตุ (พับ)
+   LG = ชิ้นส่วนที่ renderSh/Tk/Lz/Fb สร้างให้: head กราฟ ตารางพับ หมายเหตุ การ์ดผู้ติดตามพิเศษ */
+function v2Tab(ch,LG){
+  LG=LG||{};
   const M=v2Model(ch);
   const sty=`--acc:${ACC[ch]};--acc-soft:${ACCS[ch]};--acc-ink:${ACCI[ch]}`;
-  if(!M) return `<div class="v2" style="${sty}"><div class="card"><h2>แอดละเอียด</h2>`+
-    `<div class="note">ยังไม่มีไฟล์ <code>data Ads/ads_detail_${ch}.json</code> — สร้างด้วย <code>python3 scripts/ads/detail_build.py</code></div></div></div>`;
-  if(M.empty) return `<div class="v2" style="${sty}">${v2Kpis(ch)}${folTabNote(ch)}`+
+  const tail=(LG.chart||'')+
+    (LG.fold?foldCard('ดูตารางรายวัน / รายเดือน',LG.fold,'fold-'+ch):'')+
+    (LG.fol||'')+folLineCard(FOL_TAB[ch]);
+  if(!M) return `<div class="v2" style="${sty}">`+v2Kpis(ch)+folTabNote(ch)+(LG.head||'')+
+    `<div class="card"><h2>แอดละเอียด</h2>`+
+    `<div class="note">ยังไม่มีไฟล์ <code>data Ads/ads_detail_${ch}.json</code> — สร้างด้วย <code>python3 scripts/ads/detail_build.py</code></div></div>`+
+    tail+notesSection(ch,null,LG.notes)+`</div>`;
+  if(M.empty) return `<div class="v2" style="${sty}">`+v2Kpis(ch)+folTabNote(ch)+(LG.head||'')+
     `<div class="card"><h2>แอดละเอียด</h2><div class="note">ไม่มีข้อมูลแอดละเอียดในช่วงที่เลือก `+
     `(ไฟล์ครอบคลุม ${thD(M.D2.range.from,1)} – ${thD(M.D2.range.to,1)})</div></div>`+
-    folLineCard(FOL_TAB[ch])+`</div>`;
+    tail+notesSection(ch,M,LG.notes)+`</div>`;
   if(V2.selCh!==ch){V2.selCh=ch;V2.sel=null;V2.open.clear();V2.more.clear();}
   if(V2.sel==null){
     const first=M.leaves.filter(a=>a.b.t==='stop').sort((x,y)=>(y.t.spend||0)-(x.t.spend||0))[0]||M.leaves[0];
     if(first){V2.sel=first.i;V2.open.add(first.o+'\u0000'+first.camp.name);}
   }
   return `<div class="v2" style="${sty}">`+
-    v2Kpis(ch)+folTabNote(ch)+
-    `<section class="row3">${v2Trend(ch)}${v2Funnel(M)}${v2Sum(ch,M)}</section>`+
-    v2Board(M)+
-    `<section class="grid2">${v2Aud(M)}${v2Place(M)}</section>`+
-    v2Top5(M)+
-    v2Drill(M)+
-    folLineCard(FOL_TAB[ch])+
-    `<details class="dtl"><summary>ข้อจำกัดของข้อมูลช่องทางนี้</summary><div class="pad">`+
-    (M.D2.notes||[]).map(n=>'<p>'+esc(n)+'</p>').join('')+'</div></details></div>';
+    v2Must(ch,M)+
+    v2Kpis(ch)+folTabNote(ch)+(LG.head||'')+
+    (LG.chart||'')+
+    (LG.fold?foldCard('ดูตารางรายวัน / รายเดือน',LG.fold,'fold-'+ch):'')+
+    v2Camp(M)+(LG.extra||'')+
+    `<section class="grid2">${v2Funnel(M)}${v2Aud(M)}</section>`+
+    foldCard('ตำแหน่งที่โฆษณาแสดง',v2Place(M,true),'place-'+ch)+
+    (LG.fol||'')+folLineCard(FOL_TAB[ch])+
+    notesSection(ch,M,LG.notes)+`</div>`;
 }
 /* ผูกปุ่มทั้งหมดของแท็บ — เรียกหลังใส่ HTML แล้วเท่านั้น */
 function v2Wire(ch){
@@ -1608,9 +1557,9 @@ function v2Wire(ch){
   const tbl=document.getElementById('v2tbl');
   if(tbl) tbl.addEventListener('click',e=>{
     const mb=e.target.closest('[data-more]');
-    if(mb){const o=mb.dataset.more; V2.more.has(o)?V2.more.delete(o):V2.more.add(o); go(); return;}
+    if(mb){const o=mb.dataset.more; V2.more.has(o)?V2.more.delete(o):V2.more.add(o); go(); return;}   /* คีย์เดียว '_all' หลังยุบหัวข้อกลุ่มเป้าหมายออก */
     const tr=e.target.closest('tr'); if(!tr) return;
-    if(tr.dataset.c!=null){const k=tr.dataset.c; V2.open.has(k)?V2.open.delete(k):V2.open.add(k); go(); return;}
+    if(tr.dataset.c!=null){const k=decodeURIComponent(tr.dataset.c); V2.open.has(k)?V2.open.delete(k):V2.open.add(k); go(); return;}
     if(tr.dataset.ad!=null){V2.sel=+tr.dataset.ad; go();}
   });
   document.querySelectorAll('#main .bitem[data-ad],#main tr.crow[data-ad]').forEach(el=>{
@@ -1623,40 +1572,106 @@ function v2Wire(ch){
     V2.metric=b.dataset.m; go();});
 }
 
-/* ---------- กล่อง "ต้องจัดการก่อน" ของหน้ารวม (ทุกช่องทาง) ---------- */
-function dTodo(){
+/* ---------- กล่องเดียว "ต้องจัดการ" ของแท็บภาพรวม ----------
+   17 ธ.ค. 69: รวม "สิ่งที่ควรรู้ช่วงนี้" เข้ากับ "ต้องจัดการก่อน" เป็นกล่องเดียวบนสุด
+   รายการไม่เกิน 5 ข้อ เรียงตามความสำคัญ:
+     ข้อมูลค่าแอดขาด (ทำให้ทุกตัวเลขเพี้ยน) -> หยุด -> ปรับ -> เปลี่ยนชิ้นงาน -> ข้อสังเกตอื่น
+   ตารางรายแอดทุกช่องทางยังอยู่ในกล่องนี้ เป็นข้อมูล ไม่ใช่ข้อความซ้ำ จึงไม่ตัด */
+function ovMust(ins){
   const out=[];
   Object.keys(CHOF).forEach(v=>{const ch=CHOF[v], M=v2Model(ch);
     if(!M||M.empty) return;
     M.leaves.forEach(a=>{
       if(['stop','fix','cre'].includes(a.b.t)&&(a.t.spend||0)>=RX.TODO_MIN)
         out.push({ch,view:v,name:a.name,camp:a.camp.name,b:a.b,spend:a.t.spend||0});});});
-  if(!out.length) return '';
   /* เรียงตาม "เงินที่ลงไปกับของที่ต้องจัดการ" = ค่าแอดของแถวนั้น
      ห้ามใช้ spend-revenue: แถวที่ติด 🔴 เพราะ ROAS ต่ำกว่าเฉลี่ยมักยังมีกำไร
      ค่าจะติดลบแล้วถูกดันไปท้ายตาราง ทั้งที่เป็นก้อนเงินใหญ่ที่สุด */
   out.sort((a,b)=>b.spend-a.spend);
-  return `<div class="card"><h2>ต้องจัดการก่อน</h2>`+
-    `<div class="note">รวมแอด สินค้า และคีย์เวิร์ดที่ติดป้าย หยุด / ปรับ / เปลี่ยนชิ้นงาน จากทุกช่องทาง `+
-    `เรียงตามเงินที่ลงไป · ข้ามรายการที่ใช้เงินต่ำกว่า ${baht(RX.TODO_MIN)} ในช่วงที่เลือก</div>`+
-    `<div class="scroll"><table><thead><tr><th>ช่องทาง</th><th>แคมเปญ</th><th>ชื่อ</th><th>ค่าแอด</th>`+
-    `<th>คำแนะนำ</th><th>เหตุผล</th></tr></thead><tbody>`+
-    out.slice(0,15).map(o=>`<tr class="go" data-go="${o.view}"><td>${CHNAME[o.ch]}</td>`+
-      `<td class="name" title="${esc(o.camp)}">${esc(o.camp)}</td><td class="name">${esc(o.name)}</td>`+
-      `<td class="num">${baht(o.spend)}</td><td><span class="bdg b-${o.b.t}">${o.b.l}</span></td>`+
-      `<td class="why2">${esc(o.b.why)}</td></tr>`).join('')+'</tbody></table></div>'+
-    `<div class="note adv">เป็นคำแนะนำจากตัวเลข ทีมการตลาดเป็นผู้ตัดสินใจ</div></div>`;
+  const g=t=>out.filter(o=>o.b.t===t), S=A=>A.reduce((a,x)=>a+x.spend,0);
+  const stop=g('stop'),fix=g('fix'),cre=g('cre');
+  const items=[];
+  const miss=R.n-R.sh.adsDays;
+  if(miss>0){const gap=R.days.filter(d=>!D.days[d].sh_ads);
+    items.push(`ค่าแอด Shopee ไม่มีข้อมูล <b>${int(miss)}</b> วัน (${thD(gap[0],1)}${gap.length>1?' – '+thD(gap[gap.length-1],1):''}) วันที่ขาด<b>ไม่ถูกนับเป็น 0</b>`);}
+  if(stop.length) items.push(`<b>พิจารณาหยุด ${int(stop.length)} รายการ</b> ใช้เงินรวม ${baht(S(stop))} — เริ่มจาก ${esc(stop[0].name)} · ${CHNAME[stop[0].ch]}`);
+  if(fix.length)  items.push(`<b>ปรับ ${int(fix.length)} รายการ</b> ใช้เงินรวม ${baht(S(fix))} — เริ่มจาก ${esc(fix[0].name)} · ${CHNAME[fix[0].ch]}`);
+  if(cre.length)  items.push(`<b>เปลี่ยนชิ้นงาน ${int(cre.length)} รายการ</b> ใช้เงินรวม ${baht(S(cre))} — เริ่มจาก ${esc(cre[0].name)} · ${CHNAME[cre[0].ch]}`);
+  (ins||[]).forEach(t=>items.push(t));
+  const list=[]; items.forEach(t=>{ if(list.indexOf(t)<0) list.push(t); });
+  const tbl=out.length
+    ?`<div class="scroll" style="margin-top:14px"><table><thead><tr><th>ช่องทาง</th><th>แคมเปญ</th><th>ชื่อ</th><th>ค่าแอด</th>`+
+     `<th>คำแนะนำ</th><th>เหตุผล</th></tr></thead><tbody>`+
+     out.slice(0,15).map(o=>`<tr class="go" data-go="${o.view}"><td>${CHNAME[o.ch]}</td>`+
+       `<td class="name" title="${esc(o.camp)}">${esc(o.camp)}</td><td class="name">${esc(o.name)}</td>`+
+       `<td class="num">${baht(o.spend)}</td><td><span class="bdg b-${o.b.t}">${o.b.l}</span></td>`+
+       `<td class="why2">${esc(o.b.why)}</td></tr>`).join('')+'</tbody></table></div>'+
+     `<div class="note">รวมแอด สินค้า และคีย์เวิร์ดที่ติดป้าย หยุด / ปรับ / เปลี่ยนชิ้นงาน จากทุกช่องทาง `+
+     `เรียงตามเงินที่ลงไป · ข้ามรายการที่ใช้เงินต่ำกว่า ${baht(RX.TODO_MIN)} ในช่วงที่เลือก · กดแถวเพื่อไปแท็บของช่องทางนั้น</div>`
+    :'';
+  return `<div class="card"><div class="ch"><h2>ต้องจัดการ</h2></div>`+
+    `<div class="ins">`+list.slice(0,5).map((t,i)=>`<div class="it"><div class="n">${i+1}</div><div class="tx">${t}</div></div>`).join('')+`</div>`+
+    tbl+`<div class="note adv">เป็นคำแนะนำจากตัวเลข ทีมการตลาดเป็นผู้ตัดสินใจ</div></div>`;
 }
-
-/* ของเดิมของแต่ละแท็บ — ต่อท้าย 6 บล็อกใหม่ (ผู้ใช้เลือก 6 พ.ย. 69)
-   ในนี้มีข้อมูลที่แบบใหม่ไม่มีช่องให้: ยอดขายจริงเทียบค่าแอดรายวัน ·
-   ตารางแคมเปญรายเดือนจากไฟล์ export · ตารางรายวัน · หมายเหตุข้อจำกัด
-   ห้ามใส่ใน <details> ที่ปิดอยู่ — Chart.js วัดขนาด canvas ที่ซ่อนได้ 0×0 */
-function v2Legacy(name,html){
-  return `<div style="margin-top:22px;border-top:1px solid var(--bd);padding-top:16px">`+
-    `<h2 style="font-size:16px">ข้อมูลเต็มของ${name}</h2>`+
-    `<div class="note" style="margin:0 0 12px">ส่วนนี้คือหน้าเดิม: ยอดขายจริงเทียบค่าแอดรายวัน · `+
-    `แคมเปญรายเดือนจากไฟล์ export · ตารางรายวัน · หมายเหตุข้อจำกัดของข้อมูล</div>${html}</div>`;
+/* ---------- ส่วนที่พับไว้ ----------
+   17 ธ.ค. 69: ของเดิมที่เคยเป็นการ์ดเต็มหน้า (ตารางรายวัน · แคมเปญรายเดือนจากไฟล์
+   export · แยกตามประเภทโฆษณา · ตำแหน่งที่โฆษณาแสดง · หมายเหตุ) ถูกย้ายมาพับไว้
+   สถานะเปิด/ปิดจำไว้ใน st.fold เพราะปุ่มข้างในบางตัว (เลือกเดือน / ดูทั้งหมด)
+   เรียก render() ใหม่ ถ้าไม่จำไว้ ช่องจะหุบกลับทุกครั้งที่กด
+   กราฟที่อยู่ข้างใน: Chart.js วัดขนาด canvas ที่ซ่อนได้ 0x0 จึงต้อง resize ตอนกาง */
+function foldCard(title,html,id){
+  return `<details data-fold="${esc(id)}"${st.fold[id]?' open':''}><summary>${esc(title)}</summary>`+
+    `<div class="body">${html}</div></details>`;
+}
+function wireFolds(){
+  document.querySelectorAll('[data-fold]').forEach(d=>{
+    d.addEventListener('toggle',()=>{ st.fold[d.dataset.fold]=d.open;
+      if(d.open) Object.keys(charts).forEach(k=>{ try{charts[k].resize();}catch(e){} }); });
+  });
+}
+/* ---------- หมายเหตุทั้งหน้ารวมเป็นส่วนเดียวท้ายหน้า แยกหัวข้อย่อยตามแพลตฟอร์ม ----------
+   ch=null -> แท็บภาพรวม (ยกหมายเหตุของทุกแพลตฟอร์มมาไว้ที่เดียว)
+   ข้อความเดิมยกมาครบ ไม่ได้ตัดทิ้ง แค่ย้ายมารวมกัน */
+const NOTE_OV=`
+  <p><b>ยอดขายจริง</b> นับ Shopee + TikTok + Lazada + Facebook — 3 ช่องแรกเป็นยอดที่ขายบนแพลตฟอร์มโดยตรง ส่วน <b>Facebook</b> มาจากออเดอร์ใน Shipnity ที่ติดป้ายช่องทาง Facebook (<code>ช่องทางติดต่อ = facebook</code> นับยอดออเดอร์ครั้งเดียวต่อเลขที่ออเดอร์) <b>รวมออเดอร์จากเพจที่ไม่ได้มาจากแอดด้วย</b> จึงอ่านว่า “ยอดที่ช่องทาง Facebook ทำได้” ไม่ใช่ “ยอดที่แอดทำได้” · ยังไม่รวม LINE · Carcare · POS · เว็บไซต์ · เบิกของ จึงน้อยกว่าหน้า “การตลาด vs ยอดขาย” ที่นับครบ 11 ช่องทาง</p>
+  <p><b>ค่าแอด ÷ ยอดขาย และ ROAS</b> คิดจากค่าแอด 4 ช่องทางรวม Facebook แล้ว (ตั้งแต่ 23 พ.ย. 69) · ค่าแอด Facebook ของวันที่ยังไม่มียอดขายจริงคู่กัน <b>ไม่ถูกนับ</b> เพื่อไม่ให้สัดส่วนเพี้ยน — เดือน มี.ค. 2569 ไม่มีไฟล์ออเดอร์ให้ย้อน จึงเป็นช่วงเดียวที่ยังไม่มียอด Facebook · AD3 เป็น CPAS ยอดไปลง Shopee ซึ่งนับอยู่ใน Shopee แล้ว ไม่ได้นับซ้ำในฝั่ง Facebook</p>
+  <p><b>ยอดจาก Ads ของแพลตฟอร์ม</b> มักสูงกว่ายอดขายจริง เพราะแพลตฟอร์มนับออเดอร์ให้โฆษณาถ้าลูกค้าเคยเห็นหรือคลิกภายในช่วงเวลาหนึ่ง ออเดอร์เดียวอาจถูกนับให้หลายแคมเปญ และนับก่อนหักยกเลิก/คืนเงิน จึงควรดู “ค่าแอด ÷ ยอดขายจริง” เป็นหลัก</p>
+  <p><b>Facebook</b> มาจาก <code>data Ads/facebook/daily/FBD_*.csv</code> → <code>scripts/ads/fb_daily.py</code> → <code>facebook/fb_daily.json</code> ชุดเดียวกับที่หน้า “การตลาด vs ยอดขาย” ใช้ · ROAS คิดจาก Σมูลค่าการซื้อ ÷ Σค่าโฆษณา · ROAS ของบัญชีที่ยิงเพื่อทักแชทนับเฉพาะยอดที่ Facebook ตามรอยได้เอง ไม่รวมยอดที่ปิดการขายในแชทแล้วไปลงที่ Shipnity</p>
+  <p><b>ค่าธรรมเนียมแพลตฟอร์ม · ต้นทุนรวม · ROAS หลังหักค่าธรรมเนียม</b> ย้ายไปอยู่หน้า “การตลาด vs ยอดขาย” ทั้งหมดแล้ว เพื่อไม่ให้ข้อมูลชุดเดียวกันโชว์ 2 ที่</p>
+  <p style="color:var(--muted)" id="srcNote"></p>`;
+const NOTE_SH=`
+  <p><b>ค่าแอด Shopee ย้อนดูได้ประมาณ 185 วัน</b> วันที่เก่ากว่านั้นไม่มีข้อมูลและ<b>ไม่ถูกนับเป็น 0</b> ค่าแอดรวม · % ต่อยอดขาย · ROAS จึงคิดจากวันที่มีข้อมูลเท่านั้น ส่วนยอดขายจริงและออเดอร์ครบทุกวัน</p>
+  <p><b>ยอดจาก Ads สูงกว่ายอดขายจริงได้</b> เพราะ Shopee นับออเดอร์ให้โฆษณาถ้าลูกค้าเคยเห็นหรือคลิกภายในช่วงเวลาหนึ่ง (broad นับกว้างที่สุด · direct นับเฉพาะสินค้าที่คลิกโดยตรง) ออเดอร์เดียวอาจถูกนับให้หลายแคมเปญ และนับก่อนหักยกเลิก/คืนเงิน</p>
+  <p><b>ตารางแคมเปญรายเดือน</b> (ในส่วนพับ “ดูตารางรายวัน / รายเดือน”) เป็นยอดรวมทั้งเดือนจากไฟล์ export ไม่ได้ตัดตามช่วงวันที่ด้านบน จึงเทียบกับการ์ดด้านบนตรง ๆ ไม่ได้</p>`;
+const NOTE_TK=`
+  <p><b>ค่าโฆษณารายวันของ TikTok เป็น GMV Max เท่านั้น</b> (Product + LIVE) ยังไม่รวม Business Ads ซึ่งมีเฉพาะยอดรวมรายเดือน — การ์ด “ค่าโฆษณา” ด้านบนจึงต่ำกว่าค่าโฆษณา TikTok ทั้งหมดจริง</p>
+  <p><b>รายแคมเปญ GMV Max / LIVE</b> ดึงจาก API (<code>ads_tk_campaigns.json</code>) ครบทุกแคมเปญรวมที่ถูกลบแล้ว · เดือนที่ยังไม่มีไฟล์ API จะถอยไปใช้ไฟล์ export รายเดือนซึ่งบางเดือนมีแต่ยอดรวม</p>
+  <p><b>ยอดจาก GMV Max สูงกว่ายอดขายจริงได้</b> เพราะ TikTok นับ attribution เอง และนับก่อนหักยกเลิก/คืนเงิน จึงควรดู “ค่าแอด ÷ ยอดขายจริง” เป็นหลัก</p>`;
+const NOTE_LZ=`
+  <p><b>ข้อมูล Lazada เริ่มเก็บ 1 ก.ย. 2569</b> วันก่อนหน้านั้นไม่มีคีย์ในไฟล์และ<b>ไม่ถูกนับเป็น 0</b></p>
+  <p><b>ค่าโฆษณาเป็น Sponsored Product/Affiliate รวมทุกแคมเปญ</b> ยังไม่มีรายละเอียดรายแคมเปญเหมือน Shopee/TikTok · ยอดจาก Ads นับแบบ attribution ของ Lazada จึงควรดู “ค่าแอด ÷ ยอดขายจริง” และ “ROAS จากยอดจริง” เป็นหลักเช่นเดียวกับแพลตฟอร์มอื่น</p>`;
+const NOTE_P={sh:NOTE_SH,tk:NOTE_TK,lz:NOTE_LZ};
+function badgeNote(){
+  return `<p>แบ่งกลุ่มตาม<b>เป้าหมายของแคมเปญ</b> แล้วเทียบกันเฉพาะในกลุ่มเดียวกัน · ทุกข้อนับเฉพาะรายการที่ใช้เงินเกิน ${baht(RX.MIN_SPEND)} ในช่วงที่เลือก</p>`+
+    `<p>🔴 <b>หยุด</b> = ใช้เกิน ${baht(RX.NORES_SPEND)} แล้วยังไม่มีผลลัพธ์ หรือต้นทุนต่อผลลัพธ์แพงกว่าค่าเฉลี่ยกลุ่มตั้งแต่ ${RX.STOP_X} เท่า (กลุ่มที่วัดด้วย ROAS ใช้ ROAS ต่ำกว่าค่าเฉลี่ยเกินครึ่ง)</p>`+
+    `<p>🔵 <b>เปลี่ยนชิ้นงาน</b> = CTR ช่วงหลังต่ำกว่าช่วงแรกเกิน ${(RX.CRE_DROP*100).toFixed(0)}%</p>`+
+    `<p>🟡 <b>ปรับ</b> = CTR ดีกว่าค่าเฉลี่ยช่องทาง แต่ปลายทางไม่ดี (ต้นทุนแพงกว่าเฉลี่ย ${RX.FIX_X} เท่า หรือ ROAS ต่ำกว่า ${(RX.FIX_ROAS*100).toFixed(0)}% ของเฉลี่ย)</p>`+
+    `<p>🟢 <b>เพิ่มงบ</b> = ต้นทุนถูกกว่าค่าเฉลี่ยกลุ่มตั้งแต่ ${((1-RX.UP_X)*100).toFixed(0)}% หรือ ROAS สูงกว่าค่าเฉลี่ยตั้งแต่ ${((RX.UP_ROAS-1)*100).toFixed(0)}%</p>`+
+    `<p><b>แคมเปญ CPAS</b> ขึ้น "รอยอด CPAS" เพราะรายงานละเอียดยังไม่มีคอลัมน์มูลค่าการซื้อที่แชร์ — ต้องเพิ่มคอลัมน์นี้ตอน export จึงจะติดป้ายได้</p>`;
+}
+function notesSection(ch,M,extra){
+  let h='';
+  if(ch){
+    h+=`<h3>${CHNAME[ch]}</h3>`+(extra||NOTE_P[ch]||'');
+    if(M&&M.D2&&(M.D2.notes||[]).length)
+      h+=`<h3>ข้อจำกัดของข้อมูลแอดละเอียด — ${CHNAME[ch]}</h3>`+(M.D2.notes||[]).map(n=>'<p>'+esc(n)+'</p>').join('');
+    h+=`<h3>เกณฑ์ป้ายคำแนะนำคิดยังไง</h3>`+badgeNote();
+  }else{
+    h+=`<h3>ภาพรวม — ตัวเลขในหน้านี้มาจากไหน</h3>`+NOTE_OV;
+    h+=`<h3>Shopee</h3>`+NOTE_SH+`<h3>TikTok</h3>`+NOTE_TK+`<h3>Lazada</h3>`+NOTE_LZ;
+    h+=`<h3>เกณฑ์ป้ายคำแนะนำคิดยังไง</h3>`+badgeNote();
+  }
+  return foldCard('หมายเหตุและข้อจำกัดของข้อมูล',h,'notes-'+(ch||'ov'));
 }
 /* เรนเดอร์เนื้อแท็บช่องทางใหม่ทั้งก้อน — ใช้ตอนกดปุ่มในบล็อกใหม่ด้วย
    ต้อง destroyCharts() ก่อน ไม่งั้น Chart.js เก่าจะค้างกับ canvas ที่หายไปแล้ว */
@@ -1664,6 +1679,7 @@ function renderTabBody(ch){
   destroyCharts();
   ({sh:renderSh,tk:renderTk,lz:renderLz,fb:renderFb}[ch])();
   v2Wire(ch);
+  wireFolds();
   drawFolLine(FOL_TAB[ch]);
 }
 
