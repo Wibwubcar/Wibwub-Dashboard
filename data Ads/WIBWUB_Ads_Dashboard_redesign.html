@@ -635,11 +635,12 @@ function renderOv(){
     `</tbody></table></div>`+
     `<h3>แนวโน้มรายเดือน</h3><div class="cw" style="height:220px"><canvas id="cMon"></canvas></div>`+
     `<p class="note">ตัวเลขจากไฟล์รายงานรายเดือนของแต่ละแพลตฟอร์ม ไม่ขึ้นกับช่วงวันที่ด้านบน</p>`;
-  document.getElementById('main').innerHTML=statusChips()+ovMust(ins)+hero+kpis+table+
+  document.getElementById('main').innerHTML=statusChips()+hero+kpis+table+
      `<div style="margin-top:14px">${fbCard}</div>${chart}`+
      foldCard('ดูตารางรายวัน / รายเดือน',fold,'fold-ov')+
      `<div style="margin-top:14px">${folChartCard()}</div>`+
      `<div style="margin-top:14px">${folLineCard()}</div>`+
+     ovMust(ins)+
      notesSection(null);
   const sn=document.getElementById('srcNote');
   if(sn) sn.textContent=(D.source_note||'')+' '+((P&&P.note)||'');
@@ -1400,7 +1401,7 @@ function v2Aud(M){
 function v2Place(M,bare){
   const arr=dBuckets(M.D2.placement);
   const wrap=h=>bare?h:`<div class="card">${h}</div>`;
-  if(!arr.length) return wrap(`<h2>ตำแหน่งที่โฆษณาแสดง</h2>`+
+  if(!arr.length) return wrap((bare?'':`<h2>ตำแหน่งที่โฆษณาแสดง</h2>`)+
     `<div class="note">ช่องทางนี้ไม่มีข้อมูลตำแหน่งในรายงาน</div>`);
   const g=dGroup(arr,r=>r.p||'–').slice(0,8), mx=Math.max(1,...g.map(o=>o.spend||0));
   const best=g.filter(o=>(o.imp||0)>2000).sort((a,b)=>dCtr(b)-dCtr(a))[0];
@@ -1514,9 +1515,9 @@ function v2Camp(M){
     (bn?` · ค่าเฉลี่ยกลุ่มที่ใช้เทียบ: ${bn}`:'')+`</div></div>`;
 }
 /* ---------- ประกอบแท็บช่องทาง ----------
-   ลำดับใหม่ 17 ธ.ค. 69 (ผู้ใช้สั่ง): ต้องจัดการ -> การ์ด/สรุป -> กราฟรายวัน
-   -> ตารางรายวัน/รายเดือน (พับ) -> ตารางแคมเปญ -> Funnel + กลุ่มผู้ชม
-   -> ตำแหน่ง (พับ) -> ผู้ติดตาม -> หมายเหตุ (พับ)
+   ลำดับ (ผู้ใช้สั่ง 17 ธ.ค. 69 แล้วย้าย "ต้องจัดการ" ลงท้ายรอบที่ 2 วันเดียวกัน):
+   การ์ด/สรุป -> กราฟรายวัน -> ตารางรายวัน/รายเดือน (พับ) -> ตารางแคมเปญ
+   -> Funnel + กลุ่มผู้ชม -> ตำแหน่ง (พับ) -> ผู้ติดตาม -> ต้องจัดการ -> หมายเหตุ (พับ)
    LG = ชิ้นส่วนที่ renderSh/Tk/Lz/Fb สร้างให้: head กราฟ ตารางพับ หมายเหตุ การ์ดผู้ติดตามพิเศษ */
 function v2Tab(ch,LG){
   LG=LG||{};
@@ -1539,7 +1540,6 @@ function v2Tab(ch,LG){
     if(first){V2.sel=first.i;V2.open.add(first.o+'\u0000'+first.camp.name);}
   }
   return `<div class="v2" style="${sty}">`+
-    v2Must(ch,M)+
     v2Kpis(ch)+folTabNote(ch)+(LG.head||'')+
     (LG.chart||'')+
     (LG.fold?foldCard('ดูตารางรายวัน / รายเดือน',LG.fold,'fold-'+ch):'')+
@@ -1547,6 +1547,7 @@ function v2Tab(ch,LG){
     `<section class="grid2">${v2Funnel(M)}${v2Aud(M)}</section>`+
     foldCard('ตำแหน่งที่โฆษณาแสดง',v2Place(M,true),'place-'+ch)+
     (LG.fol||'')+folLineCard(FOL_TAB[ch])+
+    v2Must(ch,M)+
     notesSection(ch,M,LG.notes)+`</div>`;
 }
 /* ผูกปุ่มทั้งหมดของแท็บ — เรียกหลังใส่ HTML แล้วเท่านั้น */
