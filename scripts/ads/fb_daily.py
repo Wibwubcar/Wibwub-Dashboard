@@ -88,6 +88,17 @@ GOALS = {
         ('omni', 'ยอดขาย CPAS (Shopee)', 'ยอดซื้อ', 'ต้นทุนต่อออเดอร์'),
     'actions:onsite_conversion.lead_grouped':
         ('lead', 'ลูกค้าเป้าหมาย', 'lead', 'ต้นทุนต่อ lead'),
+    # 17 ธ.ค. 69 — แคมเปญใหม่ใน AD-4 ทำให้สคริปต์หยุดตั้งแต่ 9 ธ.ค. (Dashboard ค้างที่ 8 ธ.ค.)
+    #   sugarwax/like-comment-share (11 ธ.ค.), follow/hyper, follow/IG-profile, follow/reels-FB (15 ธ.ค.)
+    #   ยอด "ผลลัพธ์" ของกลุ่มนี้ไม่ถูกบวกเข้า msg/purch/omni/lead (ดู rec ใน main) — แค่โชว์แยกกลุ่ม
+    'actions:post_interaction_gross':
+        ('engage', 'การโต้ตอบกับโพสต์', 'การโต้ตอบ', 'ต้นทุนต่อการโต้ตอบ'),
+    'total_profile_visits':
+        ('pvisit', 'เข้าชมเพจ/โปรไฟล์', 'การเข้าชม', 'ต้นทุนต่อการเข้าชม'),
+    'profile_visit_view':
+        ('igvisit', 'เข้าชมโปรไฟล์ IG', 'การเข้าชม', 'ต้นทุนต่อการเข้าชม'),
+    'video_thruplay_watched_actions':
+        ('thruplay', 'ดูวิดีโอ (ThruPlay)', 'ThruPlay', 'ต้นทุนต่อ ThruPlay'),
 }
 COL = {
     'd': 'เริ่มการรายงาน', 'camp': 'ชื่อแคมเปญ', 'deliv': 'การแสดงแคมเปญ',
