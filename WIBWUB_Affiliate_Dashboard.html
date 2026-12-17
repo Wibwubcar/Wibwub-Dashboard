@@ -24465,7 +24465,7 @@ const SAMPLE_PRODUCTS = {
 const SAMPLE_PRODUCTS_LAST7D = {total:183,unspecified:{c:0,appr:0,rej:0,other:0},items:[{n:"Banyakart",c:50,appr:17,rej:32,other:1},{n:"Interior",c:39,appr:17,rej:21,other:1},{n:"Interior wipes",c:35,appr:13,rej:22,other:0},{n:"Refresh Wipes",c:34,appr:16,rej:18,other:0},{n:"Interior 100ml",c:12,appr:5,rej:7,other:0},{n:"ไม้ปัดขนแกะ",c:9,appr:4,rej:5,other:0},{n:"Sugar",c:7,appr:6,rej:1,other:0},{n:"Reflex",c:7,appr:1,rej:6,other:0},{n:"Spot Clean",c:6,appr:1,rej:5,other:0},{n:"Quart Shampoo",c:6,appr:0,rej:6,other:0},{n:"Beach",c:4,appr:3,rej:1,other:0},{n:"Waterless",c:4,appr:2,rej:2,other:0},{n:"X glass",c:4,appr:2,rej:2,other:0},{n:"Tire Clean",c:3,appr:2,rej:1,other:0}],window:"11/12/2026 - 17/12/2026"};
 
 // ราคาขายปลีก TikTok ต่อ 1 ชิ้น (SKU เล็กสุด) ใช้คิด "มูลค่าที่อนุมัติ" = อนุมัติ × ราคา · ดึงจากหลังร้าน TikTok 14 พ.ย. 2569 · แยกจาก SAMPLE_PRODUCTS เพื่อไม่ให้งานอัปเดตคำขอรายวันเขียนทับ · ชื่อใหม่ที่ยังไม่มีราคาจะขึ้น "–"
-const SAMPLE_PRICES = {"Banyakart":199,"Beach":400,"Cleaner":199,"Interior wipes":99,"Interior":390,"Microfiber Wash":280,"Quart Shampoo":270,"Reflex":490,"Refresh Wipes":99,"Refresh":390,"Spot Clean":420,"Sugar":370,"Superdry":550,"Tire Clean":370,"Waterless":390,"Wheel Sling":450,"X glass":450,"ไม้ปัดขนแกะ":390};
+const SAMPLE_PRICES = {"Banyakart":199,"Beach":400,"Cleaner":199,"Interior 100ml":159,"Interior wipes":99,"Interior":390,"Microfiber Wash":280,"Quart Shampoo":270,"Reflex":490,"Refresh Wipes":99,"Refresh":390,"Spot Clean":420,"Sugar":370,"Superdry":550,"Tire Clean":370,"Waterless":390,"Wheel Sling":450,"X glass":450,"ไม้ปัดขนแกะ":390};
 const SAMPLE_PRICES_ASOF = '14 พ.ย. 2569';
 function sampPrice(n){ if(n==null) return null; if(SAMPLE_PRICES[n]!=null) return SAMPLE_PRICES[n]; const k=Object.keys(SAMPLE_PRICES).find(x=>x.toLowerCase()===String(n).trim().toLowerCase()); return k?SAMPLE_PRICES[k]:null; }
 function productsByKey(key){
@@ -24563,6 +24563,7 @@ function renderSamples(){
   const prodSecLabel = document.getElementById('samp-prod-sec-label');
   if(prodSecLabel) prodSecLabel.textContent = `${d.label} (${d.range})`;
   const prodBody = document.getElementById('samp-products-body');
+  let sampNoPrice = [];
   if(prodBody){
     if(!pd || pd.total===0){
       prodBody.innerHTML = `<tr><td colspan="6" style="text-align:center;color:var(--t3)">ไม่มีข้อมูลคำขอในช่วงนี้</td></tr>`;
@@ -24573,15 +24574,15 @@ function renderSamples(){
         const pr = sampPrice(it.n);
         let valCell = '<span style="color:var(--t3)">–</span>';
         if(pr!=null){ const v = it.appr*pr; valSum += v; apprPriced += it.appr; valCell = `฿${v.toLocaleString()} <span style="color:var(--t3);font-size:.85em">(${it.appr}×${pr})</span>`; }
-        else if(it.appr>0) noPrice.push(it.n);
+        else noPrice.push(it.n);   // ทุกชื่อที่ไม่มีราคา ไม่ใช่เฉพาะที่อนุมัติ — ไม่งั้น "–" ขึ้นเงียบ ๆ
         return `<tr><td>${it.n}</td><td>${it.c.toLocaleString()}</td><td style="color:var(--gn)">${it.appr.toLocaleString()}</td><td style="color:var(--rd)">${it.rej.toLocaleString()}</td><td>${pct}%</td><td>${valCell}</td></tr>`;
       }).join('');
       const u = pd.unspecified;
       const unspecPct = pd.total>0 ? ((u.c/pd.total)*100).toFixed(1) : 0;
       const unspecRow = u.c>0 ? `<tr style="opacity:.6"><td>ไม่ระบุสินค้าที่ขอ</td><td>${u.c.toLocaleString()}</td><td style="color:var(--gn)">${u.appr.toLocaleString()}</td><td style="color:var(--rd)">${u.rej.toLocaleString()}</td><td>${unspecPct}%</td><td><span style="color:var(--t3)">–</span></td></tr>` : '';
       const totalRow = `<tr style="font-weight:700;border-top:2px solid var(--bd,rgba(255,255,255,.15))"><td>รวมมูลค่าที่อนุมัติ</td><td></td><td style="color:var(--gn)">${apprPriced.toLocaleString()}</td><td></td><td></td><td>฿${valSum.toLocaleString()}</td></tr>`;
-      const noPriceRow = noPrice.length ? `<tr style="opacity:.6"><td colspan="6">⚠️ ยังไม่มีราคาของ: ${noPrice.join(', ')} (ไม่นับในยอดรวม)</td></tr>` : '';
-      prodBody.innerHTML = rows + unspecRow + totalRow + noPriceRow;
+      sampNoPrice = noPrice;   // ขึ้นเป็นหมายเหตุใต้ตาราง แทนแถวในตาราง
+      prodBody.innerHTML = rows + unspecRow + totalRow;
     }
   }
   const prodNote = document.getElementById('samp-products-note');
@@ -24592,6 +24593,9 @@ function renderSamples(){
       noteParts.push(`⚠️ ตัวเลขคำขอรวมในตารางนี้ (${pd.total}) นับสดจากคอลัมน์วันที่ในชีตโดยตรง และ<strong>ไม่ตรงกับ "คำขอทั้งหมด" ในการ์ดด้านบน (${d.funnel.req})</strong> — การ์ดด้านบนยังเป็นตัวเลขเก่าจากก่อนเปลี่ยนมาใช้ชีตนี้ ยังไม่ได้อัปเดต`);
     }
     noteParts.push(`💰 <strong>"มูลค่าที่อนุมัติ"</strong> = จำนวนที่อนุมัติ × ราคาขายปลีก TikTok ต่อ 1 ชิ้น (SKU เล็กสุด เช่น Banyakart ขวด 100ml ฿199 · ทิชชู่ 1 ซอง ฿99) ราคา ณ ${SAMPLE_PRICES_ASOF} — เป็นมูลค่าตามราคาขาย ไม่ใช่ต้นทุนผลิต · ถ้าส่งให้มากกว่า 1 ชิ้นหรือเป็นเซต ยอดจริงจะสูงกว่านี้ · แถว "ไม่ระบุสินค้าที่ขอ" คิดมูลค่าไม่ได้ จึงไม่นับในยอดรวม`);
+    if(sampNoPrice.length){
+      noteParts.push(`⚠️ <strong>สินค้าที่ยังไม่มีราคา:</strong> ${sampNoPrice.join(', ')} — คิด "มูลค่าที่อนุมัติ" ไม่ได้ จึงขึ้น "–" และไม่นับในยอดรวม · เติมราคาได้ที่ <code>SAMPLE_PRICES</code> ในไฟล์นี้`);
+    }
     prodNote.innerHTML = noteParts.join('<br><br>');
   }
 
