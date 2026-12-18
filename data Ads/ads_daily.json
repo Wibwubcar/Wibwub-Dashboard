@@ -17602,6 +17602,17 @@
      "orders": 1
     }
    },
+   "lz_real": {
+    "gmv": 2561.0,
+    "orders": 5
+   },
+   "lz_ads": {
+    "spend": 300.7,
+    "revenue": 1077.0,
+    "orders": 2,
+    "imp": 1949,
+    "clicks": 66
+   },
    "fb_real": {
     "gmv": 11223.0,
     "orders": 19
@@ -17638,7 +17649,7 @@
    },
    "tk_ads": {
     "product": {
-     "gmv": 219987.48,
+     "gmv": 220127.56,
      "spend": 52542.55,
      "orders": 936
     },
@@ -17648,16 +17659,84 @@
      "orders": 1
     }
    },
+   "lz_real": {
+    "gmv": 4806.0,
+    "orders": 5
+   },
+   "lz_ads": {
+    "spend": 309.57,
+    "revenue": 3329.0,
+    "orders": 1,
+    "imp": 1523,
+    "clicks": 66
+   },
    "fb_real": {
     "gmv": 20707.0,
     "orders": 26
    }
+  },
+  "2026-12-17": {
+   "sh_real": {
+    "gmv": 230187,
+    "orders": 395
+   },
+   "sh_ads": {
+    "product": {
+     "gmv_broad": 231484,
+     "gmv_direct": 210101,
+     "spend": 36525,
+     "orders": 525
+    },
+    "search": {
+     "gmv_broad": 16860,
+     "gmv_direct": 9658,
+     "spend": 2764,
+     "orders": 36
+    },
+    "live": {
+     "gmv_broad": 1310,
+     "gmv_direct": 1310,
+     "spend": 116,
+     "orders": 4
+    }
+   },
+   "tk_real": {
+    "gmv": 173543.29,
+    "orders": 756
+   },
+   "tk_ads": {
+    "product": {
+     "gmv": 191965.96,
+     "spend": 46696.6,
+     "orders": 777
+    },
+    "live": {
+     "gmv": 0.0,
+     "spend": 0.0,
+     "orders": 0
+    }
+   },
+   "lz_real": {
+    "gmv": 2322.0,
+    "orders": 5
+   },
+   "lz_ads": {
+    "spend": 319.44,
+    "revenue": 996.0,
+    "orders": 2,
+    "imp": 2108,
+    "clicks": 80
+   },
+   "fb_real": {
+    "gmv": 0.0,
+    "orders": 0
+   }
   }
  },
  "coverage": {
-  "shopee": "2026-12-16",
-  "tiktok": "2026-12-16",
-  "lazada": "2026-12-14",
-  "facebook_real": "2026-12-16"
+  "shopee": "2026-12-17",
+  "tiktok": "2026-12-17",
+  "lazada": "2026-12-17",
+  "facebook_real": "2026-12-17"
  }
 }
