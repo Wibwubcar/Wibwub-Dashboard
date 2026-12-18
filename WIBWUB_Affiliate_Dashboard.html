@@ -1144,7 +1144,7 @@ const CREATORS = [
   {name:"kanjana8430",gmv:1652,returns:0,net:1652,comm:176,orders:9,comm_rate:10.7},
   {name:"oat__kawin",gmv:1647,returns:0,net:1647,comm:245,orders:3,comm_rate:14.9},
   {name:"fha_aaaaa",gmv:1645,returns:0,net:1645,comm:220,orders:5,comm_rate:13.4},
-  {name:"coffeebakeryshop",gmv:1643,returns:0,net:1643,comm:246,orders:2,comm_rate:15.0},
+  {name:"autoshop.th",gmv:1643,returns:0,net:1643,comm:246,orders:2,comm_rate:15.0},
   {name:"doy.211245",gmv:1643,returns:0,net:1643,comm:164,orders:4,comm_rate:10.0},
   {name:"ya_10045",gmv:1638,returns:0,net:1638,comm:202,orders:3,comm_rate:12.3},
   {name:"tabeer3328",gmv:1629,returns:0,net:1629,comm:162,orders:1,comm_rate:9.9},
@@ -1880,7 +1880,7 @@ const CREATOR_MONTHS = {
   'kanjana8430':[0,0,0,0,0,0,0,0,599,1053],
   'oat__kawin':[0,0,0,372,0,0,244,0,1031,0],
   'fha_aaaaa':[0,0,0,0,660,490,0,234,0,261],
-  'coffeebakeryshop':[0,0,0,0,0,0,0,0,0,1643],
+  'autoshop.th':[0,0,0,0,0,0,0,0,0,1643],
   'doy.211245':[0,1063,390,0,0,0,190,0,0,0],
   'ya_10045':[0,0,0,0,0,0,0,0,816,822],
   'tabeer3328':[0,0,0,0,0,0,0,0,0,1629],
@@ -7419,15 +7419,15 @@ const COLORS = ['#3b82f6','#14b8a6','#8b5cf6','#f59e0b','#ec4899','#22c55e'];
 // เดือนที่ `monthly`/`ret` ถูกเขียนใหม่จากไฟล์ Transaction_Analysis_Product_List
 // เต็มเดือน (สคริปต์เขียน — ห้ามแก้มือ) · ค่าคือช่วงวันในไฟล์ที่ใช้
 // เดือนที่ไม่อยู่ในนี้ = ค่าชุดเก่าคนละแหล่ง เทียบกับเดือนในนี้ไม่ได้
-const PROD_MO_SRC = {"jul": "1-31", "aug": "1-31", "sep": "1-30", "oct": "1-31", "nov": "1-28", "dec": "1-15"};
+const PROD_MO_SRC = {"jul": "1-31", "aug": "1-31", "sep": "1-30", "oct": "1-31", "nov": "1-28", "dec": "1-16"};
 const PRODUCTS = [
-  {name:'WIBWUB Refresh Leather Wipes',id:'1731731059674744388',short:'Leather Wipes',gmv:4791591,units:40559,cr:508,vid:666,monthly:{mar:25400,apr:134300,may:393400,jun:7146,jul:458713,aug:662621,sep:776242,oct:769692,nov:1171008,dec:393069},ret:{mar:178,apr:1500,may:2900,jun:179,jul:5645,aug:7521,sep:8309,oct:10587,nov:17862,dec:9522},monthly_u:{jul:4507,aug:6120,sep:7052,oct:7512,nov:11510,dec:3858}},
-  {name:'WIBWUB Interior wipes',id:'1730355874064534084',short:'Interior Wipes',gmv:2159306,units:14001,cr:253,vid:368,monthly:{mar:36100,apr:162600,may:168300,jun:105801,jul:257081,aug:257082,sep:268751,oct:379705,nov:324349,dec:199537},ret:{mar:246,apr:2200,may:1100,jun:678,jul:3299,aug:2064,sep:2808,oct:5783,nov:4926,dec:4779},monthly_u:{jul:2202,aug:1948,sep:2185,oct:3249,nov:2711,dec:1706}},
-  {name:'WIBWUB Sugar',id:'1729451577908759108',short:'Sugar',gmv:3315681,units:8829,cr:169,vid:377,monthly:{mar:39000,apr:147300,may:119400,jun:131398,jul:349138,aug:383887,sep:584066,oct:657180,nov:516333,dec:387979},ret:{mar:732,apr:4200,may:3100,jun:2440,jul:9441,aug:8649,sep:14805,oct:16231,nov:12215,dec:10910},monthly_u:{jul:981,aug:1041,sep:1937,oct:2059,nov:1564,dec:1247}},
-  {name:'WIBWUB CLEANER',id:'1731372281981470276',short:'Cleaner',gmv:552443,units:1756,cr:36,vid:21,monthly:{mar:31900,apr:69400,may:67500,jun:64597,jul:77844,aug:52812,sep:37628,oct:53458,nov:52218,dec:45086},ret:{mar:567,apr:1700,may:2200,jun:768,jul:1248,aug:741,sep:1264,oct:1587,nov:1821,dec:1323},monthly_u:{jul:432,aug:283,sep:212,oct:302,nov:282,dec:245}},
-  {name:'WIBWUB Interior',id:'1729446145772784196',short:'Interior',gmv:1205544,units:3869,cr:80,vid:471,monthly:{mar:25800,apr:54500,may:59000,jun:34281,jul:71699,aug:74439,sep:74121,oct:143598,nov:274404,dec:393702},ret:{mar:744,apr:2300,may:350,jun:398,jul:2673,aug:3588,sep:1018,oct:2698,nov:7551,dec:11737},monthly_u:{jul:202,aug:185,sep:200,oct:512,nov:1004,dec:1766}},
-  {name:'WIBWUB Refresh',id:'1729446143390288452',short:'Refresh',gmv:354357,units:522,cr:14,vid:16,monthly:{mar:25400,apr:49600,may:40400,jun:28414,jul:59666,aug:55898,sep:41300,oct:22876,nov:17935,dec:12868},ret:{mar:1200,apr:1400,may:355,jun:355,jul:722,aug:1431,sep:1053,oct:652,nov:331,dec:1061},monthly_u:{jul:142,aug:136,sep:105,oct:56,nov:51,dec:32}},
-  {name:'WIBWUB Visible',id:'1729646310884805188',short:'Visible',gmv:114705,units:270,cr:13,vid:59,monthly:{mar:3700,apr:15900,may:10200,jun:7679,jul:9492,aug:10449,sep:10842,oct:13785,nov:13344,dec:19314},ret:{mar:0,apr:230,may:539,jun:0,jul:0,aug:551,sep:0,oct:890,nov:0,dec:1466},monthly_u:{jul:35,aug:35,sep:38,oct:48,nov:46,dec:68}},
+  {name:'WIBWUB Refresh Leather Wipes',id:'1731731059674744388',short:'Leather Wipes',gmv:4809963,units:40747,cr:508,vid:666,monthly:{mar:25400,apr:134300,may:393400,jun:7146,jul:458713,aug:662621,sep:776242,oct:769692,nov:1171008,dec:411441},ret:{mar:178,apr:1500,may:2900,jun:179,jul:5645,aug:7521,sep:8309,oct:10587,nov:17862,dec:9812},monthly_u:{jul:4507,aug:6120,sep:7052,oct:7512,nov:11510,dec:4046}},
+  {name:'WIBWUB Interior wipes',id:'1730355874064534084',short:'Interior Wipes',gmv:2170991,units:14103,cr:253,vid:368,monthly:{mar:36100,apr:162600,may:168300,jun:105801,jul:257081,aug:257082,sep:268751,oct:379705,nov:324349,dec:211222},ret:{mar:246,apr:2200,may:1100,jun:678,jul:3299,aug:2064,sep:2808,oct:5783,nov:4926,dec:4947},monthly_u:{jul:2202,aug:1948,sep:2185,oct:3249,nov:2711,dec:1808}},
+  {name:'WIBWUB Sugar',id:'1729451577908759108',short:'Sugar',gmv:3335610,units:8893,cr:169,vid:377,monthly:{mar:39000,apr:147300,may:119400,jun:131398,jul:349138,aug:383887,sep:584066,oct:657180,nov:516333,dec:407908},ret:{mar:732,apr:4200,may:3100,jun:2440,jul:9441,aug:8649,sep:14805,oct:16231,nov:12215,dec:11565},monthly_u:{jul:981,aug:1041,sep:1937,oct:2059,nov:1564,dec:1311}},
+  {name:'WIBWUB CLEANER',id:'1731372281981470276',short:'Cleaner',gmv:559090,units:1791,cr:36,vid:21,monthly:{mar:31900,apr:69400,may:67500,jun:64597,jul:77844,aug:52812,sep:37628,oct:53458,nov:52218,dec:51733},ret:{mar:567,apr:1700,may:2200,jun:768,jul:1248,aug:741,sep:1264,oct:1587,nov:1821,dec:1518},monthly_u:{jul:432,aug:283,sep:212,oct:302,nov:282,dec:280}},
+  {name:'WIBWUB Interior',id:'1729446145772784196',short:'Interior',gmv:1232824,units:4007,cr:80,vid:471,monthly:{mar:25800,apr:54500,may:59000,jun:34281,jul:71699,aug:74439,sep:74121,oct:143598,nov:274404,dec:420982},ret:{mar:744,apr:2300,may:350,jun:398,jul:2673,aug:3588,sep:1018,oct:2698,nov:7551,dec:12959},monthly_u:{jul:202,aug:185,sep:200,oct:512,nov:1004,dec:1904}},
+  {name:'WIBWUB Refresh',id:'1729446143390288452',short:'Refresh',gmv:356854,units:529,cr:14,vid:16,monthly:{mar:25400,apr:49600,may:40400,jun:28414,jul:59666,aug:55898,sep:41300,oct:22876,nov:17935,dec:15365},ret:{mar:1200,apr:1400,may:355,jun:355,jul:722,aug:1431,sep:1053,oct:652,nov:331,dec:1061},monthly_u:{jul:142,aug:136,sep:105,oct:56,nov:51,dec:39}},
+  {name:'WIBWUB Visible',id:'1729646310884805188',short:'Visible',gmv:115785,units:274,cr:13,vid:59,monthly:{mar:3700,apr:15900,may:10200,jun:7679,jul:9492,aug:10449,sep:10842,oct:13785,nov:13344,dec:20394},ret:{mar:0,apr:230,may:539,jun:0,jul:0,aug:551,sep:0,oct:890,nov:0,dec:1466},monthly_u:{jul:35,aug:35,sep:38,oct:48,nov:46,dec:72}},
 ];
 const VIDEOS = [
   {creator:'fahareejun',product:'WIBWUB Refresh Leather Wipes',vid_id:'7631514449261628680',caption:'คนรักรถถูกใจสิ่งนี้มากกกก✨',gmv:433505,units:1394,date:'มิ.ย.–ธ.ค.',monthly:{mar:0,apr:0,may:0,jun:21829,jul:140001,aug:58946,sep:64533,oct:57313,nov:72662,dec:18221},st:{jul:[669417,4786,7,974,0.48],aug:[231880,1261,4,189,0.4],sep:[257879,1260,0,215,0.32],oct:[330577,1567,2,240,0.29],nov:[452307,2246,1,311,0.35],dec:[82716,386,2,50,0.3]}},
