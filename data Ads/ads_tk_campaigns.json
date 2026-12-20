@@ -557,99 +557,99 @@
   },
   "dec": {
    "from": "2026-12-01",
-   "to": "2026-12-18",
+   "to": "2026-12-19",
    "product": [
     {
      "name": "19.10.26/Banyakart",
-     "spend": 222880.5,
-     "orders": 3236,
-     "revenue": 797264.16,
+     "spend": 237394.24,
+     "orders": 3464,
+     "revenue": 855719.15,
      "st": "on",
      "st_raw": "campaign_delivery_ok"
     },
     {
      "name": "05.10.26/Interior",
-     "spend": 176284.03,
-     "orders": 2202,
-     "revenue": 568677.29,
+     "spend": 188178.62,
+     "orders": 2350,
+     "revenue": 604022.75,
      "st": "on",
      "st_raw": "campaign_delivery_ok"
     },
     {
      "name": "23.11.26/Refresh wipe",
-     "spend": 141424.98,
-     "orders": 4514,
-     "revenue": 559458.02,
+     "spend": 148020.79,
+     "orders": 4757,
+     "revenue": 589280.74,
      "st": "on",
      "st_raw": "campaign_delivery_ok"
     },
     {
      "name": "17.08.26/Sugar",
-     "spend": 122517.95,
-     "orders": 1555,
-     "revenue": 588978.33,
+     "spend": 125438.03,
+     "orders": 1598,
+     "revenue": 605007.17,
      "st": "on",
      "st_raw": "campaign_delivery_ok"
     },
     {
      "name": "17.08.26/Interior wipe",
-     "spend": 63608.66,
-     "orders": 2075,
-     "revenue": 278009.59,
+     "spend": 66772.77,
+     "orders": 2179,
+     "revenue": 292303.75,
      "st": "on",
      "st_raw": "campaign_delivery_ok"
     },
     {
      "name": "26.10.26/wool dust",
-     "spend": 32280.94,
-     "orders": 332,
-     "revenue": 183829.37,
+     "spend": 33985.71,
+     "orders": 349,
+     "revenue": 192494.67,
      "st": "on",
      "st_raw": "campaign_delivery_ok"
     },
     {
      "name": "18.08.26/AllProduct",
-     "spend": 26171.12,
-     "orders": 432,
-     "revenue": 188374.68,
+     "spend": 28003.61,
+     "orders": 462,
+     "revenue": 202336.51,
      "st": "on",
      "st_raw": "campaign_delivery_ok"
     },
     {
      "name": "21.09.26/Reflex",
-     "spend": 22732.22,
-     "orders": 211,
-     "revenue": 129214.57,
+     "spend": 24282.61,
+     "orders": 224,
+     "revenue": 136890.73,
      "st": "on",
      "st_raw": "campaign_delivery_ok"
     },
     {
      "name": "16.06.26/Xglass.Spot.Visible",
-     "spend": 16095.9,
-     "orders": 220,
-     "revenue": 86233.65,
+     "spend": 17299.13,
+     "orders": 238,
+     "revenue": 93068.7,
      "st": "on",
      "st_raw": "campaign_delivery_ok"
     },
     {
      "name": "12.11.26/Cleaner",
-     "spend": 15615.49,
-     "orders": 330,
-     "revenue": 66099.65,
+     "spend": 16298.88,
+     "orders": 343,
+     "revenue": 68884.71,
      "st": "on",
      "st_raw": "campaign_delivery_ok"
     },
     {
      "name": "12.11.26/mind-waterless",
-     "spend": 11209.18,
-     "orders": 102,
-     "revenue": 57183.59,
+     "spend": 12022.88,
+     "orders": 110,
+     "revenue": 61190.66,
      "st": "on",
      "st_raw": "campaign_delivery_ok"
     },
     {
      "name": "12.11.26/Shampoo",
-     "spend": 6357.83,
+     "spend": 6523.1,
      "orders": 98,
      "revenue": 34919.06,
      "st": "on",
@@ -657,9 +657,9 @@
     },
     {
      "name": "04.12.26/SugarWax",
-     "spend": 4327.59,
-     "orders": 53,
-     "revenue": 26494.73,
+     "spend": 5101.02,
+     "orders": 62,
+     "revenue": 31441.35,
      "st": "on",
      "st_raw": "campaign_delivery_ok"
     }
