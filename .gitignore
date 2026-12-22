@@ -11,6 +11,10 @@ __pycache__/
 /HR/
 /downloads_archive/
 
+# log ของ LaunchAgent ที่เขียนลงในรีโป (task_health_launchd.log ฯลฯ)
+# repo นี้เป็น public — log ไม่ควรขึ้นเว็บ และไม่มีประโยชน์กับใครนอกเครื่องนี้
+/logs/
+
 # ── ข้อมูลส่วนบุคคล — ห้าม commit เด็ดขาด ───────────────────────────────
 # repo นี้เป็น public + GitHub Pages เปิดสาธารณะ ไฟล์ที่ commit = ใครก็อ่านได้
 # 28 ต.ค. 69: kol_monthly.json เคยมีแถวรายคน (ชื่อบัญชี KOL 335 ราย + ยอดจ่าย
