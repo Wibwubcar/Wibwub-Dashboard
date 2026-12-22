@@ -1650,8 +1650,13 @@ function prodMissingDays(from,to){const rep=new Set(PROD.filter(prodCounted).map
 // ---------- ตาราง HR (MON YY) : ใช้ร่วมกันทั้ง Export และสคริปต์ที่เขียน Google Sheet ----------
 // รูปแบบตามที่ HR บันทึกเอง (OVERNIGHT_V2): ไม่มีบันทึกทั้งวัน = "หยุด" (วันหยุด) · มีเข้าแต่ไม่มีออก / มีออกแต่ไม่มีเข้า = "ลืมสแกน"
 // ออกงานหลังเที่ยงคืน = ลงเวลาออก (เช่น 1:34) ในช่อง "ออก" ของวันที่เข้างานเลย (OT นับต่อจากกะเดิม ข้ามเที่ยงคืนได้)
-function gridRow(e,dates,today,byKey){
+function gridRow(e,dates,today,byKey,hour){
   const T=s=>{const m=String(s).match(/^(\d+):(\d+)/);return m?`${+m[1]}:${m[2]}`:s};
+  // 22 ธ.ค. 69: คนทำ OT ข้ามคืนมักสแกนออกตอนตี 1-2 แต่รอบ 00:30 สรุปไปก่อนแล้วว่า
+  // "ลืมสแกน" พอเวลาจริงเข้ามาก็ทับไม่ได้ เพราะตัวเขียนชีตไม่ทับช่องที่มีค่าแล้ว
+  // (ฐานวีร์ 4 ธ.ค. ออก 1:59 · เจนจิรา 13 ธ.ค. ออก 0:37 — ต้องให้คนไปแก้มือ)
+  // จึงรอให้เลย 05:00 ของวันถัดไปก่อน ค่อยสรุปว่าลืมสแกน ก่อนหน้านั้นปล่อยช่องว่างไว้
+  const hr=hour==null?BKK_HOUR():+hour, yday=addDay(today,-1);
   const out=[];
   dates.forEach(d=>{
     if(d>today){out.push("","");return}
@@ -1662,7 +1667,7 @@ function gridRow(e,dates,today,byKey){
     else if(!r){a=b=(off&&d<today)?"หยุด":""}   // 16 พ.ย. 69: วันนี้ยังไม่ใส่ "หยุด" (รอบ 00:30 วันเสาร์เคยใส่ล่วงหน้าแล้วล็อกช่อง)
     else{
       a=r.inTime?T(r.inTime):"ลืมสแกน";
-      b=r.outTime?T(r.outTime):(d===today?"":"ลืมสแกน");
+      b=r.outTime?T(r.outTime):((d===today||(d===yday&&hr<5))?"":"ลืมสแกน");
     }
     out.push(a,b);
   });
@@ -1670,6 +1675,7 @@ function gridRow(e,dates,today,byKey){
 }
 const monthDates=m=>{const a=[];for(let d=m+"-01";d.slice(0,7)===m;d=addDay(d,1))a.push(d);return a};
 const BKK_TODAY=()=>new Date(Date.now()+7*3600e3).toISOString().slice(0,10);
+const BKK_HOUR=()=>new Date(Date.now()+7*3600e3).getUTCHours();
 
 // ---------- UI ----------
 const $=id=>document.getElementById(id);

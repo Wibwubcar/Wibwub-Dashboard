@@ -89,12 +89,15 @@ require('fs').writeFileSync(process.argv[2], JSON.stringify({LAST, LAST_DATE, MO
  LEAVES: typeof LEAVES==="undefined"?[]:LEAVES.map(r=>({id:r.id,status:r.status,real:r.real,kind:r.kind,dates:r.dates,min:r.span?r.span.min:null})),
  FUZZY: [...new Set([...INR,...OUTR].filter(r=>r.fuzzy).map(r=>r.nick+' -> '+r.fuzzy))],
  GRID: (()=>{const bk={};DAY.forEach(r=>{if(r.emp)bk[r.real+"|"+r.date]=r});const td=process.env.HR_TODAY;
-   return Object.fromEntries(MONTHS.map(m=>[m,Object.fromEntries(EMP.map(e=>[e.real,gridRow(e,monthDates(m),td,bk)]))]))})(),
+   return Object.fromEntries(MONTHS.map(m=>[m,Object.fromEntries(EMP.map(e=>[e.real,gridRow(e,monthDates(m),td,bk,+process.env.HR_HOUR)]))]))})(),
  DAY: DAY.filter(r=>r.emp).map(r=>({date:r.date, real:r.real, dept:r.dept, inTime:r.inTime, outTime:r.outTime,
    lateMin:r.lateMin, otMin:r.otMin, flags:r.flags.map(f=>f[1])}))}));"""
     f = WORK / "_compute.js"; f.write_text(logic, encoding="utf-8")
     out = WORK / "day.json"
-    env = dict(os.environ, HR_TODAY=dt.datetime.now(BKK).date().isoformat())
+    # HR_HOUR = ชั่วโมงปัจจุบันเวลากรุงเทพ — gridRow() ใช้ตัดสินว่าจะสรุป "ลืมสแกน"
+    # ในช่องออกของเมื่อวานได้หรือยัง (รอจนเลย 05:00 เผื่อคน OT ข้ามคืนสแกนออกตอนตี 1-2)
+    _now = dt.datetime.now(BKK)
+    env = dict(os.environ, HR_TODAY=_now.date().isoformat(), HR_HOUR=str(_now.hour))
     r = subprocess.run(["node", str(f), str(out)], capture_output=True, text=True, env=env)
     if r.returncode: die("node compute failed: " + r.stderr[:500])
     return json.loads(out.read_text(encoding="utf-8"))
