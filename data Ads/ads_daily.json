@@ -17887,16 +17887,16 @@
      "orders": 0
     }
    },
-   "lz_real": {
-    "gmv": 318.0,
-    "orders": 1
-   },
    "lz_ads": {
     "spend": 302.53,
     "revenue": 318.0,
     "orders": 1,
     "imp": 2836,
     "clicks": 80
+   },
+   "lz_real": {
+    "gmv": 318.0,
+    "orders": 1
    },
    "fb_real": {
     "gmv": 16075.0,
@@ -17980,7 +17980,7 @@
    },
    "tk_ads": {
     "product": {
-     "gmv": 149647.86,
+     "gmv": 149726.7,
      "spend": 39988.0,
      "orders": 722
     },
@@ -17991,8 +17991,8 @@
     }
    },
    "fb_real": {
-    "gmv": 14231.0,
-    "orders": 22
+    "gmv": 16371.0,
+    "orders": 26
    }
   }
  },
