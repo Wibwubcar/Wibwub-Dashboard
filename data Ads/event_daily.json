@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-24T09:48:23+07:00",
+ "generated": "2026-12-24T20:48:15+07:00",
  "source": {
   "sheet": "Annual Budget 2026",
   "tab": "MKT Event",
@@ -9,34 +9,48 @@
  "has_pay_date_col": false,
  "days": {},
  "months": {
+  "2026-01": {
+   "actual": 10200.0,
+   "budget": 10200.0
+  },
   "2026-05": {
    "actual": 50000.0,
    "budget": 50000.0
   },
   "2026-08": {
-   "actual": 48500.0,
-   "budget": 50000.0
+   "actual": 61146.0,
+   "budget": 63000.0
   },
   "2026-11": {
-   "actual": 148210.0,
-   "budget": 149000.0
+   "actual": 227661.0,
+   "budget": 242850.0
   },
   "2026-12": {
-   "actual": 249912.0,
-   "budget": 250000.0
+   "actual": 355924.0,
+   "budget": 370000.0
   }
  },
  "pending": {
   "actual_no_pay_date": {
+   "2026-01": 10200.0,
    "2026-05": 50000.0,
-   "2026-08": 48500.0,
-   "2026-11": 148210.0,
-   "2026-12": 249912.0
+   "2026-08": 61146.0,
+   "2026-11": 227661.0,
+   "2026-12": 355924.0
   },
-  "budget_no_actual": 30000.0
+  "budget_no_actual": 0.0
  },
- "events_n": 8,
+ "events_n": 9,
  "blocks": [
+  {
+   "quarter": "Q1 2026",
+   "months": [
+    1,
+    2,
+    3
+   ],
+   "pay_date_cols": []
+  },
   {
    "quarter": "Q2 2026",
    "months": [
