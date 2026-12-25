@@ -24685,7 +24685,7 @@ const SAMPLE_MONTHS = [
 const SAMPLE_LAST7D = {
   key:'last7d', label:'7 วันล่าสุด', short:'7 วันล่าสุด', partial:true, rolling:true,
   range:'19/12/2026 - 25/12/2026',
-  funnel:{req:200,appr:88,shipped:88,posted:0,clips:null,waiting:88,sale:0},
+  funnel:{req:201,appr:89,shipped:89,posted:0,clips:null,waiting:89,sale:0},
   perf:{shipped:0, gmv:0, cogs:0, content:0, roi:0}, noPerfData:true
 };
 
@@ -24948,7 +24948,8 @@ const SAMPLE_POSTWAIT = [
 {d:"2026-12-22",p:"Refresh Wipes",s:"2026-12-23",h:"ยังไม่โพสต์",w:3},
 {d:"2026-12-22",p:"Refresh Wipes, Interior wipes",s:"2026-12-23",h:"ยังไม่โพสต์",w:1},
 {d:"2026-12-22",p:"Sugar",s:"2026-12-23",h:"ยังไม่โพสต์",w:1},
-{d:"2026-12-22",p:"Tire Clean",s:"2026-12-23",h:"ยังไม่โพสต์",w:1}
+{d:"2026-12-22",p:"Tire Clean",s:"2026-12-23",h:"ยังไม่โพสต์",w:1},
+{d:"2026-12-25",p:"Sugar",s:"2026-12-26",h:"ยังไม่โพสต์",w:1}
 ];
 // วันที่ของ "คำขอล่าสุดในชีต" — samp_update.py เขียนค่านี้ทุกรอบจากข้อมูลจริง
 // (max ของคอลัมน์วันที่ในชีต "ขอสินค้า") ไม่ใช่ป้ายที่พิมพ์มือ
@@ -24958,7 +24959,7 @@ const SAMPLE_POSTWAIT = [
 //    ถ้าทำเป็นฟังก์ชันหรือย้ายไปคำนวณตอนรัน การ์ดจะอ่านไม่เจอ แล้วขึ้นเตือนทุกวัน
 //    โดยที่ข้อมูลไม่ได้ผิดอะไรเลย (จึงเป็นข้อยกเว้นของสกิล
 //    wibwub-avoid-stale-hardcoded-labels — ค่านี้ "สด" อยู่แล้วเพราะสคริปต์เขียนให้)
-const SAMPLE_DATA_ASOF = '22/12/2026';
+const SAMPLE_DATA_ASOF = '25/12/2026';
 // ขอบของ "จำนวนคลิป" แยกจาก SAMPLE_DATA_ASOF — 19-27 ต.ค. 69 ทีมเปลี่ยนคอลัมน์
 // "การลงโพสต์" เป็น dropdown ค่าเดิม "โพสต์แล้ว N คลิป" ถูกเขียนทับหมด จำนวนคลิป
 // หลังวันนี้จึงไม่มีแหล่งข้อมูล · ว่าง = ชีตมีคอลัมน์นับคลิปเองแล้ว ไม่ต้องขึ้นหมายเหตุ
@@ -24991,7 +24992,7 @@ const SAMPLE_PRODUCTS = {
   '2026-09': {total:599,unspecified:{c:0,appr:0,rej:0,other:0},items:[{n:"Refresh Wipes",c:314,appr:131,rej:183,other:0},{n:"Interior wipes",c:188,appr:79,rej:109,other:0},{n:"Banyakart",c:59,appr:40,rej:19,other:0},{n:"Interior",c:40,appr:18,rej:22,other:0},{n:"Sugar",c:23,appr:18,rej:5,other:0},{n:"Reflex",c:15,appr:9,rej:6,other:0},{n:"Beach",c:4,appr:4,rej:0,other:0}]},
   '2026-10': {total:870,unspecified:{c:0,appr:0,rej:0,other:0},items:[{n:"Banyakart",c:236,appr:114,rej:122,other:0},{n:"Refresh Wipes",c:223,appr:112,rej:111,other:0},{n:"Interior wipes",c:222,appr:103,rej:119,other:0},{n:"Reflex",c:71,appr:31,rej:40,other:0},{n:"Interior",c:49,appr:24,rej:25,other:0},{n:"Quart Shampoo",c:45,appr:25,rej:20,other:0},{n:"ไม้ปัดขนแกะ",c:33,appr:10,rej:23,other:0},{n:"Spot Clean",c:31,appr:13,rej:18,other:0},{n:"Tire Clean",c:27,appr:16,rej:11,other:0},{n:"X glass",c:19,appr:8,rej:11,other:0},{n:"Sugar",c:18,appr:13,rej:5,other:0},{n:"Waterless",c:10,appr:7,rej:3,other:0},{n:"Beach",c:10,appr:6,rej:4,other:0},{n:"Superdry",c:8,appr:5,rej:3,other:0},{n:"Wheel Sling",c:5,appr:4,rej:1,other:0},{n:"Microfiber Wash",c:2,appr:1,rej:1,other:0}]},
   '2026-11': {total:1142,unspecified:{c:0,appr:0,rej:0,other:0},items:[{n:"Refresh Wipes",c:339,appr:194,rej:145,other:0},{n:"Banyakart",c:299,appr:111,rej:188,other:0},{n:"Interior wipes",c:210,appr:117,rej:93,other:0},{n:"Interior",c:95,appr:66,rej:29,other:0},{n:"Reflex",c:93,appr:50,rej:43,other:0},{n:"ไม้ปัดขนแกะ",c:65,appr:35,rej:30,other:0},{n:"Quart Shampoo",c:49,appr:27,rej:22,other:0},{n:"Spot Clean",c:36,appr:10,rej:26,other:0},{n:"Sugar",c:30,appr:23,rej:7,other:0},{n:"Tire Clean",c:29,appr:20,rej:9,other:0},{n:"X glass",c:28,appr:19,rej:9,other:0},{n:"Waterless",c:24,appr:12,rej:12,other:0},{n:"Beach",c:16,appr:14,rej:2,other:0},{n:"Wheel Sling",c:5,appr:2,rej:3,other:0},{n:"Microfiber Wash",c:5,appr:3,rej:2,other:0},{n:"Superdry",c:4,appr:2,rej:2,other:0},{n:"Interior 100ml",c:2,appr:1,rej:1,other:0}]},
-  '2026-12': {total:1015,unspecified:{c:0,appr:0,rej:0,other:0},items:[{n:"Banyakart",c:306,appr:116,rej:189,other:1},{n:"Refresh Wipes",c:170,appr:83,rej:87,other:0},{n:"Interior wipes",c:154,appr:70,rej:84,other:0},{n:"Interior",c:144,appr:69,rej:75,other:0},{n:"ไม้ปัดขนแกะ",c:103,appr:52,rej:51,other:0},{n:"Reflex",c:69,appr:31,rej:38,other:0},{n:"Quart Shampoo",c:52,appr:22,rej:30,other:0},{n:"Interior 100ml",c:49,appr:22,rej:27,other:0},{n:"Spot Clean",c:34,appr:14,rej:20,other:0},{n:"Tire Clean",c:26,appr:13,rej:13,other:0},{n:"Sugar",c:22,appr:20,rej:2,other:0},{n:"Waterless",c:22,appr:11,rej:10,other:1},{n:"X glass",c:19,appr:10,rej:9,other:0},{n:"Beach",c:13,appr:6,rej:7,other:0},{n:"Wheel Sling",c:6,appr:2,rej:4,other:0},{n:"Microfiber Wash",c:1,appr:1,rej:0,other:0}]}
+  '2026-12': {total:1016,unspecified:{c:0,appr:0,rej:0,other:0},items:[{n:"Banyakart",c:306,appr:116,rej:189,other:1},{n:"Refresh Wipes",c:170,appr:83,rej:87,other:0},{n:"Interior wipes",c:154,appr:70,rej:84,other:0},{n:"Interior",c:144,appr:69,rej:75,other:0},{n:"ไม้ปัดขนแกะ",c:103,appr:52,rej:51,other:0},{n:"Reflex",c:69,appr:31,rej:38,other:0},{n:"Quart Shampoo",c:52,appr:22,rej:30,other:0},{n:"Interior 100ml",c:49,appr:22,rej:27,other:0},{n:"Spot Clean",c:34,appr:14,rej:20,other:0},{n:"Tire Clean",c:26,appr:13,rej:13,other:0},{n:"Sugar",c:23,appr:21,rej:2,other:0},{n:"Waterless",c:22,appr:11,rej:10,other:1},{n:"X glass",c:19,appr:10,rej:9,other:0},{n:"Beach",c:13,appr:6,rej:7,other:0},{n:"Wheel Sling",c:6,appr:2,rej:4,other:0},{n:"Microfiber Wash",c:1,appr:1,rej:0,other:0}]}
 };
 
 // last7d is a rolling window that cuts across month boundaries, so it's
@@ -25006,7 +25007,7 @@ const SAMPLE_PRODUCTS = {
 // lumpy.
 // SAMPLE_LAST7D.funnel below is recomputed from this same sheet in the same
 // run, so its req/appr and this total always agree.
-const SAMPLE_PRODUCTS_LAST7D = {total:200,unspecified:{c:0,appr:0,rej:0,other:0},items:[{n:"Banyakart",c:70,appr:30,rej:40,other:0},{n:"Refresh Wipes",c:30,appr:14,rej:16,other:0},{n:"Interior",c:27,appr:12,rej:15,other:0},{n:"ไม้ปัดขนแกะ",c:25,appr:12,rej:13,other:0},{n:"Interior wipes",c:18,appr:11,rej:7,other:0},{n:"Reflex",c:14,appr:7,rej:7,other:0},{n:"Quart Shampoo",c:12,appr:5,rej:7,other:0},{n:"Interior 100ml",c:11,appr:3,rej:8,other:0},{n:"Tire Clean",c:6,appr:4,rej:2,other:0},{n:"Spot Clean",c:5,appr:2,rej:3,other:0},{n:"Waterless",c:4,appr:2,rej:2,other:0},{n:"Beach",c:3,appr:2,rej:1,other:0},{n:"Sugar",c:3,appr:3,rej:0,other:0},{n:"Wheel Sling",c:1,appr:0,rej:1,other:0},{n:"X glass",c:1,appr:0,rej:1,other:0}],window:"19/12/2026 - 25/12/2026"};
+const SAMPLE_PRODUCTS_LAST7D = {total:201,unspecified:{c:0,appr:0,rej:0,other:0},items:[{n:"Banyakart",c:70,appr:30,rej:40,other:0},{n:"Refresh Wipes",c:30,appr:14,rej:16,other:0},{n:"Interior",c:27,appr:12,rej:15,other:0},{n:"ไม้ปัดขนแกะ",c:25,appr:12,rej:13,other:0},{n:"Interior wipes",c:18,appr:11,rej:7,other:0},{n:"Reflex",c:14,appr:7,rej:7,other:0},{n:"Quart Shampoo",c:12,appr:5,rej:7,other:0},{n:"Interior 100ml",c:11,appr:3,rej:8,other:0},{n:"Tire Clean",c:6,appr:4,rej:2,other:0},{n:"Spot Clean",c:5,appr:2,rej:3,other:0},{n:"Waterless",c:4,appr:2,rej:2,other:0},{n:"Sugar",c:4,appr:4,rej:0,other:0},{n:"Beach",c:3,appr:2,rej:1,other:0},{n:"Wheel Sling",c:1,appr:0,rej:1,other:0},{n:"X glass",c:1,appr:0,rej:1,other:0}],window:"19/12/2026 - 25/12/2026"};
 
 // ราคาขายปลีก TikTok ต่อ 1 ชิ้น (SKU เล็กสุด) ใช้คิด "มูลค่าที่อนุมัติ" = อนุมัติ × ราคา · ดึงจากหลังร้าน TikTok 14 พ.ย. 2569 · แยกจาก SAMPLE_PRODUCTS เพื่อไม่ให้งานอัปเดตคำขอรายวันเขียนทับ · ชื่อใหม่ที่ยังไม่มีราคาจะขึ้น "–"
 const SAMPLE_PRICES = {"Banyakart":199,"Beach":400,"Cleaner":199,"Interior 100ml":159,"Interior wipes":99,"Interior":390,"Microfiber Wash":280,"Quart Shampoo":270,"Reflex":490,"Refresh Wipes":99,"Refresh":390,"Spot Clean":420,"Sugar":370,"Superdry":550,"Tire Clean":370,"Waterless":390,"Wheel Sling":450,"X glass":450,"ไม้ปัดขนแกะ":390};
@@ -25221,12 +25222,19 @@ function renderSamples(){
         <td data-val="${notPost!=null?notPost:-1}">${notPost!=null ? notPost.toLocaleString() : '–'}</td>
         <td data-val="${mNoIns?-1:m.perf.content}">${mNoIns?'–':m.perf.content.toLocaleString()}</td>
 {d:"2026-12-22",p:"Banyakart",s:"2026-12-22",h:"ยังไม่โพสต์",w:6},
+{d:"2026-12-22",p:"Banyakart",s:"2026-12-22",h:"ยังไม่โพสต์",w:6},
         <td data-val="${mNoIns?-1:m.perf.gmv}">${mNoIns?'–':fmtK(m.perf.gmv)}</td>
+{d:"2026-12-22",p:"Interior",s:"2026-12-22",h:"ยังไม่โพสต์",w:3},
       </tr>`;
 {d:"2026-12-22",p:"Interior",s:"2026-12-22",h:"ยังไม่โพสต์",w:3},
+{d:"2026-12-22",p:"Interior wipes",s:"2026-12-22",h:"ยังไม่โพสต์",w:3},
     }).join('');
   }
+{d:"2026-12-22",p:"Reflex",s:"2026-12-22",h:"ยังไม่โพสต์",w:1},
 {d:"2026-12-22",p:"Interior wipes",s:"2026-12-22",h:"ยังไม่โพสต์",w:3},
+{d:"2026-12-22",p:"Refresh Wipes",s:"2026-12-22",h:"ยังไม่โพสต์",w:3},
+{d:"2026-12-22",p:"Spot Clean",s:"2026-12-22",h:"ยังไม่โพสต์",w:1},
+{d:"2026-12-22",p:"Sugar",s:"2026-12-22",h:"ยังไม่โพสต์",w:2},
 
   // ⏳ รอโพสต์ (SAMP_V2) — จากคอลัมน์ "การลงโพสต์" ในชีต
 {d:"2026-12-22",p:"Reflex",s:"2026-12-22",h:"ยังไม่โพสต์",w:1},
