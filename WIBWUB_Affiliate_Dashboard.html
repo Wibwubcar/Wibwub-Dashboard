@@ -24684,8 +24684,8 @@ const SAMPLE_MONTHS = [
 
 const SAMPLE_LAST7D = {
   key:'last7d', label:'7 วันล่าสุด', short:'7 วันล่าสุด', partial:true, rolling:true,
-  range:'18/12/2026 - 24/12/2026',
-  funnel:{req:233,appr:101,shipped:101,posted:0,clips:null,waiting:101,sale:0},
+  range:'19/12/2026 - 25/12/2026',
+  funnel:{req:200,appr:88,shipped:88,posted:0,clips:null,waiting:88,sale:0},
   perf:{shipped:0, gmv:0, cogs:0, content:0, roi:0}, noPerfData:true
 };
 
@@ -25006,7 +25006,7 @@ const SAMPLE_PRODUCTS = {
 // lumpy.
 // SAMPLE_LAST7D.funnel below is recomputed from this same sheet in the same
 // run, so its req/appr and this total always agree.
-const SAMPLE_PRODUCTS_LAST7D = {total:233,unspecified:{c:0,appr:0,rej:0,other:0},items:[{n:"Banyakart",c:82,appr:33,rej:49,other:0},{n:"Interior",c:36,appr:17,rej:19,other:0},{n:"Refresh Wipes",c:32,appr:15,rej:17,other:0},{n:"ไม้ปัดขนแกะ",c:29,appr:15,rej:14,other:0},{n:"Interior wipes",c:20,appr:12,rej:8,other:0},{n:"Reflex",c:18,appr:8,rej:10,other:0},{n:"Quart Shampoo",c:13,appr:5,rej:8,other:0},{n:"Interior 100ml",c:12,appr:3,rej:9,other:0},{n:"Spot Clean",c:6,appr:2,rej:4,other:0},{n:"Tire Clean",c:6,appr:4,rej:2,other:0},{n:"Waterless",c:5,appr:2,rej:2,other:1},{n:"Sugar",c:4,appr:4,rej:0,other:0},{n:"Beach",c:3,appr:2,rej:1,other:0},{n:"Wheel Sling",c:1,appr:0,rej:1,other:0},{n:"X glass",c:1,appr:0,rej:1,other:0}],window:"18/12/2026 - 24/12/2026"};
+const SAMPLE_PRODUCTS_LAST7D = {total:200,unspecified:{c:0,appr:0,rej:0,other:0},items:[{n:"Banyakart",c:70,appr:30,rej:40,other:0},{n:"Refresh Wipes",c:30,appr:14,rej:16,other:0},{n:"Interior",c:27,appr:12,rej:15,other:0},{n:"ไม้ปัดขนแกะ",c:25,appr:12,rej:13,other:0},{n:"Interior wipes",c:18,appr:11,rej:7,other:0},{n:"Reflex",c:14,appr:7,rej:7,other:0},{n:"Quart Shampoo",c:12,appr:5,rej:7,other:0},{n:"Interior 100ml",c:11,appr:3,rej:8,other:0},{n:"Tire Clean",c:6,appr:4,rej:2,other:0},{n:"Spot Clean",c:5,appr:2,rej:3,other:0},{n:"Waterless",c:4,appr:2,rej:2,other:0},{n:"Beach",c:3,appr:2,rej:1,other:0},{n:"Sugar",c:3,appr:3,rej:0,other:0},{n:"Wheel Sling",c:1,appr:0,rej:1,other:0},{n:"X glass",c:1,appr:0,rej:1,other:0}],window:"19/12/2026 - 25/12/2026"};
 
 // ราคาขายปลีก TikTok ต่อ 1 ชิ้น (SKU เล็กสุด) ใช้คิด "มูลค่าที่อนุมัติ" = อนุมัติ × ราคา · ดึงจากหลังร้าน TikTok 14 พ.ย. 2569 · แยกจาก SAMPLE_PRODUCTS เพื่อไม่ให้งานอัปเดตคำขอรายวันเขียนทับ · ชื่อใหม่ที่ยังไม่มีราคาจะขึ้น "–"
 const SAMPLE_PRICES = {"Banyakart":199,"Beach":400,"Cleaner":199,"Interior 100ml":159,"Interior wipes":99,"Interior":390,"Microfiber Wash":280,"Quart Shampoo":270,"Reflex":490,"Refresh Wipes":99,"Refresh":390,"Spot Clean":420,"Sugar":370,"Superdry":550,"Tire Clean":370,"Waterless":390,"Wheel Sling":450,"X glass":450,"ไม้ปัดขนแกะ":390};
@@ -25220,13 +25220,20 @@ function renderSamples(){
         <td data-val="${m.funnel.posted!=null?m.funnel.posted:-1}">${m.funnel.posted!=null ? m.funnel.posted.toLocaleString() : '–'}</td>
         <td data-val="${notPost!=null?notPost:-1}">${notPost!=null ? notPost.toLocaleString() : '–'}</td>
         <td data-val="${mNoIns?-1:m.perf.content}">${mNoIns?'–':m.perf.content.toLocaleString()}</td>
+{d:"2026-12-22",p:"Banyakart",s:"2026-12-22",h:"ยังไม่โพสต์",w:6},
         <td data-val="${mNoIns?-1:m.perf.gmv}">${mNoIns?'–':fmtK(m.perf.gmv)}</td>
       </tr>`;
+{d:"2026-12-22",p:"Interior",s:"2026-12-22",h:"ยังไม่โพสต์",w:3},
     }).join('');
   }
+{d:"2026-12-22",p:"Interior wipes",s:"2026-12-22",h:"ยังไม่โพสต์",w:3},
 
   // ⏳ รอโพสต์ (SAMP_V2) — จากคอลัมน์ "การลงโพสต์" ในชีต
+{d:"2026-12-22",p:"Reflex",s:"2026-12-22",h:"ยังไม่โพสต์",w:1},
   const wBody = document.getElementById('samp-wait-body');
+{d:"2026-12-22",p:"Refresh Wipes",s:"2026-12-22",h:"ยังไม่โพสต์",w:3},
+{d:"2026-12-22",p:"Spot Clean",s:"2026-12-22",h:"ยังไม่โพสต์",w:1},
+{d:"2026-12-22",p:"Sugar",s:"2026-12-22",h:"ยังไม่โพสต์",w:2},
   if(wBody){
     const he = x => String(x||'').replace(/[&<>"]/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
     const iso2th = x => { if(!x) return '–'; const [y,mo,dd]=x.split('-'); return `${+dd}/${+mo}/${String(+y+543).slice(2)}`; };
