@@ -18119,12 +18119,58 @@
     "gmv": 23760.0,
     "orders": 33
    }
+  },
+  "2026-12-25": {
+   "sh_real": {
+    "gmv": 389270,
+    "orders": 695
+   },
+   "sh_ads": {
+    "product": {
+     "gmv_broad": 380938,
+     "gmv_direct": 319885,
+     "spend": 57391,
+     "orders": 922
+    },
+    "search": {
+     "gmv_broad": 26467,
+     "gmv_direct": 11300,
+     "spend": 3096,
+     "orders": 55
+    },
+    "live": {
+     "gmv_broad": 2293,
+     "gmv_direct": 2293,
+     "spend": 104,
+     "orders": 6
+    }
+   },
+   "tk_real": {
+    "gmv": 157404.9,
+    "orders": 674
+   },
+   "tk_ads": {
+    "product": {
+     "gmv": 164166.5,
+     "spend": 38611.5,
+     "orders": 708
+    },
+    "live": {
+     "gmv": 0.0,
+     "spend": 0.0,
+     "orders": 0
+    }
+   },
+   "fb_real": {
+    "gmv": 3898.0,
+    "orders": 9
+   }
   }
  },
  "coverage": {
-  "shopee": "2026-12-24",
-  "tiktok": "2026-12-24",
+  "shopee": "2026-12-25",
+  "tiktok": "2026-12-25",
   "lazada": "2026-12-23",
-  "facebook_real": "2026-12-24"
+  "facebook_real": "2026-12-25"
  }
 }
