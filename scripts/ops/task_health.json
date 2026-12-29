@@ -1,5 +1,5 @@
 {
- "checked_at": "2026-12-29 21:19",
+ "checked_at": "2026-12-29 22:20",
  "unreadable": [],
  "gaps": [
   {
@@ -12,8 +12,8 @@
   },
   {
    "from": "29 Dec 17:08",
-   "to": "29 Dec 21:19",
-   "hours": 4.2,
+   "to": "29 Dec 22:20",
+   "hours": 5.2,
    "missed": [
     "17:55 wibwub-fastmoss-competitor",
     "18:55 wibwub-fastmoss-competitor",
@@ -28,7 +28,10 @@
     "20:35 wibwub-shopee-live-daily",
     "20:45 wibwub-daily-followers",
     "20:45 การตลาด vs ยอดขาย 09:45/20:45",
-    "20:55 wibwub-tiktok-product-daily"
+    "20:55 wibwub-tiktok-product-daily",
+    "21:20 wibwub-thursday-affiliate",
+    "21:35 wibwub-monday-update",
+    "21:45 TikTok Live รายวัน 10:45/21:45"
    ]
   }
  ],
@@ -38,11 +41,11 @@
   "stale_hours": 14
  },
  "counts": {
-  "stop": 13,
+  "stop": 16,
   "warn": 3,
-  "ok": 11,
+  "ok": 8,
   "sheet_wait": 0,
-  "info": 1,
+  "info": 0,
   "gaps": 2,
   "known_errors_skipped": 2
  },
@@ -54,8 +57,21 @@
    "level": "⛔",
    "status": "ไม่เริ่ม",
    "data_asof": "29 Dec 10:30",
-   "silent_min": 648,
-   "note": "เลยเวลาที่ตั้งไว้ 50 นาทีแล้วยังไม่มีรอบใหม่",
+   "silent_min": 709,
+   "note": "เลยเวลาที่ตั้งไว้ 111 นาทีแล้วยังไม่มีรอบใหม่",
+   "desc_mismatch": "",
+   "known_error_hits": "",
+   "skill_drift": ""
+  },
+  {
+   "name": "TikTok Live รายวัน 10:45/21:45",
+   "side": "code",
+   "last_round": "29 Dec 10:55",
+   "level": "⛔",
+   "status": "ไม่เริ่ม",
+   "data_asof": "28 Dec 00:00",
+   "silent_min": 684,
+   "note": "เลยเวลาที่ตั้งไว้ 36 นาทีแล้วยังไม่มีรอบใหม่",
    "desc_mismatch": "",
    "known_error_hits": "",
    "skill_drift": ""
@@ -67,8 +83,8 @@
    "level": "⛔",
    "status": "ไม่เริ่ม",
    "data_asof": "ชีตถึง 25/12",
-   "silent_min": 702,
-   "note": "เลยเวลาที่ตั้งไว้ 55 นาทีแล้วยังไม่มีรอบใหม่",
+   "silent_min": 763,
+   "note": "เลยเวลาที่ตั้งไว้ 116 นาทีแล้วยังไม่มีรอบใหม่",
    "desc_mismatch": "",
    "known_error_hits": "",
    "skill_drift": ""
@@ -80,8 +96,8 @@
    "level": "⛔",
    "status": "ไม่เริ่ม",
    "data_asof": "26 Dec 00:00",
-   "silent_min": 686,
-   "note": "เลยเวลาที่ตั้งไว้ 35 นาทีแล้วยังไม่มีรอบใหม่",
+   "silent_min": 747,
+   "note": "เลยเวลาที่ตั้งไว้ 96 นาทีแล้วยังไม่มีรอบใหม่",
    "desc_mismatch": "",
    "known_error_hits": "",
    "skill_drift": ""
@@ -93,8 +109,8 @@
    "level": "⛔",
    "status": "ไม่เริ่ม",
    "data_asof": "29 Dec 09:27",
-   "silent_min": 709,
-   "note": "เลยเวลาที่ตั้งไว้ 140 นาทีแล้วยังไม่มีรอบใหม่",
+   "silent_min": 770,
+   "note": "เลยเวลาที่ตั้งไว้ 201 นาทีแล้วยังไม่มีรอบใหม่",
    "desc_mismatch": "",
    "known_error_hits": "",
    "skill_drift": ""
@@ -106,8 +122,8 @@
    "level": "⛔",
    "status": "ไม่เริ่ม",
    "data_asof": "29 Dec 08:46",
-   "silent_min": 724,
-   "note": "เลยเวลาที่ตั้งไว้ 105 นาทีแล้วยังไม่มีรอบใหม่",
+   "silent_min": 785,
+   "note": "เลยเวลาที่ตั้งไว้ 166 นาทีแล้วยังไม่มีรอบใหม่",
    "desc_mismatch": "",
    "known_error_hits": "",
    "skill_drift": ""
@@ -119,8 +135,8 @@
    "level": "⛔",
    "status": "ไม่เริ่ม",
    "data_asof": "29 Dec 08:17",
-   "silent_min": 778,
-   "note": "เลยเวลาที่ตั้งไว้ 125 นาทีแล้วยังไม่มีรอบใหม่",
+   "silent_min": 839,
+   "note": "เลยเวลาที่ตั้งไว้ 186 นาทีแล้วยังไม่มีรอบใหม่",
    "desc_mismatch": "",
    "known_error_hits": "",
    "skill_drift": ""
@@ -132,8 +148,8 @@
    "level": "⛔",
    "status": "ไม่เริ่ม",
    "data_asof": "29 Dec 08:28",
-   "silent_min": 770,
-   "note": "เลยเวลาที่ตั้งไว้ 115 นาทีแล้วยังไม่มีรอบใหม่",
+   "silent_min": 831,
+   "note": "เลยเวลาที่ตั้งไว้ 176 นาทีแล้วยังไม่มีรอบใหม่",
    "desc_mismatch": "",
    "known_error_hits": "",
    "skill_drift": ""
@@ -145,8 +161,21 @@
    "level": "⛔",
    "status": "ไม่เริ่ม",
    "data_asof": "27 Dec 09:02",
-   "silent_min": 477,
-   "note": "เลยเวลาที่ตั้งไว้ 145 นาทีแล้วยังไม่มีรอบใหม่",
+   "silent_min": 538,
+   "note": "เลยเวลาที่ตั้งไว้ 206 นาทีแล้วยังไม่มีรอบใหม่",
+   "desc_mismatch": "",
+   "known_error_hits": "",
+   "skill_drift": ""
+  },
+  {
+   "name": "wibwub-monday-update",
+   "side": "local",
+   "last_round": "29 Dec 10:35",
+   "level": "⛔",
+   "status": "ไม่เริ่ม",
+   "data_asof": "28 Dec 10:36",
+   "silent_min": 705,
+   "note": "เลยเวลาที่ตั้งไว้ 46 นาทีแล้วยังไม่มีรอบใหม่",
    "desc_mismatch": "",
    "known_error_hits": "",
    "skill_drift": ""
@@ -158,8 +187,8 @@
    "level": "⛔",
    "status": "ไม่เริ่ม",
    "data_asof": "ชีตถึง 27/12",
-   "silent_min": 707,
-   "note": "เลยเวลาที่ตั้งไว้ 55 นาทีแล้วยังไม่มีรอบใหม่",
+   "silent_min": 768,
+   "note": "เลยเวลาที่ตั้งไว้ 116 นาทีแล้วยังไม่มีรอบใหม่",
    "desc_mismatch": "",
    "known_error_hits": "",
    "skill_drift": ""
@@ -171,8 +200,21 @@
    "level": "⛔",
    "status": "ไม่เริ่ม",
    "data_asof": "28 Dec 00:00",
-   "silent_min": 699,
-   "note": "เลยเวลาที่ตั้งไว้ 45 นาทีแล้วยังไม่มีรอบใหม่",
+   "silent_min": 760,
+   "note": "เลยเวลาที่ตั้งไว้ 106 นาทีแล้วยังไม่มีรอบใหม่",
+   "desc_mismatch": "",
+   "known_error_hits": "",
+   "skill_drift": ""
+  },
+  {
+   "name": "wibwub-thursday-affiliate",
+   "side": "local",
+   "last_round": "29 Dec 10:27",
+   "level": "⛔",
+   "status": "ไม่เริ่ม",
+   "data_asof": "28 Dec 21:44",
+   "silent_min": 712,
+   "note": "เลยเวลาที่ตั้งไว้ 61 นาทีแล้วยังไม่มีรอบใหม่",
    "desc_mismatch": "",
    "known_error_hits": "",
    "skill_drift": ""
@@ -184,8 +226,8 @@
    "level": "⛔",
    "status": "ไม่เริ่ม",
    "data_asof": "29 Dec 10:14",
-   "silent_min": 665,
-   "note": "เลยเวลาที่ตั้งไว้ 25 นาทีแล้วยังไม่มีรอบใหม่",
+   "silent_min": 726,
+   "note": "เลยเวลาที่ตั้งไว้ 86 นาทีแล้วยังไม่มีรอบใหม่",
    "desc_mismatch": "",
    "known_error_hits": 2,
    "skill_drift": ""
@@ -197,8 +239,8 @@
    "level": "⛔",
    "status": "ไม่เริ่ม",
    "data_asof": "29 Dec 20:52",
-   "silent_min": 691,
-   "note": "เลยเวลาที่ตั้งไว้ 35 นาทีแล้วยังไม่มีรอบใหม่",
+   "silent_min": 752,
+   "note": "เลยเวลาที่ตั้งไว้ 96 นาทีแล้วยังไม่มีรอบใหม่",
    "desc_mismatch": "",
    "known_error_hits": "",
    "skill_drift": ""
@@ -210,8 +252,8 @@
    "level": "⛔",
    "status": "ไม่เริ่ม",
    "data_asof": "ชีตถึง 27/12",
-   "silent_min": 692,
-   "note": "เลยเวลาที่ตั้งไว้ 55 นาทีแล้วยังไม่มีรอบใหม่",
+   "silent_min": 753,
+   "note": "เลยเวลาที่ตั้งไว้ 116 นาทีแล้วยังไม่มีรอบใหม่",
    "desc_mismatch": "",
    "known_error_hits": "",
    "skill_drift": ""
@@ -224,7 +266,7 @@
    "status": "ข้อมูลค้าง",
    "data_asof": "23 Dec 11:41",
    "silent_min": "",
-   "note": "ผลงานล่าสุด 23 Dec 11:41 (154 ชม. เกินเกณฑ์ 28)",
+   "note": "ผลงานล่าสุด 23 Dec 11:41 (155 ชม. เกินเกณฑ์ 28)",
    "desc_mismatch": "",
    "known_error_hits": "",
    "skill_drift": ""
@@ -237,7 +279,7 @@
    "status": "ข้อมูลค้าง",
    "data_asof": "19 Dec 00:00",
    "silent_min": "",
-   "note": "ผลงานล่าสุด 19 Dec 00:00 (261 ชม. เกินเกณฑ์ 62)",
+   "note": "ผลงานล่าสุด 19 Dec 00:00 (262 ชม. เกินเกณฑ์ 62)",
    "desc_mismatch": "",
    "known_error_hits": "",
    "skill_drift": ""
@@ -250,7 +292,7 @@
    "status": "ข้อมูลค้าง",
    "data_asof": "22 Dec 00:00",
    "silent_min": "",
-   "note": "ผลงานล่าสุด 22 Dec 00:00 (189 ชม. เกินเกณฑ์ 62)",
+   "note": "ผลงานล่าสุด 22 Dec 00:00 (190 ชม. เกินเกณฑ์ 62)",
    "desc_mismatch": "",
    "known_error_hits": "",
    "skill_drift": ""
@@ -259,11 +301,11 @@
    "name": "wibwub-samp-request-sync",
    "side": "local",
    "last_round": "29 Dec 11:10",
-   "level": "ℹ️",
-   "status": "มีขั้นสะดุด แต่ลองใหม่จนผ่าน",
+   "level": "⏳",
+   "status": "ยังไม่ถึงรอบ / กำลังเริ่ม",
    "data_asof": "ชีตถึง 29/12",
-   "silent_min": 580,
-   "note": "รอบล่าสุดมีขั้นที่คืน status ERROR แต่ผลงานของรอบนี้ออกแล้ว (29 Dec 11:11) — ไม่นับเป็นปัญหา",
+   "silent_min": 641,
+   "note": "งานฝั่ง local เริ่มช้าได้ถึง ~15 นาทีเป็นปกติ",
    "desc_mismatch": "",
    "known_error_hits": "",
    "skill_drift": ""
@@ -275,7 +317,7 @@
    "level": "⏳",
    "status": "รอรอบถัดไป 02/01",
    "data_asof": "—",
-   "silent_min": 3508,
+   "silent_min": 3569,
    "note": "Claude เก็บตัวเลขคลิปเองทุก 5 วัน (วันที่ 1/6/11/16/21/26) ไม่ได้รอทีมกรอก · คาบจริง 5 วัน จึงให้ ⏳ ค้างได้ไม่เกิน 6 วัน เกินนั้นแปลว่าข้ามรอบของตัวเองไปแล้ว",
    "desc_mismatch": "",
    "known_error_hits": "",
@@ -301,7 +343,7 @@
    "level": "✅",
    "status": "ปกติ",
    "data_asof": "28 Dec 10:05",
-   "silent_min": 2114,
+   "silent_min": 2175,
    "note": "รอบล่าสุดเริ่มตามเวลา และผลงานออกแล้ว",
    "desc_mismatch": "",
    "known_error_hits": "",
@@ -321,19 +363,6 @@
    "skill_drift": ""
   },
   {
-   "name": "TikTok Live รายวัน 10:45/21:45",
-   "side": "code",
-   "last_round": "29 Dec 10:55",
-   "level": "✅",
-   "status": "ปกติ",
-   "data_asof": "28 Dec 00:00",
-   "silent_min": 623,
-   "note": "รอบล่าสุดเริ่มตามเวลา และผลงานออกแล้ว",
-   "desc_mismatch": "",
-   "known_error_hits": "",
-   "skill_drift": ""
-  },
-  {
    "name": "[V2] ข้อมูลรายอาทิตย์ (new project)",
    "side": "code",
    "last_round": "—",
@@ -342,32 +371,6 @@
    "data_asof": "29 Dec 15:13",
    "silent_min": "",
    "note": "ผลงานล่าสุด 29 Dec 15:13",
-   "desc_mismatch": "",
-   "known_error_hits": "",
-   "skill_drift": ""
-  },
-  {
-   "name": "wibwub-monday-update",
-   "side": "local",
-   "last_round": "29 Dec 10:35",
-   "level": "✅",
-   "status": "ปกติ",
-   "data_asof": "28 Dec 10:36",
-   "silent_min": 644,
-   "note": "รอบล่าสุดเริ่มตามเวลา และผลงานออกแล้ว",
-   "desc_mismatch": "",
-   "known_error_hits": "",
-   "skill_drift": ""
-  },
-  {
-   "name": "wibwub-thursday-affiliate",
-   "side": "local",
-   "last_round": "29 Dec 10:27",
-   "level": "✅",
-   "status": "ปกติ",
-   "data_asof": "28 Dec 21:44",
-   "silent_min": 651,
-   "note": "รอบล่าสุดเริ่มตามเวลา และผลงานออกแล้ว",
    "desc_mismatch": "",
    "known_error_hits": "",
    "skill_drift": ""
