@@ -561,49 +561,49 @@
    "product": [
     {
      "name": "19.10.26/Banyakart",
-     "spend": 319325.89,
+     "spend": 319311.38,
      "orders": 4760,
-     "revenue": 1175535.78,
+     "revenue": 1175534.41,
      "st": "on",
      "st_raw": "campaign_delivery_ok"
     },
     {
      "name": "05.10.26/Interior",
-     "spend": 310126.53,
+     "spend": 310112.8,
      "orders": 3796,
-     "revenue": 948170.97,
+     "revenue": 948167.83,
      "st": "on",
      "st_raw": "campaign_delivery_ok"
     },
     {
      "name": "23.11.26/Refresh wipe",
-     "spend": 212266.9,
+     "spend": 212258.35,
      "orders": 7100,
-     "revenue": 875438.49,
+     "revenue": 875437.05,
      "st": "on",
      "st_raw": "campaign_delivery_ok"
     },
     {
      "name": "17.08.26/Sugar",
-     "spend": 174788.41,
+     "spend": 174785.06,
      "orders": 2317,
-     "revenue": 847256.78,
+     "revenue": 847255.09,
      "st": "on",
      "st_raw": "campaign_delivery_ok"
     },
     {
      "name": "17.08.26/Interior wipe",
-     "spend": 102721.57,
+     "spend": 102719.96,
      "orders": 3391,
-     "revenue": 451318.67,
+     "revenue": 451317.57,
      "st": "on",
      "st_raw": "campaign_delivery_ok"
     },
     {
      "name": "26.10.26/wool dust",
-     "spend": 57826.58,
+     "spend": 57825,
      "orders": 600,
-     "revenue": 329131.93,
+     "revenue": 329131.01,
      "st": "on",
      "st_raw": "campaign_delivery_ok"
     },
@@ -611,7 +611,7 @@
      "name": "18.08.26/AllProduct",
      "spend": 39517.89,
      "orders": 702,
-     "revenue": 287775.74,
+     "revenue": 287775.47,
      "st": "on",
      "st_raw": "campaign_delivery_ok"
     },
@@ -625,17 +625,17 @@
     },
     {
      "name": "16.06.26/Xglass.Spot.Visible",
-     "spend": 27535.27,
+     "spend": 27534.75,
      "orders": 382,
-     "revenue": 148957.64,
+     "revenue": 148957.38,
      "st": "on",
      "st_raw": "campaign_delivery_ok"
     },
     {
      "name": "12.11.26/Cleaner",
-     "spend": 23710.78,
+     "spend": 23709.9,
      "orders": 497,
-     "revenue": 99792.6,
+     "revenue": 99792.43,
      "st": "on",
      "st_raw": "campaign_delivery_ok"
     },
@@ -647,9 +647,9 @@
     },
     {
      "name": "12.11.26/Shampoo",
-     "spend": 9255.21,
+     "spend": 9255.19,
      "orders": 144,
-     "revenue": 50010.83,
+     "revenue": 50010.75,
      "st": "on",
      "st_raw": "campaign_delivery_ok"
     },
