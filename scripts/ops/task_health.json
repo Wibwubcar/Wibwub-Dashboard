@@ -1,11 +1,11 @@
 {
- "checked_at": "2026-12-31 23:24",
+ "checked_at": "2027-01-01 00:44",
  "unreadable": [],
  "gaps": [
   {
    "from": "31 Dec 13:57",
-   "to": "31 Dec 23:24",
-   "hours": 9.4,
+   "to": "01 Jan 00:44",
+   "hours": 10.8,
    "missed": [
     "17:55 wibwub-fastmoss-competitor",
     "18:55 wibwub-fastmoss-competitor",
@@ -24,7 +24,8 @@
     "21:20 wibwub-thursday-affiliate",
     "21:35 wibwub-monday-update",
     "21:45 TikTok Live รายวัน 10:45/21:45",
-    "22:05 wibwub-samp-request-sync"
+    "22:05 wibwub-samp-request-sync",
+    "23:55 wibwub-fastmoss-competitor"
    ]
   }
  ],
@@ -34,7 +35,7 @@
   "stale_hours": 14
  },
  "counts": {
-  "stop": 17,
+  "stop": 16,
   "warn": 3,
   "ok": 8,
   "sheet_wait": 0,
@@ -44,27 +45,14 @@
  },
  "tasks": [
   {
-   "name": "HR → Google Sheet 10:30/20:30/00:30",
-   "side": "code",
-   "last_round": "31 Dec 10:30",
-   "level": "⛔",
-   "status": "ไม่เริ่ม",
-   "data_asof": "31 Dec 10:30",
-   "silent_min": 773,
-   "note": "เลยเวลาที่ตั้งไว้ 174 นาทีแล้วยังไม่มีรอบใหม่",
-   "desc_mismatch": "",
-   "known_error_hits": "",
-   "skill_drift": ""
-  },
-  {
    "name": "TikTok Live รายวัน 10:45/21:45",
    "side": "code",
    "last_round": "31 Dec 10:55",
    "level": "⛔",
    "status": "ไม่เริ่ม",
    "data_asof": "30 Dec 00:00",
-   "silent_min": 748,
-   "note": "เลยเวลาที่ตั้งไว้ 99 นาทีแล้วยังไม่มีรอบใหม่",
+   "silent_min": 828,
+   "note": "เลยเวลาที่ตั้งไว้ 179 นาทีแล้วยังไม่มีรอบใหม่",
    "desc_mismatch": "",
    "known_error_hits": "",
    "skill_drift": ""
@@ -75,9 +63,9 @@
    "last_round": "31 Dec 09:36",
    "level": "⛔",
    "status": "ไม่เริ่ม",
-   "data_asof": "ชีตถึง 25/12",
-   "silent_min": 826,
-   "note": "เลยเวลาที่ตั้งไว้ 179 นาทีแล้วยังไม่มีรอบใหม่",
+   "data_asof": "28 Dec 09:43",
+   "silent_min": 906,
+   "note": "เลยเวลาที่ตั้งไว้ 259 นาทีแล้วยังไม่มีรอบใหม่",
    "desc_mismatch": "",
    "known_error_hits": "",
    "skill_drift": ""
@@ -89,8 +77,8 @@
    "level": "⛔",
    "status": "ไม่เริ่ม",
    "data_asof": "29 Dec 00:00",
-   "silent_min": 806,
-   "note": "เลยเวลาที่ตั้งไว้ 159 นาทีแล้วยังไม่มีรอบใหม่",
+   "silent_min": 886,
+   "note": "เลยเวลาที่ตั้งไว้ 239 นาทีแล้วยังไม่มีรอบใหม่",
    "desc_mismatch": "",
    "known_error_hits": "",
    "skill_drift": ""
@@ -102,8 +90,8 @@
    "level": "⛔",
    "status": "ไม่เริ่ม",
    "data_asof": "31 Dec 09:25",
-   "silent_min": 836,
-   "note": "เลยเวลาที่ตั้งไว้ 264 นาทีแล้วยังไม่มีรอบใหม่",
+   "silent_min": 916,
+   "note": "เลยเวลาที่ตั้งไว้ 344 นาทีแล้วยังไม่มีรอบใหม่",
    "desc_mismatch": "",
    "known_error_hits": "",
    "skill_drift": ""
@@ -115,8 +103,8 @@
    "level": "⛔",
    "status": "ไม่เริ่ม",
    "data_asof": "31 Dec 08:45",
-   "silent_min": 845,
-   "note": "เลยเวลาที่ตั้งไว้ 229 นาทีแล้วยังไม่มีรอบใหม่",
+   "silent_min": 925,
+   "note": "เลยเวลาที่ตั้งไว้ 309 นาทีแล้วยังไม่มีรอบใหม่",
    "desc_mismatch": "",
    "known_error_hits": "",
    "skill_drift": ""
@@ -128,8 +116,8 @@
    "level": "⛔",
    "status": "ไม่เริ่ม",
    "data_asof": "31 Dec 08:17",
-   "silent_min": 903,
-   "note": "เลยเวลาที่ตั้งไว้ 249 นาทีแล้วยังไม่มีรอบใหม่",
+   "silent_min": 983,
+   "note": "เลยเวลาที่ตั้งไว้ 329 นาทีแล้วยังไม่มีรอบใหม่",
    "desc_mismatch": "",
    "known_error_hits": "",
    "skill_drift": ""
@@ -141,8 +129,8 @@
    "level": "⛔",
    "status": "ไม่เริ่ม",
    "data_asof": "31 Dec 08:28",
-   "silent_min": 895,
-   "note": "เลยเวลาที่ตั้งไว้ 239 นาทีแล้วยังไม่มีรอบใหม่",
+   "silent_min": 975,
+   "note": "เลยเวลาที่ตั้งไว้ 319 นาทีแล้วยังไม่มีรอบใหม่",
    "desc_mismatch": "",
    "known_error_hits": "",
    "skill_drift": ""
@@ -154,8 +142,8 @@
    "level": "⛔",
    "status": "ไม่เริ่ม",
    "data_asof": "27 Dec 09:02",
-   "silent_min": 599,
-   "note": "เลยเวลาที่ตั้งไว้ 269 นาทีแล้วยังไม่มีรอบใหม่",
+   "silent_min": 679,
+   "note": "เลยเวลาที่ตั้งไว้ 49 นาทีแล้วยังไม่มีรอบใหม่",
    "desc_mismatch": "",
    "known_error_hits": "",
    "skill_drift": ""
@@ -167,8 +155,8 @@
    "level": "⛔",
    "status": "ไม่เริ่ม",
    "data_asof": "28 Dec 10:36",
-   "silent_min": 768,
-   "note": "เลยเวลาที่ตั้งไว้ 109 นาทีแล้วยังไม่มีรอบใหม่",
+   "silent_min": 848,
+   "note": "เลยเวลาที่ตั้งไว้ 189 นาทีแล้วยังไม่มีรอบใหม่",
    "desc_mismatch": "",
    "known_error_hits": "",
    "skill_drift": ""
@@ -180,8 +168,8 @@
    "level": "⛔",
    "status": "ไม่เริ่ม",
    "data_asof": "ชีตถึง 27/12",
-   "silent_min": 832,
-   "note": "เลยเวลาที่ตั้งไว้ 179 นาทีแล้วยังไม่มีรอบใหม่",
+   "silent_min": 911,
+   "note": "เลยเวลาที่ตั้งไว้ 259 นาทีแล้วยังไม่มีรอบใหม่",
    "desc_mismatch": "",
    "known_error_hits": "",
    "skill_drift": ""
@@ -193,8 +181,8 @@
    "level": "⛔",
    "status": "ไม่เริ่ม",
    "data_asof": "ชีตถึง 29/12",
-   "silent_min": 709,
-   "note": "เลยเวลาที่ตั้งไว้ 79 นาทีแล้วยังไม่มีรอบใหม่",
+   "silent_min": 788,
+   "note": "เลยเวลาที่ตั้งไว้ 159 นาทีแล้วยังไม่มีรอบใหม่",
    "desc_mismatch": "",
    "known_error_hits": "",
    "skill_drift": ""
@@ -206,8 +194,8 @@
    "level": "⛔",
    "status": "ไม่เริ่ม",
    "data_asof": "30 Dec 00:00",
-   "silent_min": 823,
-   "note": "เลยเวลาที่ตั้งไว้ 169 นาทีแล้วยังไม่มีรอบใหม่",
+   "silent_min": 903,
+   "note": "เลยเวลาที่ตั้งไว้ 249 นาทีแล้วยังไม่มีรอบใหม่",
    "desc_mismatch": "",
    "known_error_hits": "",
    "skill_drift": ""
@@ -219,8 +207,8 @@
    "level": "⛔",
    "status": "ไม่เริ่ม",
    "data_asof": "31 Dec 10:34",
-   "silent_min": 769,
-   "note": "เลยเวลาที่ตั้งไว้ 124 นาทีแล้วยังไม่มีรอบใหม่",
+   "silent_min": 849,
+   "note": "เลยเวลาที่ตั้งไว้ 204 นาทีแล้วยังไม่มีรอบใหม่",
    "desc_mismatch": "",
    "known_error_hits": "",
    "skill_drift": ""
@@ -232,8 +220,8 @@
    "level": "⛔",
    "status": "ไม่เริ่ม",
    "data_asof": "31 Dec 10:12",
-   "silent_min": 787,
-   "note": "เลยเวลาที่ตั้งไว้ 149 นาทีแล้วยังไม่มีรอบใหม่",
+   "silent_min": 867,
+   "note": "เลยเวลาที่ตั้งไว้ 229 นาทีแล้วยังไม่มีรอบใหม่",
    "desc_mismatch": "",
    "known_error_hits": "",
    "skill_drift": ""
@@ -245,8 +233,8 @@
    "level": "⛔",
    "status": "ไม่เริ่ม",
    "data_asof": "31 Dec 20:59",
-   "silent_min": 815,
-   "note": "เลยเวลาที่ตั้งไว้ 159 นาทีแล้วยังไม่มีรอบใหม่",
+   "silent_min": 895,
+   "note": "เลยเวลาที่ตั้งไว้ 239 นาทีแล้วยังไม่มีรอบใหม่",
    "desc_mismatch": "",
    "known_error_hits": "",
    "skill_drift": ""
@@ -258,8 +246,8 @@
    "level": "⛔",
    "status": "ไม่เริ่ม",
    "data_asof": "ชีตถึง 27/12",
-   "silent_min": 811,
-   "note": "เลยเวลาที่ตั้งไว้ 179 นาทีแล้วยังไม่มีรอบใหม่",
+   "silent_min": 891,
+   "note": "เลยเวลาที่ตั้งไว้ 259 นาทีแล้วยังไม่มีรอบใหม่",
    "desc_mismatch": "",
    "known_error_hits": "",
    "skill_drift": ""
@@ -272,7 +260,7 @@
    "status": "ข้อมูลค้าง",
    "data_asof": "23 Dec 11:41",
    "silent_min": "",
-   "note": "ผลงานล่าสุด 23 Dec 11:41 (204 ชม. เกินเกณฑ์ 28)",
+   "note": "ผลงานล่าสุด 23 Dec 11:41 (205 ชม. เกินเกณฑ์ 28)",
    "desc_mismatch": "",
    "known_error_hits": "",
    "skill_drift": ""
@@ -285,7 +273,7 @@
    "status": "ข้อมูลค้าง",
    "data_asof": "19 Dec 00:00",
    "silent_min": "",
-   "note": "ผลงานล่าสุด 19 Dec 00:00 (311 ชม. เกินเกณฑ์ 62)",
+   "note": "ผลงานล่าสุด 19 Dec 00:00 (313 ชม. เกินเกณฑ์ 62)",
    "desc_mismatch": "",
    "known_error_hits": "",
    "skill_drift": ""
@@ -298,7 +286,20 @@
    "status": "ข้อมูลค้าง",
    "data_asof": "22 Dec 00:00",
    "silent_min": "",
-   "note": "ผลงานล่าสุด 22 Dec 00:00 (239 ชม. เกินเกณฑ์ 62)",
+   "note": "ผลงานล่าสุด 22 Dec 00:00 (241 ชม. เกินเกณฑ์ 62)",
+   "desc_mismatch": "",
+   "known_error_hits": "",
+   "skill_drift": ""
+  },
+  {
+   "name": "HR → Google Sheet 10:30/20:30/00:30",
+   "side": "code",
+   "last_round": "31 Dec 10:30",
+   "level": "⏳",
+   "status": "ยังไม่ถึงรอบ / กำลังเริ่ม",
+   "data_asof": "31 Dec 10:30",
+   "silent_min": 852,
+   "note": "งานฝั่ง local เริ่มช้าได้ถึง ~15 นาทีเป็นปกติ",
    "desc_mismatch": "",
    "known_error_hits": "",
    "skill_drift": ""
@@ -310,7 +311,7 @@
    "level": "⏳",
    "status": "รอรอบถัดไป 02/01",
    "data_asof": "—",
-   "silent_min": 6512,
+   "silent_min": 6592,
    "note": "Claude เก็บตัวเลขคลิปเองทุก 5 วัน (วันที่ 1/6/11/16/21/26) ไม่ได้รอทีมกรอก · คาบจริง 5 วัน จึงให้ ⏳ ค้างได้ไม่เกิน 6 วัน เกินนั้นแปลว่าข้ามรอบของตัวเองไปแล้ว",
    "desc_mismatch": "",
    "known_error_hits": "",
@@ -336,7 +337,7 @@
    "level": "✅",
    "status": "ปกติ",
    "data_asof": "28 Dec 10:05",
-   "silent_min": 5118,
+   "silent_min": 5198,
    "note": "รอบล่าสุดเริ่มตามเวลา และผลงานออกแล้ว",
    "desc_mismatch": "",
    "known_error_hits": "",
